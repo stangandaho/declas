@@ -12,7 +12,7 @@ window.DECLAS_CONFIG = {
   supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impvenlyd2JhaXhmaXVpZ3phYml6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE3NTMyNTMsImV4cCI6MjEwNzMyOTI1M30.RGeai0azRCVtqairDfLc0NmV2AXoMsYb5_t0X6js-9s',
 
   repo: 'stangandaho/declas',
-  version: '1.4.1',
+  version: '1.5.0',
   videoUrl: 'https://youtu.be/6sAMYketcKs',
   zenodoDoi: 'https://doi.org/10.5281/zenodo.20951592',
 
