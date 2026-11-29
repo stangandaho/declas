@@ -54,12 +54,12 @@
       required: 'Required', badEmail: 'Enter a valid email address', moreText: 'Please write a little more',
       notAvailable: 'That file is not available yet.',
       sending: 'Sending…', sent: 'Thanks, your message was sent. We usually reply within a few days.',
-      sendFail: 'We could not send it from here. <a href="{mailto}">Send it by email instead</a>.',
+      sendFail: 'We could not send your message. Please try again in a moment.',
       holder: 'Account holder', bank: 'Bank', bankCode: 'Bank code', branchCode: 'Branch code', accountNumber: 'Account number',
       ribKey: 'RIB key', branch: 'Branch', reference: 'Payment reference', comingSoon: 'Details coming soon',
       qrSoon: 'QR code coming soon', qrAlt: 'Orabank PI QR code to donate to Declas, account GANDAHO STANISLAS MAHUSSI',
       piAlias: 'PI alias', copy: 'Copy', copied: 'Copied', copyWhat: 'Copy {x}', copyFail: 'Copy failed, please select the text.',
-      depthClasses: 'distance in metres', detection: 'Detection', classification: 'Classification', depth: 'Depth',
+      depthClasses: 'distance in metres', detection: 'Detection', classification: 'Classification', depth: 'Depth', ocr: 'Text reading',
       pagerInfo: '{a}–{b} of {n} models', prevPage: 'Previous page', nextPage: 'Next page',
       copyCode: 'Copy code', text: 'Text', shell: 'Shell', preview: 'Screenshot preview', anchor: 'Link to this section', mb: 'MB',
     },
@@ -92,12 +92,12 @@
       required: 'Obligatoire', badEmail: 'Saisissez une adresse e-mail valide', moreText: 'Merci d’en écrire un peu plus',
       notAvailable: 'Ce fichier n’est pas encore disponible.',
       sending: 'Envoi…', sent: 'Merci, votre message a bien été envoyé. Nous répondons généralement sous quelques jours.',
-      sendFail: 'Impossible de l’envoyer d’ici. <a href="{mailto}">Envoyez-le plutôt par e-mail</a>.',
+      sendFail: 'Impossible d’envoyer votre message. Veuillez réessayer dans un instant.',
       holder: 'Titulaire du compte', bank: 'Banque', bankCode: 'Code banque', branchCode: 'Code guichet', accountNumber: 'Numéro de compte',
       ribKey: 'Clé RIB', branch: 'Agence', reference: 'Référence du paiement', comingSoon: 'Informations bientôt disponibles',
       qrSoon: 'QR code bientôt disponible', qrAlt: 'QR code PI Orabank pour faire un don à Declas, compte GANDAHO STANISLAS MAHUSSI',
       piAlias: 'Alias PI', copy: 'Copier', copied: 'Copié', copyWhat: 'Copier : {x}', copyFail: 'La copie a échoué, sélectionnez le texte.',
-      depthClasses: 'distance en mètres', detection: 'Détection', classification: 'Classification', depth: 'Profondeur',
+      depthClasses: 'distance en mètres', detection: 'Détection', classification: 'Classification', depth: 'Profondeur', ocr: 'Lecture de texte',
       pagerInfo: '{a}–{b} sur {n} modèles', prevPage: 'Page précédente', nextPage: 'Page suivante',
       copyCode: 'Copier le code', text: 'Texte', shell: 'Terminal', preview: 'Aperçu de la capture', anchor: 'Lien vers cette section', mb: 'Mo',
     },
@@ -125,7 +125,7 @@
     root.setAttribute('data-theme', theme);
     store('declas-theme', theme);
     var meta = $('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#15100C' : '#FBF7F0');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0B0B0C' : '#FBF7F0');
   }
   $all('.theme-toggle').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -799,10 +799,8 @@
         status.className = 'form-status ok';
         status.textContent = t('sent');
       }).catch(function () {
-        var body = encodeURIComponent(data.message + '\n\n— ' + data.name + ' (' + data.email + ')');
-        var subject = encodeURIComponent('[Declas] ' + data.topic);
         status.className = 'form-status err';
-        status.innerHTML = t('sendFail', { mailto: 'mailto:' + esc(CFG.contactEmail) + '?subject=' + subject + '&amp;body=' + body });
+        status.textContent = t('sendFail');
       }).then(function () { btn.disabled = false; });
     });
   }
@@ -824,7 +822,7 @@
       // Group the IBAN by 4 for reading; copy it without spaces.
       var shown = r[0] === 'IBAN' ? v.replace(/(.{4})(?=.)/g, '$1 ') : v;
       return '<div class="kv-row"><dt>' + r[0] + '</dt>' +
-        (v ? '<dd>' + esc(shown) + '</dd><button class="copy-btn" type="button" data-copy="' + esc(v) + '" aria-label="' + esc(t('copyWhat', { x: r[0] })) + '">' + t('copy') + '</button>'
+        (v ? '<dd>' + esc(shown) + '</dd><span></span>'
           : '<dd class="pending">' + t('comingSoon') + '</dd><span></span>') + '</div>';
     }).join('');
     var rib = $('#rib-download');

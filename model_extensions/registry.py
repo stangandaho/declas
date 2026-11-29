@@ -29,11 +29,16 @@ def ssl_context() -> ssl.SSLContext:
 
 
 def download_with_progress(url: str, dest: Path, bytes_cb=None) -> None:
-    """Stream *url* to *dest*, calling bytes_cb(downloaded, total) after each chunk."""
+    """Stream *url* to *dest*, calling bytes_cb(downloaded, total) after each chunk.
+
+    Written to <dest>.part first, so an interrupted download never looks complete.
+    """
+    dest = Path(dest)
+    partial = dest.with_name(dest.name + ".part")
     with urllib.request.urlopen(url, timeout=600, context=ssl_context()) as resp:
         total      = int(resp.headers.get("Content-Length") or 0)
         downloaded = 0
-        with open(dest, "wb") as fout:
+        with open(partial, "wb") as fout:
             while True:
                 chunk = resp.read(CHUNK_SIZE)
                 if not chunk:
@@ -42,6 +47,7 @@ def download_with_progress(url: str, dest: Path, bytes_cb=None) -> None:
                 downloaded += len(chunk)
                 if bytes_cb:
                     bytes_cb(downloaded, total)
+    partial.replace(dest)
 
 
 def load_local_registry() -> list:
@@ -144,6 +150,12 @@ def download_extension(manifest: dict,
             report(f"Downloading weights {model_file}")
             download_with_progress(weights_url, dest, bytes_cb=bytes_callback)
             report(f"Weights saved → {dest.name}")
+
+        for extra_file, extra_url in manifest.get("files", {}).items():
+            dest = ext_dir / extra_file
+            if not dest.exists():
+                report(f"Downloading {extra_file}")
+                download_with_progress(extra_url, dest, bytes_cb=bytes_callback)
 
         # Refresh the manifest so the local copy stays in sync with the registry.
         with open(ext_dir / "manifest.json", "w", encoding="utf-8") as f:

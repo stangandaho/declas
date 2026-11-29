@@ -3,14 +3,18 @@ from PyQt5.QtWidgets import (QDialog, QListWidgetItem, QListWidget,
                               QTableWidget, QTableWidgetItem, QHeaderView,
                               QPushButton, QDialogButtonBox, QFileDialog, QMessageBox,
                               QLabel, QLineEdit, QDoubleSpinBox, QSpinBox, QCheckBox,
-                              QComboBox, QGroupBox, QFrame, QWidget, QSizePolicy)
-from PyQt5.QtCore import Qt, QSize
-from PyQt5.QtGui import QIcon
+                              QComboBox, QGroupBox, QFrame, QWidget, QSizePolicy, QToolButton)
+from PyQt5.QtCore import Qt, QSize, QLocale
+from PyQt5.QtGui import QIcon, QDoubleValidator
 from pathlib import Path
 import sys, torch, csv
 
 from sources.Bases import get_unique
 from i18n import tr, translate_ui
+from RowEditor import RowEditor
+from ReferencePoints import ReferencePointsDialog
+from DepthCalibration import PAPER_DOI
+import theme
 
 DECLAS_ROOT = Path(__file__).resolve().parent.parent
 if str(DECLAS_ROOT) not in sys.path:
@@ -27,68 +31,101 @@ DECLAS_ROOT = Path(__file__).resolve().parent.parent
 
 
 class FovDialog(QDialog):
-    """Small dialog for entering horizontal Field-Of-View degrees per station."""
+    """Per station: horizontal field of view and reference points for distance calibration."""
 
-    def __init__(self, fov_data: dict, parent=None):
+    def __init__(self, fov_data: dict, ref_points=None, media_dir="", parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Field Of View per Station")
+        self.ref_points = dict(ref_points or {})
+        self.media_dir = media_dir
+        self.setWindowTitle("Stations: field of view and reference points")
         self.setWindowFlags(self.windowFlags() & ~Qt.WindowContextHelpButtonHint)
-        self.setMinimumWidth(600)
-        self.setMinimumHeight(320)
-        self.setMaximumWidth(600)
+        self.setMinimumSize(680, 420)
+        self.resize(780, 500)
 
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(18, 16, 18, 16)
+        layout.setSpacing(12)
 
-        self.table = QTableWidget(0, 2)
-        self.table.setHorizontalHeaderLabels(["Station", "FOV (degrees)"])
-        header = self.table.horizontalHeader()
-        header.setSectionResizeMode(QHeaderView.Interactive)
-        header.setStretchLastSection(True)
-        self.table.setColumnWidth(0, 380)
-        self.table.setAlternatingRowColors(True)
-        self.table.setSelectionBehavior(QTableWidget.SelectRows)
-        layout.addWidget(self.table)
+        intro = QLabel(tr("Enter each station's folder name and its camera's horizontal field of "
+                          "view in degrees. A single row applies "
+                          "to every station. Reference points (3 or more objects at measured distances) "
+                          "are required: each station's images are calibrated with them."))
+        intro.setProperty("hint", True)
+        intro.setWordWrap(True)
+        layout.addWidget(intro)
+
+        self.rows = RowEditor([("Station", 3), ("FOV (°)", 1), ("Reference points", 2)],
+                              self.make_row,
+                              tr("No stations yet. Click “Add station”, or import a CSV file "
+                                 "with one row per station (columns: station, fov)."))
+        layout.addWidget(self.rows, 1)
 
         btn_bar = QHBoxLayout()
-
-        add_btn = QPushButton(QIcon("icons/add.png"), "Add")
+        add_btn = QPushButton(theme.icon("add"), tr("Add station"))
         add_btn.clicked.connect(lambda: self.add_row())
-        rm_btn = QPushButton(QIcon("icons/minus.png"), "Remove")
-        rm_btn.clicked.connect(self.remove_row)
-        btn_bar.addWidget(add_btn)
-        btn_bar.addWidget(rm_btn)
-        layout.addLayout(btn_bar)
-
-        btn_bar.addStretch()
-        upload_btn = QPushButton(QIcon("icons/publish.png"), "Upload CSV")
-        btn_bar.addWidget(upload_btn)
+        upload_btn = QPushButton(theme.icon("csv"), tr("Import CSV"))
+        upload_btn.setToolTip(tr("CSV with one row per station."))
         upload_btn.clicked.connect(self.upload_csv)
-
-        note_bar = QHBoxLayout()
-        note = QLabel("CSV format with one row per station.")
-        note.setStyleSheet("color: gray; font-size: 14px; text-align:right;")
-        note_bar.addWidget(note)
-        layout.addLayout(note_bar)
+        add_btn.setAutoDefault(False)
+        upload_btn.setAutoDefault(False)
+        btn_bar.addWidget(add_btn)
+        btn_bar.addWidget(upload_btn)
+        btn_bar.addStretch()
 
         box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         box.accepted.connect(self.accept)
         box.rejected.connect(self.reject)
-        layout.addWidget(box)
+        btn_bar.addWidget(box)
+        layout.addLayout(btn_bar)
 
-        for station, fov in fov_data.items():
-            self.add_row(str(station), str(fov))
+        for station in list(fov_data) + [k for k in self.ref_points if k not in fov_data]:
+            fov = fov_data.get(station, "")
+            self.add_row(str(station), str(fov) if fov != "" else "")
         translate_ui(self)
+        box.button(QDialogButtonBox.Ok).setDefault(True)
+
+    def make_row(self, station="", fov=""):
+        station_edit = QLineEdit(station)
+        station_edit.setPlaceholderText(tr("Station folder name, e.g. CAM01"))
+        fov_edit = QLineEdit(fov)
+        fov_edit.setPlaceholderText(tr("e.g. 55"))
+        validator = QDoubleValidator(1.0, 180.0, 2)
+        validator.setLocale(QLocale.c())   # '.' decimal point in every language
+        fov_edit.setValidator(validator)
+        points_btn = QPushButton()
+        points_btn.setAutoDefault(False)
+        points_btn.ref_data = self.ref_points.get(station, {})
+        self.show_point_count(points_btn)
+        points_btn.clicked.connect(lambda: self.edit_points(station_edit, points_btn))
+        return [station_edit, fov_edit, points_btn]
+
+    def show_point_count(self, button):
+        count = len(button.ref_data.get("points", []))
+        button.setText(tr("{count} point(s)").format(count=count) if count else tr("Set points…"))
+
+    def edit_points(self, station_edit, button):
+        station = station_edit.text().strip()
+        if not station:
+            QMessageBox.information(self, tr("Reference points"), tr("Enter the station name first."))
+            return
+        start = Path(self.media_dir) / station if self.media_dir else Path(self.media_dir or ".")
+        if not start.is_dir():
+            start = Path(self.media_dir) if self.media_dir else Path(".")
+        dlg = ReferencePointsDialog(station, button.ref_data, str(start), parent=self)
+        if dlg.exec_() == QDialog.Accepted:
+            button.ref_data = dlg.get_data()
+            self.show_point_count(button)
+
+    def get_reference_points(self) -> dict:
+        data = {}
+        for station_edit, fov_edit, points_btn in self.rows.values():
+            station = station_edit.text().strip()
+            if station and points_btn.ref_data.get("points"):
+                data[station] = points_btn.ref_data
+        return data
 
     def add_row(self, station: str = "", fov: str = "") -> None:
-        row = self.table.rowCount()
-        self.table.insertRow(row)
-        self.table.setItem(row, 0, QTableWidgetItem(station))
-        self.table.setItem(row, 1, QTableWidgetItem(fov))
-
-    def remove_row(self) -> None:
-        rows = sorted({i.row() for i in self.table.selectedItems()}, reverse=True)
-        for r in rows:
-            self.table.removeRow(r)
+        self.rows.add_row(station, fov)
 
     def upload_csv(self) -> None:
         path, _ = QFileDialog.getOpenFileName(self, tr("Open CSV"), "", tr("CSV files (*.csv *.txt)"))
@@ -131,11 +168,9 @@ class FovDialog(QDialog):
 
     def get_fov_data(self) -> dict:
         data = {}
-        for i in range(self.table.rowCount()):
-            s_item = self.table.item(i, 0)
-            f_item = self.table.item(i, 1)
-            station = s_item.text().strip() if s_item else ""
-            fov_txt = f_item.text().strip() if f_item else ""
+        for station_edit, fov_edit, points_btn in self.rows.values():
+            station = station_edit.text().strip()
+            fov_txt = fov_edit.text().strip().replace(",", ".")
             if station and fov_txt:
                 try:
                     data[station] = float(fov_txt)
@@ -157,6 +192,8 @@ class ModelParameter(QDialog):
 
       self.inference_param = None
       self.fov_data: dict = {}
+      self.ref_points: dict = {}
+      self.media_dir = ""
 
       # TASK
       # Visible label is translated; the saved value stays "Detection" / "Classification"
@@ -196,25 +233,23 @@ class ModelParameter(QDialog):
       self.populate_depth_models()
       self.estimate_distance.stateChanged.connect(self.toggle_distance_controls)
       self.toggle_distance_controls(Qt.Unchecked)
-      self.fov_btn.setIcon(QIcon("icons/table2.png"))
+      self.fov_btn.setIcon(theme.icon("table"))
       self.fov_btn.clicked.connect(self.open_fov_dialog)
-      self.fov_btn.setFixedWidth(200)
-      self.fov_btn.setMinimumWidth(0)
-      self.fov_btn.setMaximumWidth(16777215)
       translate_ui(self)
+      self.buttonBox.button(QDialogButtonBox.Save).setDefault(True)
 
    def _build_ui(self) -> None:
-      self.setMinimumSize(460, 440)
+      self.setMinimumWidth(540)   # height follows the content
 
       outer = QVBoxLayout(self)
-      outer.setContentsMargins(14, 12, 14, 10)
-      outer.setSpacing(6)
+      outer.setContentsMargins(18, 16, 18, 16)
+      outer.setSpacing(12)
 
       form = QFormLayout()
       form.setLabelAlignment(Qt.AlignLeft)
       form.setFieldGrowthPolicy(QFormLayout.ExpandingFieldsGrow)
-      form.setHorizontalSpacing(14)
-      form.setVerticalSpacing(8)
+      form.setHorizontalSpacing(16)
+      form.setVerticalSpacing(10)
       outer.addLayout(form)
 
       # Image size
@@ -247,8 +282,8 @@ class ModelParameter(QDialog):
       # Classes of interest
       self.yolo_device_4 = QLabel("Classes of interest:")
       self.yolo_classes = QListWidget()
-      self.yolo_classes.setMinimumHeight(75)
-      self.yolo_classes.setMaximumHeight(120)
+      self.yolo_classes.setMinimumHeight(90)
+      self.yolo_classes.setMaximumHeight(140)
       form.addRow(self.yolo_device_4, self.yolo_classes)
 
       # Process video + frame stride (single row)
@@ -260,10 +295,7 @@ class ModelParameter(QDialog):
       self.process_video.setChecked(True)
       self.process_video.setToolTip("When checked, video files will be processed alongside images.")
       vid_h.addWidget(self.process_video)
-      self.line = QFrame()
-      self.line.setFrameShape(QFrame.VLine)
-      self.line.setFrameShadow(QFrame.Raised)
-      vid_h.addWidget(self.line)
+      vid_h.addSpacing(16)
       self.yolo_device_3 = QLabel("Frame stride:")
       vid_h.addWidget(self.yolo_device_3)
       self.yolo_vid_stride = QSpinBox()
@@ -284,6 +316,12 @@ class ModelParameter(QDialog):
       opts_h.addWidget(self.run_on_main_dir)
       opts_h.addStretch()
       form.addRow(opts_w)
+
+      # Temperature printed on the image (OCR), off by default
+      self.extract_temperature = QCheckBox("Extract temperature")
+      self.extract_temperature.setToolTip(
+          "From the image info strip")
+      form.addRow(self.extract_temperature)
 
       # Device
       self.device = QLabel("Device:")
@@ -309,8 +347,20 @@ class ModelParameter(QDialog):
       self.det_model_label.hide()
 
       # Distance estimation group
-      self.dist_group = QGroupBox("Distance estimation")
+      self.dist_group = QGroupBox()
       dist_v = QVBoxLayout(self.dist_group)
+      dist_head = QHBoxLayout()
+      dist_title = QLabel("Distance estimation")
+      dist_title.setProperty("heading", True)
+      dist_head.addWidget(dist_title)
+      self.dist_help = QToolButton()
+      self.dist_help.setText("?")
+      self.dist_help.setProperty("helpButton", True)
+      self.dist_help.setToolTip("How distances are estimated")
+      self.dist_help.clicked.connect(self.show_distance_help)
+      dist_head.addWidget(self.dist_help)
+      dist_head.addStretch()
+      dist_v.addLayout(dist_head)
       dist_v.setSpacing(6)
       self.estimate_distance = QCheckBox("Estimate")
       dist_v.addWidget(self.estimate_distance)
@@ -325,7 +375,8 @@ class ModelParameter(QDialog):
       depth_row_h.addWidget(self.depth_model_combo, 1)
       dist_v.addWidget(depth_row_w)
 
-      self.fov_btn = QPushButton("Set Field Of View")
+      self.fov_btn = QPushButton("Field of view and reference points")
+      self.fov_btn.setAutoDefault(False)
       dist_v.addWidget(self.fov_btn)
       outer.addWidget(self.dist_group)
 
@@ -378,9 +429,33 @@ class ModelParameter(QDialog):
        self.fov_btn.setVisible(visible)
 
    def open_fov_dialog(self) -> None:
-       dlg = FovDialog(self.fov_data, parent=self)
+       dlg = FovDialog(self.fov_data, self.ref_points, self.media_dir, parent=self)
        if dlg.exec_() == QDialog.Accepted:
            self.fov_data = dlg.get_fov_data()
+           self.ref_points = dlg.get_reference_points()
+
+   def show_distance_help(self) -> None:
+       box = QMessageBox(self)
+       box.setWindowTitle(tr("Distance estimation"))
+       box.setTextFormat(Qt.RichText)
+       box.setText(tr(
+           "<p>Declas estimates each animal's distance from the camera with a monocular depth model, "
+           "following the reference-point calibration of Shahabaz et al. (2026).</p>"
+           "<p>Each station needs reference points: 3 or more static objects at measured "
+           "distances. Every image is calibrated with them, giving about 12% median error in the "
+           "paper. Stations without reference points get no distance, because the model's raw "
+           "output can be far off.</p>"
+           "<p>Setting the camera's field of view converts depth into the true straight-line "
+           "distance, including for animals near the edges of the image.</p>"))
+       box.setInformativeText(
+           'Shahabaz, A., Toczydłowska, J., Gula, R., Theuerkauf, J., Sarkar, S. (2026). '
+           'From relative to metric: Calibrating AI-based monocular depth learning models for '
+           'distance sampling in wildlife monitoring applications. <i>Ecological Informatics</i> 96, '
+           f'103846. <a href="{PAPER_DOI}">{PAPER_DOI}</a>')
+       box.setStandardButtons(QMessageBox.Ok)
+       for label in box.findChildren(QLabel):
+           label.setOpenExternalLinks(True)
+       box.exec_()
 
    def on_task_changed(self, task: str) -> None:
        self.populate_model_type(task)
@@ -456,6 +531,8 @@ class ModelParameter(QDialog):
           "estimate_distance": estimate_distance,
           "depth_model": depth_model,
           "fov_table": self.fov_data,
+          "reference_points": self.ref_points,
+          "extract_temperature": self.extract_temperature.isChecked(),
       }
 
       self.accept()

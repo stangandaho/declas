@@ -1,13 +1,15 @@
 from random import choice
 import shutil
 from PyQt5.uic import loadUi
-from PyQt5.QtCore import Qt, QDir, QThread, pyqtSignal, QUrl, QTimer, QSettings
-from PyQt5.QtGui import QIcon, QPixmap, QFontDatabase, QPainter, QColor
-from PyQt5.QtWidgets import (QMainWindow, QAction, QFileDialog, QFileSystemModel,
+from PyQt5.QtCore import (Qt, QDir, QThread, pyqtSignal, QUrl, QTimer, QSettings, QSize,
+                          QRegularExpression)
+from PyQt5.QtGui import QIcon, QPixmap, QFontDatabase, QPainter, QColor, QRegularExpressionValidator
+from PyQt5.QtWidgets import (QWIDGETSIZE_MAX, QMainWindow, QAction, QFileDialog, QFileSystemModel,
                              QApplication, QWidget, QDialog, QLineEdit, QComboBox, QCheckBox,
                              QDateEdit, QScrollArea, QPushButton, QVBoxLayout, QHBoxLayout,
                              QLabel, QFrame, QFormLayout, QGroupBox, QMenu, QTableWidget, QHeaderView, 
-                             QSpinBox, QInputDialog, QSplitter)
+                             QSpinBox, QInputDialog, QSplitter, QToolButton, QToolBar,
+                             QProgressDialog)
 from PyQt5.QtWebEngineWidgets import QWebEngineProfile, QWebEngineSettings, QWebEnginePage
 from PyQt5.QtMultimedia import QMediaPlayer, QMediaContent
 from PyQt5.QtMultimediaWidgets import QVideoWidget
@@ -32,8 +34,12 @@ from ErrorWarning import *
 from ExtensionDialog import ExtensionManagerDialog, PublishGuidelinesDialog
 from MagnifierOverlay import MagnifierOverlay, MagnifierFilter
 from BoxEditor import BoxEditOverlay
+from DepthCalibration import estimate_distances
+import StripOCR
+from TemperatureUI import TemperatureWorker, StripBoxDialog, ensure_ocr_models
 from Thumbnails import ThumbnailList
 from i18n import tr, translate_ui
+import theme
 from TagsDialog import (TagsDialog, load_tag_definitions,
                         load_media_tags, save_media_tags)
 
@@ -62,27 +68,7 @@ MESSAGE_DELAY = 8000
 
 
 def themed_icon(name: str, dark: bool) -> QIcon:
-    """Return a QIcon for *name*, white-tinted when *dark* is True.
-
-    Looks for icons/svg/<name>.svg first; falls back to icons/<name>.png.
-    White tinting uses SourceIn composition so the alpha channel is preserved
-    and only the colour of each pixel changes.
-    """
-    png = DECLAS_ROOT / "icons" / f"{name}.png"
-    path = str(png)
-    if not dark:
-        return QIcon(path)
-    px = QPixmap(path)
-    if px.isNull():
-        return QIcon()
-    out = QPixmap(px.size())
-    out.fill(Qt.transparent)
-    p = QPainter(out)
-    p.drawPixmap(0, 0, px)
-    p.setCompositionMode(QPainter.CompositionMode_SourceIn)
-    p.fillRect(out.rect(), QColor(255, 255, 255))
-    p.end()
-    return QIcon(out)
+    return theme.icon(name, dark)
 
 try:
     from ctypes import windll  # Only exists on Windows.
@@ -124,6 +110,7 @@ class GeneralSettingsDialog(QDialog):
         self.setWindowModality(Qt.ApplicationModal)
 
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(18, 16, 18, 16)
         layout.setSpacing(12)
 
         # Notification
@@ -202,22 +189,26 @@ class SpeciesCard(QFrame):
         super().__init__(parent)
         self.json_key = json_key
         self.entry = entry or {}
-        self.setFrameShape(QFrame.StyledPanel)
+        self.setProperty("card", True)
 
         outer = QHBoxLayout(self)
-        outer.setContentsMargins(8, 6, 8, 6)
-        outer.setSpacing(8)
+        outer.setContentsMargins(12, 10, 10, 12)
+        outer.setSpacing(10)
 
         sp_col = QVBoxLayout()
-        sp_col.setSpacing(2)
-        sp_col.addWidget(QLabel("Species"))
+        sp_col.setSpacing(4)
+        sp_label = QLabel("Species")
+        sp_label.setProperty("columnHeader", True)
+        sp_col.addWidget(sp_label)
         self.species_edit = QLineEdit(str(species))
         self.species_edit.setPlaceholderText("Species name")
         sp_col.addWidget(self.species_edit)
 
         cnt_col = QVBoxLayout()
-        cnt_col.setSpacing(2)
-        cnt_col.addWidget(QLabel("Count"))
+        cnt_col.setSpacing(4)
+        cnt_label = QLabel("Count")
+        cnt_label.setProperty("columnHeader", True)
+        cnt_col.addWidget(cnt_label)
         self.count_spin = QSpinBox()
         self.count_spin.setRange(0, 9999)
         self.count_spin.setValue(int(count))
@@ -226,9 +217,9 @@ class SpeciesCard(QFrame):
         outer.addLayout(sp_col, 2)
         outer.addLayout(cnt_col, 1)
 
-        self.rm_btn = QPushButton("−")
-        self.rm_btn.setFixedSize(22, 22)
-        self.rm_btn.setStyleSheet("padding: 0;")
+        self.rm_btn = QToolButton()
+        self.rm_btn.setIcon(theme.icon("delete"))
+        self.rm_btn.setProperty("rowDelete", True)
         self.rm_btn.setToolTip("Remove this entry")
         outer.addWidget(self.rm_btn, 0, Qt.AlignTop)
         translate_ui(self)
@@ -242,7 +233,7 @@ class Declas(QMainWindow):
         self.icon_file = os.path.normpath( os.path.join(os.path.dirname(__file__), 'icons', 'logo.png') )
         icon_file = self.icon_file.replace("sources", "")
         self.setWindowIcon(QIcon(icon_file))
-        self.setWindowTitle("Declas 1.4.1")
+        self.setWindowTitle("Declas 1.5.0")
 
         # Load a custom font
         font_path = str(Path(DECLAS_ROOT, "sources/styles/Montserrat-Regular.ttf"))
@@ -324,12 +315,14 @@ class Declas(QMainWindow):
         self.action_split = QAction(themed_icon("split", False), "Target or No target split", self)
         self.action_split.triggered.connect(self.filter_detection)
 
+        self.addToolBar(Qt.TopToolBarArea, self.tool_bar1)
+        self.tool_bar1.setIconSize(QSize(20, 20))
+        self.tool_bar1.setToolButtonStyle(Qt.ToolButtonIconOnly)
+        self.tool_bar1.toggleViewAction().setVisible(False)
         self.tool_bar1.addAction(self.action_select_dir)
         self.tool_bar1.addAction(self.action_select_image)
         self.tool_bar1.addSeparator()
         self.tool_bar1.addAction(self.action_globe)
-        self.tool_bar1.addAction(self.action_run)
-        self.tool_bar1.addAction(self.action_batch)
         self.tool_bar1.addSeparator()
         self.tool_bar1.addAction(self.action_build_tables)
         self.tool_bar1.addAction(self.action_clear_reports)
@@ -338,6 +331,20 @@ class Declas(QMainWindow):
         self.tool_bar1.addAction(self.zoom_action)
         self.tool_bar1.addAction(self.action_draw_box)
         self.tool_bar1.addAction(self.action_erase_box)
+
+        # Run actions in their own highlighted toolbar
+        self.run_toolbar = QToolBar("Run", self)
+        self.run_toolbar.setObjectName("run_toolbar")
+        self.run_toolbar.setIconSize(QSize(20, 20))
+        self.run_toolbar.setToolButtonStyle(Qt.ToolButtonIconOnly)
+        self.run_toolbar.toggleViewAction().setVisible(False)
+        self.run_toolbar.addAction(self.action_run)
+        self.run_toolbar.addAction(self.action_batch)
+        self.addToolBar(Qt.TopToolBarArea, self.run_toolbar)
+        # Qt stretches the last toolbar of a row; cap it at the size of its buttons
+        self.run_toolbar.orientationChanged.connect(lambda o: self.fit_run_toolbar())
+        self.tool_bar1.orientationChanged.connect(lambda o: QTimer.singleShot(0, self.set_overflow_icons))
+        QTimer.singleShot(0, self.fit_run_toolbar)
 
 
         # MAGNIFIER ZOOM LENS
@@ -393,10 +400,31 @@ class Declas(QMainWindow):
         # Thin grey line between the sidebar and the media display
         separator = QFrame()
         separator.setFixedWidth(1)
-        separator.setStyleSheet("background-color: rgba(128, 128, 128, 120);")
+        separator.setObjectName("sidebar_separator")
         self.horizontalLayout_4.insertWidget(1, separator)
         for i, stretch in enumerate([3, 0, 11, 6]):   # sidebar 15%, media 55%, panel 30%
             self.horizontalLayout_4.setStretch(i, stretch)
+
+        # Let the window shrink on small or highly scaled screens without overlaps
+        self.media_stack.setMinimumSize(320, 220)
+        self.tabWidget.setMinimumSize(260, 260)
+        self.metadata_text.setMinimumWidth(0)
+        self.inference_result.setMinimumWidth(0)
+
+        # Breathing room and media controls
+        self.gridLayout_2.setContentsMargins(10, 8, 10, 6)
+        self.horizontalLayout_4.setSpacing(10)
+        for button in (self.previous_media, self.jump_back_btn, self.play_media,
+                       self.jump_forward_btn, self.next_media):
+            button.setMaximumSize(16777215, 16777215)
+            button.setIconSize(QSize(18, 18))
+        self.jump_back_btn.setText("")
+        self.jump_forward_btn.setText("")
+        self.jump_back_btn.setToolTip("Back 10 s")
+        self.jump_forward_btn.setToolTip("Forward 10 s")
+        self.previous_media.setToolTip("Previous media")
+        self.next_media.setToolTip("Next media")
+        self.batch_detection_log.setPlaceholderText("Activity log")
 
         # DISPLAY IMAGE / VIDEO
         self.previous_media.hide()
@@ -406,6 +434,7 @@ class Declas(QMainWindow):
         self.previous_media.clicked.connect(self.show_previous_media)
         self.next_media.clicked.connect(self.show_next_media)
         self.current_selected_media = None
+        self.single_media = False   # True after "Select media": only that file is shown
 
         # VIDEO PLAYER
         self.slider_dragging = False
@@ -474,6 +503,7 @@ class Declas(QMainWindow):
         self.inference_scroll = QScrollArea()
         self.inference_scroll.setWidgetResizable(True)
         self.inference_scroll.setFrameShape(QFrame.NoFrame)
+        self.inference_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)   # cards fit the panel width
         self.inference_scroll.setWidget(inference_inner)
 
         tab_grid = self.inference_result.parent().layout()
@@ -628,17 +658,19 @@ class Declas(QMainWindow):
             return
 
         card = QFrame()
-        card.setFrameShape(QFrame.StyledPanel)
+        card.setProperty("card", True)
         card_layout = QVBoxLayout(card)
-        card_layout.setContentsMargins(8, 6, 8, 6)
-        card_layout.setSpacing(4)
+        card_layout.setContentsMargins(12, 10, 10, 12)
+        card_layout.setSpacing(8)
 
         header = QHBoxLayout()
-        header.addWidget(QLabel(tr("Entry {n}").format(n=len(self.tag_cards) + 1)))
+        entry_label = QLabel(tr("Entry {n}").format(n=len(self.tag_cards) + 1))
+        entry_label.setProperty("heading", True)
+        header.addWidget(entry_label)
         header.addStretch()
-        rm_btn = QPushButton("−")
-        rm_btn.setFixedSize(22, 22)
-        rm_btn.setStyleSheet("padding: 0;")
+        rm_btn = QToolButton()
+        rm_btn.setIcon(theme.icon("delete"))
+        rm_btn.setProperty("rowDelete", True)
         rm_btn.setToolTip(tr("Remove this entry"))
         rm_btn.clicked.connect(lambda: self.remove_tag_card(card))
         header.addWidget(rm_btn)
@@ -646,6 +678,8 @@ class Declas(QMainWindow):
 
         form = QFormLayout()
         form.setContentsMargins(0, 0, 0, 0)
+        form.setHorizontalSpacing(12)
+        form.setVerticalSpacing(8)
         widgets = {}
         for tag in self.tag_definitions:
             title  = tag["title"]
@@ -804,6 +838,24 @@ class Declas(QMainWindow):
     def quit_declas(self):
             sys.exit()
 
+    def fit_run_toolbar(self):
+        bar = self.run_toolbar
+        bar.setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX)
+        hint = bar.sizeHint()
+        if bar.orientation() == Qt.Horizontal:
+            bar.setMaximumWidth(hint.width())
+        else:
+            bar.setMaximumHeight(hint.height())
+        self.set_overflow_icons()
+
+    def set_overflow_icons(self):
+        # The » button Qt shows when a toolbar is too short; Qt resets its icon itself
+        for bar in (self.tool_bar1, self.run_toolbar):
+            name = "more" if bar.orientation() == Qt.Horizontal else "more_vertical"
+            for button in bar.findChildren(QToolButton):
+                if button.metaObject().className() == "QToolBarExtension":
+                    button.setIcon(theme.icon(name, on_run=bar is self.run_toolbar))
+
     def refresh_icons(self, dark: bool) -> None:
         self._dark_mode = dark
         # Toolbar actions (Python-created)
@@ -813,8 +865,8 @@ class Declas(QMainWindow):
         self.action_draw_box.setIcon(themed_icon("draw_box", dark))
         self.action_erase_box.setIcon(themed_icon("erase_box", dark))
         self.action_globe.setIcon(themed_icon("globe", dark))
-        self.action_run.setIcon(themed_icon("run", dark))
-        self.action_batch.setIcon(themed_icon("batch", dark))
+        self.action_run.setIcon(theme.icon("run", dark, on_run=True))
+        self.action_batch.setIcon(theme.icon("batch", dark, on_run=True))
         self.action_build_tables.setIcon(themed_icon("table", dark))
         self.action_clear_reports.setIcon(themed_icon("remove", dark))
         self.action_split.setIcon(themed_icon("split", dark))
@@ -830,6 +882,8 @@ class Declas(QMainWindow):
         # Buttons loaded from .ui file
         self.previous_media.setIcon(themed_icon("previous", dark))
         self.next_media.setIcon(themed_icon("next", dark))
+        self.jump_back_btn.setIcon(themed_icon("rewind", dark))
+        self.jump_forward_btn.setIcon(themed_icon("forward", dark))
         self.view_detection.setIcon(themed_icon("view", dark))
         self.edit_inference.setIcon(themed_icon("edit", dark))
         self.apply_inference_edit.setIcon(themed_icon("apply", dark))
@@ -838,6 +892,11 @@ class Declas(QMainWindow):
             self.add_entry_btn.setIcon(themed_icon("add", dark))
         if self.media_player.state() != QMediaPlayer.PlayingState:
             self.play_media.setIcon(themed_icon("play", dark))
+        if hasattr(self, "run_toolbar"):
+            QTimer.singleShot(0, self.fit_run_toolbar)   # padding may differ per theme
+        for button in self.findChildren(QToolButton):
+            if button.property("rowDelete"):
+                button.setIcon(themed_icon("delete", dark))
 
     def _apply_macos_appearance(self, dark) -> None:
         try:
@@ -851,15 +910,12 @@ class Declas(QMainWindow):
             pass
 
     def set_light_mode(self):
-        styles_dir = str(DECLAS_ROOT / "sources" / "styles").replace("\\", "/")
-        with open(f"{DECLAS_ROOT}/sources/styles/light.qss", "r") as file:
-            self.setStyleSheet(file.read().replace("{STYLES_DIR}", styles_dir))
+        theme.apply_theme(QApplication.instance(), "light")
         self._apply_macos_appearance(False)
         self.refresh_icons(dark=False)
 
     def set_dark_mode(self):
-        with open(f"{DECLAS_ROOT}/sources/styles/dark.qss", "r") as file:
-            self.setStyleSheet(file.read())
+        theme.apply_theme(QApplication.instance(), "dark")
         self._apply_macos_appearance(True)
         self.refresh_icons(dark=True)
 
@@ -896,7 +952,6 @@ class Declas(QMainWindow):
         current_set = load_json()
 
         mp = ModelParameter()
-        mp.setStyleSheet(self.styleSheet())
         mp.yolo_conf.setValue(current_set["conf"])
 
         imgsz = [str(i) for i in current_set["imgsz"]]
@@ -920,6 +975,11 @@ class Declas(QMainWindow):
         
         # Restore distance settings
         mp.fov_data = current_set.get("fov_table", {})
+        mp.ref_points = current_set.get("reference_points", {})
+        mp.extract_temperature.setChecked(current_set.get("extract_temperature", False))
+        if self.image_or_dir:
+            media = Path(self.image_or_dir)
+            mp.media_dir = str(media if media.is_dir() else media.parent)
         mp.estimate_distance.setChecked(current_set.get("estimate_distance", False))
         saved_depth = current_set.get("depth_model", "")
         if saved_depth:
@@ -939,6 +999,7 @@ class Declas(QMainWindow):
         selected_folder = QFileDialog.getExistingDirectory(self, tr("Select Folder"))
         if selected_folder :
             IMG_PATH.clear()
+            self.single_media = False
             self.image_or_dir = selected_folder
             self.file_model.setRootPath('.')
             root_index = self.file_model.index(selected_folder)
@@ -989,18 +1050,20 @@ class Declas(QMainWindow):
             self.image_or_dir = selected_media
             global selected_file_path
             selected_file_path = selected_media
-            self.get_next_and_previous_media()
-
-            # Show the media's folder, with the chosen file highlighted
-            parent = str(Path(selected_media).parent)
+            # Only the chosen file: empty folder tree, one thumbnail, and
+            # Previous / Next stay on it (as before thumbnails were added)
+            self.single_media = True
+            global all_files
+            all_files = [str(Path(selected_media))]
+            self.current_selected_media = 0
             sm = self.dir_tree_view.selectionModel()
             sm.blockSignals(True)
             sm.clearSelection()
-            self.file_model.setRootPath(parent)
-            self.dir_tree_view.setRootIndex(self.file_model.index(parent))
+            self.file_model.setRootPath(str(Path(selected_media).parent))
+            self.dir_tree_view.setRootIndex(self.file_model.index(selected_media))
             sm.blockSignals(False)
             self.tree_fit_timer.start()
-            self.thumbnail_list.show_folder(self.media_files(parent), current=selected_media)
+            self.thumbnail_list.show_folder(all_files, current=selected_media)
 
             self.display_media(selected_media)
             self.update_metadata(selected_media)
@@ -1074,7 +1137,11 @@ class Declas(QMainWindow):
             self.mag_filter.set_pixmap(None)
         else:
             self.mag_filter.set_pixmap(pixmap)
-            self.image_display.setPixmap(pixmap.scaled(self.image_display.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation))
+            ratio = self.image_display.devicePixelRatioF()
+            shown = pixmap.scaled(self.image_display.size() * ratio,
+                                  Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            shown.setDevicePixelRatio(ratio)
+            self.image_display.setPixmap(shown)
         self.box_overlay.set_image_size(pixmap.width(), pixmap.height())
         self.box_overlay.refresh_boxes()
 
@@ -1084,7 +1151,10 @@ class Declas(QMainWindow):
         try:
             if selected_file_path:
                 global all_files
-                all_files = self.media_files(Path(selected_file_path).parent)
+                if self.single_media:
+                    all_files = [str(Path(selected_file_path))]
+                else:
+                    all_files = self.media_files(Path(selected_file_path).parent)
                 idx = all_files.index(str(Path(selected_file_path)))
                 self.current_selected_media = idx
                 return idx, all_files
@@ -1140,6 +1210,53 @@ class Declas(QMainWindow):
                 w.deleteLater()
         self.inference_cards.clear()
 
+    def add_temperature_card(self, entries):
+        """The shown image's temperature, editable like the species count."""
+        value = next((e["temperature_c"] for e in entries.values()
+                      if e.get("temperature_c") is not None), None)
+        card = QFrame()
+        card.setProperty("card", True)
+        row = QHBoxLayout(card)
+        row.setContentsMargins(12, 10, 12, 10)
+        row.setSpacing(10)
+        label = QLabel(tr("Temperature (°C)"))
+        label.setProperty("columnHeader", True)
+        row.addWidget(label)
+        self.temperature_edit = QLineEdit("" if value is None else f"{value:g}")
+        self.temperature_edit.setMaximumWidth(120)
+        # Up to 2 digits, optional sign, one decimal with "." or ","
+        self.temperature_edit.setValidator(
+            QRegularExpressionValidator(QRegularExpression(r"-?\d{0,2}([.,]\d?)?")))
+        self.temperature_edit.editingFinished.connect(self.save_temperature)
+        row.addWidget(self.temperature_edit)
+        row.addStretch()
+        self.inference_form_vlay.addWidget(card)
+
+    def save_temperature(self):
+        json_path, image_path = self.current_json_path, self.current_image_path_for_form
+        if not json_path or not image_path:
+            return
+        text = self.temperature_edit.text().strip().replace(",", ".").rstrip(".")
+        try:
+            value = round(float(text), 1) if text not in ("", "-") else None
+        except ValueError:
+            return
+        changed = {"temperature_c": value, "ocr_flag": None}
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            stem = Path(image_path).stem
+            for key, entry in data.items():
+                if isinstance(entry, dict) and (key == stem or key.startswith(stem + "_")
+                                                or key.startswith(stem + "-")):
+                    entry.update(changed)
+            with open(json_path, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=4)
+            for card in self.inference_cards:       # their copy is written back on species edits
+                card.entry.update(changed)
+        except Exception:
+            invalid_edit()
+
     def update_inference_result(self, file_path):
         fp = Path(file_path)
         candidates = [
@@ -1192,6 +1309,7 @@ class Declas(QMainWindow):
                         self.updating_inference = True
                         self.current_json_path = json_path
                         self.current_image_path_for_form = str(file_path)
+                        self.add_temperature_card(entries)
                         for key, entry in entries.items():
                             species = entry.get("species", "")
                             count = int(entry.get("count", 0))
@@ -1409,21 +1527,10 @@ class Declas(QMainWindow):
                     self.view_detection.setEnabled(True)
                     self.edit_inference.setEnabled(True)
 
-            if to_save and self.inference_param.get("estimate_distance"):
-                folder_path = Path(media_path).parent
-                self.last_detection_folder = str(folder_path)
-                self.dist_worker = DistanceWorker(folder_path, self.inference_param)
-                self.dist_worker.progress.connect(lambda msg: self.statusbar.showMessage(msg))
-                self.dist_worker.distance_done.connect(
-                    lambda msg: (
-                        self.stop_spinner(),
-                        self.statusbar.showMessage(msg, MESSAGE_DELAY),
-                        self.play_completion_sound(),
-                    ))
-                self.dist_worker.error_occurred.connect(
-                    lambda err: (self.stop_spinner(), self.on_distance_error(err)))
-                self.start_spinner()
-                self.dist_worker.start()
+            if to_save and (self.inference_param.get("estimate_distance")
+                            or self.inference_param.get("extract_temperature")):
+                self.last_detection_folder = str(Path(media_path).parent)
+                self.run_post_steps(self.last_detection_folder, single_folder=True)
 
         except Exception as e:
             general_error(e)
@@ -1680,9 +1787,10 @@ class Declas(QMainWindow):
                 if len(media_inside) == 0 and main_subdir["run_on_main_dir"]:
                     missed_folder()
                     return
-                # If distance estimation is requested and detections already exist,
-                # skip re-detection and jump straight to distance estimation.
-                if self.inference_param.get("estimate_distance"):
+                # If distance or temperature is requested and detections already exist,
+                # skip re-detection and go straight to those steps.
+                if (self.inference_param.get("estimate_distance")
+                        or self.inference_param.get("extract_temperature")):
                     fp = Path(folder_path)
                     if main_subdir["run_on_main_dir"]:
                         existing = [(fp / "detections.json").exists()]
@@ -1714,33 +1822,86 @@ class Declas(QMainWindow):
 
     def on_detection_done(self, message):
         self.statusbar.showMessage(message, MESSAGE_DELAY)
-
-        if self.inference_param.get("estimate_distance") and getattr(self, "last_detection_folder", None):
-            fov_table = self.inference_param.get("fov_table", {})
-            if not fov_table:
-                from PyQt5.QtWidgets import QMessageBox
-                QMessageBox.warning(
-                    self, tr("No FOV configured"),
-                    tr("No Field-Of-View data is set for any station.\n\n"
-                       "Distance will be estimated as raw line-of-sight depth (no angular correction).\n\n"
-                       "To improve accuracy, open Inference Parameters → Set Field Of View per Station.")
-                )
-            self.dist_worker = DistanceWorker(self.last_detection_folder, self.inference_param)
-            self.dist_worker.progress.connect(
-                lambda msg: self.statusbar.showMessage(msg))
-            self.dist_worker.distance_done.connect(
-                lambda msg: (
-                    self.stop_spinner(),
-                    self.statusbar.showMessage(msg, MESSAGE_DELAY),
-                    self.play_completion_sound(),
-                ))
-            self.dist_worker.error_occurred.connect(
-                lambda err: (self.stop_spinner(), self.on_distance_error(err)))
-            self.start_spinner()
-            self.dist_worker.start()
+        folder = getattr(self, "last_detection_folder", None)
+        if folder:
+            self.run_post_steps(folder)
         else:
-            self.stop_spinner()
-            self.play_completion_sound()
+            self.finish_run()
+
+    def run_post_steps(self, folder, single_folder=False):
+        """After detection: distance estimation, then temperature extraction, if enabled."""
+        if not self.inference_param.get("estimate_distance"):
+            self.run_temperature(folder, single_folder)
+            return
+        if not self.inference_param.get("reference_points"):
+            from PyQt5.QtWidgets import QMessageBox
+            QMessageBox.warning(
+                self, tr("Distance estimation"),
+                tr("No reference points are set for any station, so no distance can be "
+                   "estimated.\n\nOpen Inference parameters \u2192 Stations: field of view and "
+                   "reference points, and mark 3 or more objects at measured distances per station."))
+            self.run_temperature(folder, single_folder)
+            return
+        self.dist_worker = DistanceWorker(folder, self.inference_param, single_folder=single_folder)
+        self.dist_worker.progress.connect(lambda msg: self.statusbar.showMessage(msg))
+        self.dist_worker.distance_done.connect(
+            lambda msg: (self.statusbar.showMessage(msg, MESSAGE_DELAY),
+                         self.run_temperature(folder, single_folder)))
+        self.dist_worker.error_occurred.connect(
+            lambda err: (self.finish_run(), self.on_distance_error(err)))
+        self.start_spinner()
+        self.dist_worker.start()
+
+    def run_temperature(self, folder, single_folder=False):
+        if not self.inference_param.get("extract_temperature") or not ensure_ocr_models(self):
+            self.finish_run()
+            return
+        run_on_main_dir = single_folder or self.inference_param.get("run_on_main_dir", False)
+        worker = TemperatureWorker(folder, run_on_main_dir, parent=self)
+        dialog = QProgressDialog(tr("Reading the temperature on each image\u2026"), tr("Cancel"), 0, 0, self)
+        dialog.setWindowTitle(tr("Extract temperature"))
+        dialog.setMinimumDuration(400)
+        dialog.canceled.connect(worker.cancel)
+
+        def on_progress(done, total):
+            dialog.setMaximum(max(total, 1))
+            dialog.setValue(done)
+
+        def on_finished(summary, missing):
+            dialog.reset()
+            self.statusbar.showMessage(summary, MESSAGE_DELAY)
+            if missing and not worker.cancelled and self.ask_strip_box(missing):
+                self.run_temperature(folder, single_folder)     # again, with the new crop profile
+                return
+            self.finish_run()
+
+        worker.progress.connect(on_progress)
+        worker.finished_ok.connect(on_finished)
+        worker.error_occurred.connect(lambda err: (dialog.reset(), self.finish_run(), general_error(err)))
+        self.temperature_worker = worker
+        self.start_spinner()
+        worker.start()
+
+    def ask_strip_box(self, missing):
+        """Let the user draw the info strip for the first camera where it was not found."""
+        from PyQt5.QtWidgets import QMessageBox
+        camera, image = missing[0]
+        count = sum(1 for key, _ in missing if key == camera)
+        answer = QMessageBox.question(
+            self, tr("Extract temperature"),
+            tr("The info strip was not found on {count} image(s) from camera \"{camera}\". "
+               "Draw it once on one image so Declas can read these images?").format(count=count, camera=camera))
+        if answer != QMessageBox.Yes:
+            return False
+        dialog = StripBoxDialog(camera, image, parent=self)
+        if dialog.exec_() != QDialog.Accepted or not dialog.canvas.box:
+            return False
+        StripOCR.save_profile(camera, dialog.canvas.box, "user")
+        return True
+
+    def finish_run(self):
+        self.stop_spinner()
+        self.play_completion_sound()
 
     def on_detection_error(self, message):
         self.statusbar.showMessage(message, MESSAGE_DELAY)
@@ -1916,9 +2077,11 @@ class Declas(QMainWindow):
                                 r = dict(row)
                                 r["count"] = 1
                                 r["distance_m"] = det.get("distance_m")
+                                r["distance_method"] = det.get("distance_method")
                                 base_rows.append(r)
                         else:
                             row.setdefault("distance_m", None)
+                            row.setdefault("distance_method", None)
                             base_rows = [row]
 
                         # Look up tag entries once per JSON key (shared across all base rows)
@@ -1986,8 +2149,11 @@ class Declas(QMainWindow):
                 task_name = (inference_param.get("task", "detection") or "detection").lower()
                 csv_name = f"{task_name}_{stamp}.csv"
                 csv_path = Path(folder, csv_name)
-                pd.DataFrame(content_data).to_csv(str(csv_path), index=False)
-                success_table_build(tr("Table built successfully and saved at {path}").format(path=csv_path))
+                table = pd.DataFrame(content_data)
+                # temperature_source stays in detections.json (EXIF readings take priority), not in the report
+                table = table.drop(columns=["temperature_source"], errors="ignore")
+                table.to_csv(str(csv_path), index=False, encoding="utf-8-sig")   # BOM: Excel reads ℃, é...
+                success_table_build(tr("Table built successfully. Saved as:"), str(csv_path))
 
             except Exception as e:
                 unsuccess_table_build(f"{e}")
@@ -2131,12 +2297,14 @@ class DistanceWorker(QThread):
     log_message = pyqtSignal(str)
     progress = pyqtSignal(str) # short status message for the status bar
 
-    def __init__(self, folder_path, inference_param, parent=None):
+    def __init__(self, folder_path, inference_param, single_folder=False, parent=None):
         super().__init__(parent)
         self.folder_path = Path(folder_path)
         self.depth_model_name = inference_param.get("depth_model", "")
         self.fov_table = inference_param.get("fov_table", {})
-        self.run_on_main_dir = inference_param.get("run_on_main_dir", False)
+        self.ref_points = inference_param.get("reference_points", {})
+        # A single image's folder is its station, whatever the folder-run setting says
+        self.run_on_main_dir = single_folder or inference_param.get("run_on_main_dir", False)
         self.device = inference_param.get("device", "cpu")
 
     def run(self):
@@ -2158,6 +2326,7 @@ class DistanceWorker(QThread):
             else:
                 self.progress.emit(tr("Distance estimation: loading depth model…"))
             adapter = load_adapter(exts[self.depth_model_name], device=self.device)
+            output_kind = manifest.get("depth_output", "metric")   # "metric" or "disparity"
             self.progress.emit(tr("Distance estimation: running…"))
 
             root = self.folder_path
@@ -2269,35 +2438,26 @@ class DistanceWorker(QThread):
                     pct = int(done / n * 100)
                     self.progress.emit(tr("Distance estimation: {pct}% for {station}").format(pct=pct, station=station))
 
-                # Assign distances from cached depth maps
+                # Distances from the cached depth maps (Shahabaz et al. 2026)
+                points = next((v for k, v in self.ref_points.items()
+                               if k.lower() == station.lower()), None)
+                if isinstance(points, dict):          # {"image": ..., "points": [[x, y, m], ...]}
+                    points = points.get("points")
+                if not points:
+                    self.progress.emit(
+                        tr("⚠️ No reference points for station '{station}': "
+                           "distances skipped.").format(station=station))
                 changed = False
                 for orig, entry, det_list in work:
                     depth_map = depth_maps.get(orig)
                     if depth_map is None:
                         continue
-                    h, w = depth_map.shape[:2]
-                    for det in det_list:
-                        bbox = det.get("bbox")
-                        if not bbox or len(bbox) < 4:
-                            continue
-                        x1, y1, x2, y2 = [int(v) for v in bbox[:4]]
-                        cx_px = int((x1 + x2) / 2)
-                        cy_px = min(h - 1, y2)  # bottom-centre = ground contact
-                        raw_depth = float(depth_map[
-                            cy_px, min(w - 1, cx_px)])
-                        if fov_deg:
-                            # Pinhole model: map pixel position to angle from
-                            # optical axis using the camera's half-FOV.
-                            half_fov_rad = math.radians(fov_deg / 2.0)
-                            # Normalised position: -1 = left edge, +1 = right edge
-                            pos = (cx_px - w / 2.0) / (w / 2.0)
-                            angle_rad = math.atan(
-                                pos * math.tan(half_fov_rad))
-                            cos_a = math.cos(angle_rad)
-                            distance = raw_depth / cos_a if cos_a > 0 else raw_depth
-                        else:
-                            distance = raw_depth
-                        det["distance_m"] = round(distance, 2)
+                    boxed = [det for det in det_list if det.get("bbox") and len(det["bbox"]) >= 4]
+                    results = estimate_distances(depth_map, output_kind,
+                                                 [det["bbox"] for det in boxed], fov_deg, points)
+                    for det, (distance, method) in zip(boxed, results):
+                        det["distance_m"] = distance
+                        det["distance_method"] = method
                         changed = True
 
                 if changed:

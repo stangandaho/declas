@@ -1,0 +1,30 @@
+{
+  "name": "rapidocr_ppocr",
+  "display_name": "Info strip text reader (RapidOCR, PP-OCRv4)",
+  "version": "4.0",
+  "author": "RapidAI / PaddleOCR",
+  "email": "",
+  "description": "Reads the text printed on the info strip of camera-trap images, used by Declas to extract the temperature. Downloaded automatically the first time \"Extract temperature\" is used.",
+  "license": "Apache-2.0",
+  "license_url": "https://github.com/RapidAI/RapidOCR/blob/main/LICENSE",
+  "citation_url": "",
+  "info_url": "https://github.com/RapidAI/RapidOCR",
+  "region": "Global",
+  "task": "ocr",
+  "framework": "onnxruntime",
+  "model_arch": "pp-ocrv4",
+  "environment": "ONNX",
+  "input_type": "ocr",
+  "model_file": "ch_PP-OCRv4_det_infer.onnx",
+  "download_url": "https://huggingface.co/SWHL/RapidOCR/resolve/main/PP-OCRv4/ch_PP-OCRv4_det_infer.onnx",
+  "files": {
+    "ch_PP-OCRv4_rec_infer.onnx": "https://huggingface.co/SWHL/RapidOCR/resolve/main/PP-OCRv4/ch_PP-OCRv4_rec_infer.onnx",
+    "ch_ppocr_mobile_v2.0_cls_infer.onnx": "https://huggingface.co/SWHL/RapidOCR/resolve/main/PP-OCRv1/ch_ppocr_mobile_v2.0_cls_infer.onnx"
+  },
+  "size_mb": 16,
+  "zip_url": "",
+  "adapter": "adapter.py",
+  "adapter_url": "",
+  "classes": [],
+  "sha256_adapter": ""
+}

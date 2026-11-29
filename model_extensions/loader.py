@@ -61,7 +61,9 @@ def scan_extensions() -> dict:
 
         if model_filename:
             candidate = ext_dir / model_filename
-            if candidate.exists():
+            # Extensions may need extra files besides the main weights ("files": {name: url})
+            extras_ready = all((ext_dir / f).exists() for f in manifest.get("files", {}))
+            if candidate.exists() and extras_ready:
                 weights_file  = candidate
                 weights_ready = True
         else:

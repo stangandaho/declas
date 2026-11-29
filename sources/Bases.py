@@ -52,6 +52,15 @@ def get_video_metadata(video_path):
         return f"Failed to retrieve video metadata:\n {e}"
 
 
+def write_image(path, bgr_image):
+    """Save an OpenCV (BGR) image. cv2.imwrite fails silently on Windows when the
+    path has non-ASCII characters (e.g. "Caméra"), so encode in memory instead."""
+    ok, encoded = cv2.imencode(Path(path).suffix or ".jpg", bgr_image)
+    if ok:
+        encoded.tofile(str(path))
+    return ok
+
+
 def extract_video_frames(video_path, vid_stride=5):
     """Extract every vid_stride-th frame from a video as JPEGs.
 
@@ -73,7 +82,7 @@ def extract_video_frames(video_path, vid_stride=5):
         if frame_idx % vid_stride == 0:
             fname = f"{video_path.stem}_f{frame_idx:06d}.jpg"
             fpath = str(Path(frames_dir, fname))
-            cv2.imwrite(fpath, frame)
+            write_image(fpath, frame)
             extracted.append(fpath)
         frame_idx += 1
 
@@ -293,6 +302,12 @@ def exif_table(image_path):
     original_time = dt_parts[1] if len(dt_parts) > 1 else ""
     time_diel = round(time_to_radians(original_time), 3) if original_time else None
 
+    # EXIF 2.31 AmbientTemperature (signed rational, °C); few camera traps fill it
+    temperature = None
+    ambient = exif["Exif"].get(37888)
+    if isinstance(ambient, tuple) and len(ambient) == 2 and ambient[1]:
+        temperature = round(ambient[0] / ambient[1], 1)
+
     out_table = {
         "longitude": lon,
         "latitude": lat,
@@ -302,6 +317,7 @@ def exif_table(image_path):
         "date": original_date,
         "time": original_time,
         "time_radian": time_diel,
+        "temperature_c": temperature,
     }
     return out_table
 
@@ -465,16 +481,43 @@ def dect_or_clf_dict(image_path, image_id, count, source_video=None, category=No
         'time': exif_data.get('time'),
         'time_radian': exif_data.get('time_radian'),
     }
+    if exif_data.get('temperature_c') is not None:     # EXIF always wins over OCR
+        to_save['temperature_c'] = exif_data['temperature_c']
+        to_save['temperature_source'] = 'exif'
 
     return to_save
 
 
 
 CONFIG_ROOT = Path(__file__).resolve().parent.parent
-def load_json(fp = Path(CONFIG_ROOT, "config/inference_param.json")):
+INFERENCE_PARAM_PATH = Path(CONFIG_ROOT, "config/inference_param.json")
+INFERENCE_DEFAULTS = {
+    "conf": 0.55,
+    "imgsz": [1920, 1440],
+    "device": "cpu",
+    "max_det": 300,
+    "vid_stride": 5,
+    "class_of_interest": None,
+    "half": False,
+    "run_on_main_dir": False,
+    "process_video": True,
+    "task": "Detection",
+    "model_type": "",
+    "select_det_model": [],
+    "estimate_distance": False,
+    "depth_model": "",
+    "fov_table": {},
+    "reference_points": {},
+    "extract_temperature": False,
+}
+
+
+def load_json(fp = INFERENCE_PARAM_PATH):
     with open(str(fp), "r") as json_obj:
         json_obj = json.load(json_obj)
-    
+    # Settings saved by older versions (or a damaged file) may lack keys: fill them in
+    if Path(fp) == INFERENCE_PARAM_PATH and isinstance(json_obj, dict):
+        json_obj = {**INFERENCE_DEFAULTS, **json_obj}
     return json_obj
 
 def dump_json(dict_obj):

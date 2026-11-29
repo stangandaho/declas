@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 from PyQt5.QtCore import Qt, QThread, pyqtSignal, QMetaObject
-from PyQt5.QtGui import QFont, QIcon
+from PyQt5.QtGui import QIcon
 from PyQt5.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QScrollArea, QWidget, QFrame, QSizePolicy, QTabWidget,
@@ -82,7 +82,8 @@ class ExtensionManagerDialog(QDialog):
         self.cards: list = []   # (frame, search_text) for every Available card
 
         root = QVBoxLayout(self)
-        root.setSpacing(6)
+        root.setContentsMargins(16, 14, 16, 14)
+        root.setSpacing(10)
 
         self.search = QLineEdit()
         self.search.setPlaceholderText("Search models by name, region, author, task or species…")
@@ -129,7 +130,7 @@ class ExtensionManagerDialog(QDialog):
         self.cards_widget = QWidget()
         self.cards_layout = QVBoxLayout(self.cards_widget)
         self.cards_layout.setAlignment(Qt.AlignTop)
-        self.cards_layout.setSpacing(8)
+        self.cards_layout.setSpacing(10)
         scroll.setWidget(self.cards_widget)
         layout.addWidget(scroll)
 
@@ -184,23 +185,23 @@ class ExtensionManagerDialog(QDialog):
 
     def make_card(self, m: dict) -> QFrame:
         frame = QFrame()
-        frame.setFrameShape(QFrame.StyledPanel)
+        frame.setProperty("card", True)
         frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)
         layout = QVBoxLayout(frame)
-        layout.setSpacing(4)
+        layout.setContentsMargins(14, 12, 14, 12)
+        layout.setSpacing(6)
 
         # Title row
         top = QHBoxLayout()
-        bold = QFont(); bold.setBold(True)
         title = QLabel(f"{m.get('display_name', m.get('name'))}  v{m.get('version', '?')}")
-        title.setFont(bold)
+        title.setProperty("heading", True)
         top.addWidget(title)
         top.addStretch()
         # Task + arch badges
         task = m.get("task", "")
         arch = m.get("model_arch", m.get("input_type", ""))
         badge = QLabel(f"[{task}]  [{arch}]")
-        badge.setStyleSheet("color: gray; font-size: 13px;")
+        badge.setProperty("muted", True)
         top.addWidget(badge)
         layout.addLayout(top)
 
@@ -212,14 +213,14 @@ class ExtensionManagerDialog(QDialog):
         if m.get("environment"): meta_parts.append(m["environment"])
         if meta_parts:
             meta = QLabel("  |  ".join(meta_parts))
-            meta.setStyleSheet("color: gray; font-size: 13px;")
+            meta.setProperty("muted", True)
             layout.addWidget(meta)
 
         # Author
         author = m.get("author", [])
         if author:
-            author_lbl = QLabel(tr("Author: {author}").format(author=author))
-            author_lbl.setStyleSheet("color: gray; font-size: 13px;")
+            author_lbl = QLabel(tr("by {author}").format(author=author))
+            author_lbl.setProperty("muted", True)
             layout.addWidget(author_lbl)
 
         # Description
@@ -243,7 +244,6 @@ class ExtensionManagerDialog(QDialog):
         if links:
             link_lbl = QLabel("  |  ".join(links))
             link_lbl.setOpenExternalLinks(True)
-            link_lbl.setStyleSheet("font-size: 13px;")
             layout.addWidget(link_lbl)
 
         # Species preview
@@ -252,7 +252,7 @@ class ExtensionManagerDialog(QDialog):
             preview = ", ".join(classes)# + (f"  … (+{len(classes)-12} more)" if len(classes) > 12 else "")
             cls_lbl = QLabel(tr("Classes: {classes}").format(classes=preview))
             cls_lbl.setWordWrap(True)
-            cls_lbl.setStyleSheet("font-size: 13px;")
+            cls_lbl.setProperty("muted", True)
             layout.addWidget(cls_lbl)
 
 
@@ -340,11 +340,10 @@ class ExtensionManagerDialog(QDialog):
             m = info.get("manifest", {})
             is_bundled = not m.get("model_file", "")
             suffix = tr("  [bundled]") if is_bundled else ""
-            text = (
-                f"{m.get('display_name', name)}  "
-                f"v{m.get('version', '?')}  —  "
-                f"{m.get('author', '')}{suffix}"
-            )
+            text = f"{m.get('display_name', name)}  v{m.get('version', '?')}"
+            if m.get("author"):
+                text += "  " + tr("by {author}").format(author=m["author"])
+            text += suffix
             item = QListWidgetItem(text)
             item.setData(Qt.UserRole, name)
             item.setData(Qt.UserRole + 1, is_bundled)

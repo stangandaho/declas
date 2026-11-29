@@ -2,7 +2,7 @@ import sys, os, json
 from pathlib import Path
 parent_dir = os.path.dirname(os.path.dirname(__file__))
 sys.path.append(parent_dir)
-from Bases import (extract_video_frames, save_detection_json, dect_or_clf_dict)
+from Bases import (extract_video_frames, save_detection_json, dect_or_clf_dict, write_image)
 from i18n import tr
 
 # Model-extension inference
@@ -61,8 +61,7 @@ def draw_and_save_annotated(image_path: str, detections: list) -> None:
 
     out_dir = Path(Path(image_path).parent, "detections")
     out_dir.mkdir(exist_ok=True)
-    cv2.imwrite(str(out_dir / Path(image_path).name),
-                cv2.cvtColor(img, cv2.COLOR_RGB2BGR))
+    write_image(out_dir / Path(image_path).name, cv2.cvtColor(img, cv2.COLOR_RGB2BGR))
 
 
 def extension_single_classification(image_path: str, adapter,

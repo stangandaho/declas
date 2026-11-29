@@ -2,14 +2,15 @@ import json
 from pathlib import Path
 
 from PyQt5.QtCore import Qt
-from PyQt5.QtWidgets import (
-    QComboBox, QDialog, QHBoxLayout, QHeaderView, QLineEdit,
-    QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout,
-)
+from PyQt5.QtWidgets import QComboBox, QDialog, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout
 
-from i18n import translate_ui
+import theme
+from i18n import tr, translate_ui
+from RowEditor import RowEditor
 
-TAG_TYPES = ["float", "integer", "text", "date", "boolean"]
+TAG_TYPES = ["text", "float", "integer", "date", "boolean"]
+TAG_TYPE_LABELS = {"text": "Text", "float": "Decimal number", "integer": "Whole number",
+                   "date": "Date", "boolean": "Yes / No"}
 TAGS_CONFIG = Path(__file__).resolve().parent.parent / "config" / "custom_tags.json"
 
 
@@ -64,73 +65,65 @@ class TagsDialog(QDialog):
         self.setWindowTitle("Custom Tags")
         self.setWindowFlags(self.windowFlags() & ~Qt.WindowContextHelpButtonHint)
         self.setWindowModality(Qt.ApplicationModal)
-        self.resize(600, 320)
-        self.setMaximumSize(900, 600)
+        self.setMinimumSize(640, 380)
+        self.resize(760, 460)
 
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(18, 16, 18, 16)
+        layout.setSpacing(12)
 
-        self.table = QTableWidget(0, 3)
-        self.table.setHorizontalHeaderLabels(
-            ["Tag Title", "Data Type", "Predefined Values (comma-separated)"]
+        intro = QLabel(tr("Each tag becomes a column in the report and a field in the Custom Tags "
+                          "panel. Add predefined values to pick from a list; leave them empty "
+                          "to type freely."))
+        intro.setProperty("hint", True)
+        intro.setWordWrap(True)
+        layout.addWidget(intro)
+
+        self.rows = RowEditor(
+            [("Tag name", 2), ("Data type", 0), ("Predefined values (optional)", 3)],
+            self.make_row,
+            tr("No tags yet. Click “Add tag” to create one."),
         )
-        header = self.table.horizontalHeader()
-        header.setSectionResizeMode(QHeaderView.Interactive)
-        header.setStretchLastSection(True)
-        self.table.setColumnWidth(0, 130)
-        self.table.setColumnWidth(1, 110)
-        self.table.setSelectionBehavior(QTableWidget.SelectRows)
-        layout.addWidget(self.table)
+        layout.addWidget(self.rows, 1)
 
         btn_row = QHBoxLayout()
-        add_btn = QPushButton("Add Tag")
-        add_btn.clicked.connect(lambda: self.add_row())
-        remove_btn = QPushButton("Remove Selected")
-        remove_btn.clicked.connect(self.remove_row)
-        save_btn = QPushButton("Save")
+        add_btn = QPushButton(theme.icon("add"), tr("Add tag"))
+        add_btn.clicked.connect(lambda: self.rows.add_row())
+        add_btn.setAutoDefault(False)
+        cancel_btn = QPushButton(tr("Cancel"))
+        cancel_btn.clicked.connect(self.reject)
+        save_btn = QPushButton(tr("Save"))
         save_btn.clicked.connect(self.save_and_close)
         save_btn.setDefault(True)
         btn_row.addWidget(add_btn)
-        btn_row.addWidget(remove_btn)
         btn_row.addStretch()
+        btn_row.addWidget(cancel_btn)
         btn_row.addWidget(save_btn)
         layout.addLayout(btn_row)
         translate_ui(self)
 
         for tag in load_tag_definitions():
-            self.add_row(
-                tag.get("title", ""),
-                tag.get("type", "float"),
-                ", ".join(tag.get("values", [])),
-            )
+            self.rows.add_row(tag.get("title", ""), tag.get("type", "float"),
+                              ", ".join(tag.get("values", [])))
 
-    def add_row(self, title="", type_="float", values=""):
-        row = self.table.rowCount()
-        self.table.insertRow(row)
-        self.table.setItem(row, 0, QTableWidgetItem(title))
-        combo = QComboBox()
-        combo.addItems(TAG_TYPES)
-        combo.setCurrentText(type_ if type_ in TAG_TYPES else "float")
-        self.table.setCellWidget(row, 1, combo)
-        self.table.setItem(row, 2, QTableWidgetItem(values))
-        if not title and self.isVisible():
-            self.table.editItem(self.table.item(row, 0))
-
-    def remove_row(self):
-        row = self.table.currentRow()
-        if row >= 0:
-            self.table.removeRow(row)
+    def make_row(self, title="", type_="text", values=""):
+        title_edit = QLineEdit(title)
+        title_edit.setPlaceholderText(tr("e.g. Age"))
+        type_combo = QComboBox()
+        for key in TAG_TYPES:
+            type_combo.addItem(tr(TAG_TYPE_LABELS[key]), key)
+        type_combo.setCurrentIndex(max(type_combo.findData(type_), 0))
+        values_edit = QLineEdit(values)
+        values_edit.setPlaceholderText(tr("e.g. Adult, Juvenile"))
+        return [title_edit, type_combo, values_edit]
 
     def save_and_close(self):
         tags = []
-        for row in range(self.table.rowCount()):
-            title_item = self.table.item(row, 0)
-            combo = self.table.cellWidget(row, 1)
-            vals_item = self.table.item(row, 2)
-            title = title_item.text().strip() if title_item else ""
+        for title_edit, type_combo, values_edit in self.rows.values():
+            title = title_edit.text().strip()
             if not title:
                 continue
-            raw_vals = vals_item.text() if vals_item else ""
-            values = [v.strip() for v in raw_vals.split(",") if v.strip()]
-            tags.append({"title": title, "type": combo.currentText(), "values": values})
+            values = [v.strip() for v in values_edit.text().split(",") if v.strip()]
+            tags.append({"title": title, "type": type_combo.currentData(), "values": values})
         save_tag_definitions(tags)
         self.accept()

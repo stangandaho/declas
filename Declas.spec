@@ -1,12 +1,15 @@
 # -*- mode: python ; coding: utf-8 -*-
 
 import sys
-from PyInstaller.utils.hooks import collect_data_files
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 # Collect ultralytics data files (including cfg/default.yaml) automatically,
 # wherever the package is installed. Works locally and on CI runners.
 
 ultralytics_datas = collect_data_files('ultralytics')
+qtawesome_datas = collect_data_files('qtawesome')   # icon fonts
+# RapidOCR needs its config.yaml; its ONNX models are downloaded on first use, not bundled
+rapidocr_datas = collect_data_files('rapidocr_onnxruntime', excludes=['**/*.onnx'])
 
 a = Analysis(
     ['main.py'],
@@ -18,9 +21,11 @@ a = Analysis(
         ('notifications', './notifications'),
         ('ui', './ui'),
         ('model_extensions', './model_extensions'),
-    ] + ultralytics_datas,
+    ] + ultralytics_datas + qtawesome_datas + rapidocr_datas,
     hiddenimports=['cv2', 'supervision', 'piexif', 'ultralytics', 'PytorchWildlife',
-                   'transformers', 'tokenizers', 'onnxruntime'],
+                   'transformers', 'tokenizers', 'onnxruntime',
+                   'qtawesome', 'qtpy', 'pyclipper', 'shapely']
+                  + collect_submodules('rapidocr_onnxruntime'),
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

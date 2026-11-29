@@ -81,7 +81,7 @@
         </div>
         <div class="app-frame">
           <div class="app-frame-bar"><i></i><i></i><i></i><span>Declas <span data-latest-version>1.4.0</span></span></div>
-          <img src="assets/img/screens/view-annotated.webp" width="1560" height="920" alt="Declas showing three waterbuck detected with bounding boxes and a species count of 3 in the Inference panel" data-zoom fetchpriority="high">
+          <img src="assets/img/screens/view-annotated.webp" width="1560" height="805" alt="Declas showing three waterbuck detected with bounding boxes and a species count of 3 in the Inference panel" data-zoom fetchpriority="high">
         </div>
       </div>
     </section>
@@ -116,12 +116,12 @@
           <article class="card glass-card reveal">
             <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg></div>
             <h3>Distance to the animal</h3>
-            <p>A depth model estimates how far each animal is from the camera, with field-of-view correction per station, ready for distance sampling.</p>
+            <p>A depth model estimates how far each animal is from the camera, calibrated with reference points measured at each station, ready for distance sampling.</p>
           </article>
           <article class="card glass-card reveal">
             <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></div>
             <h3>One analysis-ready table</h3>
-            <p>Results, EXIF date, time, GPS and your own tags are merged into one CSV, with one row per species per image.</p>
+            <p>Results, EXIF date, time, GPS, the temperature printed on the image and your own tags are merged into one CSV, with one row per species per image.</p>
           </article>
         </div>
         <div class="marquee" style="margin-top:28px">
@@ -131,6 +131,7 @@
             <span class="chip"><b>GPS map</b> of geotagged images</span>
             <span class="chip"><b>Zoom lens</b> for small animals</span>
             <span class="chip"><b>Dark mode</b> and French interface</span>
+            <span class="chip"><b>Temperature</b> read from the image</span>
             <span class="chip"><b>Plug-in models</b> you can publish yourself</span>
           </div>
         </div>
@@ -159,10 +160,10 @@
           <p>Screenshots from a West African savanna survey processed with the Sub-Saharan Africa Wildlife Detector, including night-time infrared shots.</p>
         </div>
         <div class="gallery">
-          <figure class="shot reveal"><img src="assets/img/screens/hyenas.webp" width="1560" height="920" loading="lazy" alt="Three spotted hyenas detected at night with an infrared camera"><figcaption><b>Spotted hyena × 3:</b> infrared, 22:52</figcaption></figure>
-          <figure class="shot reveal"><img src="assets/img/screens/leopard.webp" width="1560" height="920" loading="lazy" alt="A leopard detected in tall grass at night"><figcaption><b>Leopard:</b> infrared, 02:58, confidence 0.60</figcaption></figure>
-          <figure class="shot reveal"><img src="assets/img/screens/multi-species-annotated.webp" width="1560" height="920" loading="lazy" alt="Waterbuck and a common duiker detected in the same image, listed as two species entries"><figcaption><b>Two species in one frame:</b> waterbuck × 3, common duiker × 1</figcaption></figure>
-          <figure class="shot reveal"><img src="assets/img/screens/dark-mode.webp" width="1560" height="920" loading="lazy" alt="Declas in dark mode with detections on a misty morning image"><figcaption><b>Dark mode:</b> Setting › Appearance</figcaption></figure>
+          <figure class="shot reveal"><img src="assets/img/screens/hyenas.webp" width="1560" height="805" loading="lazy" alt="Three spotted hyenas detected at night with an infrared camera"><figcaption><b>Spotted hyena × 3:</b> infrared, 22:52</figcaption></figure>
+          <figure class="shot reveal"><img src="assets/img/screens/leopard.webp" width="1560" height="805" loading="lazy" alt="A leopard detected in tall grass at night"><figcaption><b>Leopard:</b> infrared, 02:58, confidence 0.60</figcaption></figure>
+          <figure class="shot reveal"><img src="assets/img/screens/multi-species-annotated.webp" width="1560" height="805" loading="lazy" alt="Waterbuck and a common duiker detected in the same image, listed as two species entries"><figcaption><b>Two species in one frame:</b> waterbuck × 3, common duiker × 1</figcaption></figure>
+          <figure class="shot reveal"><img src="assets/img/screens/dark-mode.webp" width="1560" height="805" loading="lazy" alt="Declas in dark mode with detections on a misty morning image"><figcaption><b>Dark mode:</b> Setting › Appearance</figcaption></figure>
         </div>
       </div>
     </section>

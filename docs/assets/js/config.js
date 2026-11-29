@@ -13,7 +13,6 @@ window.DECLAS_CONFIG = {
 
   repo: 'stangandaho/declas',
   version: '1.4.1',
-  contactEmail: 'stangandaho@gmail.com',
   videoUrl: 'https://youtu.be/6sAMYketcKs',
   zenodoDoi: 'https://doi.org/10.5281/zenodo.20951592',
 

@@ -46,22 +46,22 @@ html, body { margin: 0; padding: 0; }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #15100C;
-    --bg-soft: #1C1510;
-    --surface: #211912;
-    --text: #F5EADB;
-    --muted: #C9B19B;
-    --faint: #94796A;
-    --border: #35281D;
-    --border-strong: #4A3828;
-    --accent: #F2A444;
-    --accent-soft: #3A2513;
-    --primary-bg: #F2A444;
-    --primary-text: #2A1406;
-    --code-bg: #2A2017;
+    --bg: #0B0B0C;
+    --bg-soft: #131315;
+    --surface: #18181B;
+    --text: #F2F2F3;
+    --muted: #A6A6AD;
+    --faint: #75757D;
+    --border: #27272B;
+    --border-strong: #3B3B42;
+    --accent: #E4E4E7;
+    --accent-soft: #232327;
+    --primary-bg: #F2F2F3;
+    --primary-text: #0B0B0C;
+    --code-bg: #1C1C20;
     --success: #6CC07D;
     --danger: #F2827A;
-    --overlay: rgba(0, 0, 0, .6);
+    --overlay: rgba(0, 0, 0, .65);
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
     --shadow-md: 0 2px 6px rgba(0, 0, 0, .3), 0 12px 32px rgba(0, 0, 0, .35);
     --shadow-lg: 0 8px 24px rgba(0, 0, 0, .4), 0 32px 64px rgba(0, 0, 0, .5);
@@ -69,22 +69,22 @@ html, body { margin: 0; padding: 0; }
   }
 }
 :root[data-theme="dark"] {
-  --bg: #15100C;
-  --bg-soft: #1C1510;
-  --surface: #211912;
-  --text: #F5EADB;
-  --muted: #C9B19B;
-  --faint: #94796A;
-  --border: #35281D;
-  --border-strong: #4A3828;
-  --accent: #F2A444;
-  --accent-soft: #3A2513;
-  --primary-bg: #F2A444;
-  --primary-text: #2A1406;
-  --code-bg: #2A2017;
+  --bg: #0B0B0C;
+  --bg-soft: #131315;
+  --surface: #18181B;
+  --text: #F2F2F3;
+  --muted: #A6A6AD;
+  --faint: #75757D;
+  --border: #27272B;
+  --border-strong: #3B3B42;
+  --accent: #E4E4E7;
+  --accent-soft: #232327;
+  --primary-bg: #F2F2F3;
+  --primary-text: #0B0B0C;
+  --code-bg: #1C1C20;
   --success: #6CC07D;
   --danger: #F2827A;
-  --overlay: rgba(0, 0, 0, .6);
+  --overlay: rgba(0, 0, 0, .65);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
   --shadow-md: 0 2px 6px rgba(0, 0, 0, .3), 0 12px 32px rgba(0, 0, 0, .35);
   --shadow-lg: 0 8px 24px rgba(0, 0, 0, .4), 0 32px 64px rgba(0, 0, 0, .5);
@@ -393,10 +393,14 @@ main { display: block; }
 }
 :root[data-theme="dark"] .features::before {
   background:
-    radial-gradient(38% 46% at 22% 55%, rgba(242, 164, 68, .16), transparent 70%),
-    radial-gradient(34% 42% at 78% 70%, rgba(217, 121, 37, .14), transparent 70%),
-    radial-gradient(30% 36% at 55% 30%, rgba(242, 164, 68, .10), transparent 70%);
+    radial-gradient(38% 46% at 22% 55%, rgba(255, 255, 255, .06), transparent 70%),
+    radial-gradient(34% 42% at 78% 70%, rgba(255, 255, 255, .04), transparent 70%),
+    radial-gradient(30% 36% at 55% 30%, rgba(255, 255, 255, .03), transparent 70%);
 }
+:root[data-theme="dark"] .cta-band { background: var(--surface); border: 1px solid var(--border); }
+:root[data-theme="dark"] .cta-band p { color: var(--muted); }
+:root[data-theme="dark"] .cta-band .btn-primary { background: var(--primary-bg); color: var(--primary-text); }
+:root[data-theme="dark"] .cta-band .btn-secondary { color: var(--text); border-color: var(--border-strong); }
 
 /* Glass zoom on hover (mouse and trackpad only) */
 .glass-card { position: relative; isolation: isolate; overflow: hidden; }
@@ -884,12 +888,12 @@ td code { white-space: nowrap; }
 .hljs-comment, .hljs-quote { color: var(--faint); font-style: italic; }
 .hljs-params, .hljs-punctuation { color: var(--text); }
 .hljs-meta { color: #8C3503; }
-:root[data-theme="dark"] .hljs-keyword, :root[data-theme="dark"] .hljs-built_in { color: #F2A444; }
+:root[data-theme="dark"] .hljs-keyword, :root[data-theme="dark"] .hljs-built_in { color: #FF7B72; }
 :root[data-theme="dark"] .hljs-title, :root[data-theme="dark"] .hljs-title.class_, :root[data-theme="dark"] .hljs-title.function_ { color: #C9A7F5; }
 :root[data-theme="dark"] .hljs-string { color: #8FD39B; }
 :root[data-theme="dark"] .hljs-number, :root[data-theme="dark"] .hljs-literal { color: #F5B47A; }
 :root[data-theme="dark"] .hljs-attr { color: #8CC4F2; }
-:root[data-theme="dark"] .hljs-meta { color: #F2A444; }
+:root[data-theme="dark"] .hljs-meta { color: #FF7B72; }
 
 .h-anchor { margin-left: 8px; color: var(--faint); text-decoration: none; opacity: 0; transition: opacity 120ms ease; font-weight: 500; }
 .prose h2:hover .h-anchor, .prose h3:hover .h-anchor, .h-anchor:focus { opacity: 1; }

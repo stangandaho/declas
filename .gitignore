@@ -35,6 +35,7 @@ model_extensions/**/*.pt
 model_extensions/**/*.pth
 model_extensions/**/*.ckpt
 model_extensions/**/*.h5
+model_extensions/**/*.onnx
 
 # PyInstaller
 #  Usually these files are written by a python script from a template

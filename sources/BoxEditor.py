@@ -66,9 +66,12 @@ class BoxEditOverlay(QWidget):
         pix = self.label.pixmap()
         if pix is None or pix.isNull() or not self.image_w:
             return None
-        scale = pix.width() / self.image_w
-        x_off = (self.label.width() - pix.width()) / 2
-        y_off = (self.label.height() - pix.height()) / 2
+        # The pixmap is stored at screen resolution; work in on-screen (logical) pixels
+        shown_w = pix.width() / pix.devicePixelRatio()
+        shown_h = pix.height() / pix.devicePixelRatio()
+        scale = shown_w / self.image_w
+        x_off = (self.label.width() - shown_w) / 2
+        y_off = (self.label.height() - shown_h) / 2
         return x_off, y_off, scale
 
     def to_image(self, point, frame):

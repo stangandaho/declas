@@ -26,5 +26,6 @@
     "pillow",
     "numpy"
   ],
-  "sha256_adapter": ""
+  "sha256_adapter": "",
+  "depth_output": "metric"
 }

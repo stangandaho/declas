@@ -82,7 +82,7 @@ class ThumbnailList(QListWidget):
         self.setSelectionMode(QAbstractItemView.SingleSelection)
         self.setFrameShape(QFrame.NoFrame)
         self.setStyleSheet(
-            "QListWidget { outline: 0; background: transparent; }"
+            "QListWidget { outline: 0; background: transparent; border: none; padding: 0; }"
             "QListWidget::item { border: 3px solid transparent; border-radius: 4px; }"
             "QListWidget::item:hover { background: rgba(128, 128, 128, 40); }"
             "QListWidget::item:selected { border: 3px solid #808080; background: transparent; }"

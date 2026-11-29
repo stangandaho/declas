@@ -1,4 +1,4 @@
-from PyQt5.QtWidgets import QMessageBox
+from PyQt5.QtWidgets import QMessageBox, QLabel
 from PyQt5.QtGui import QIcon
 import os
 
@@ -37,10 +37,15 @@ def missed_path():
     msgBox.setStandardButtons(QMessageBox.Ok)
     msgBox.exec()
 
-def success_table_build(message):
+def success_table_build(message, detail=None):
     msgBox = QMessageBox()
     msgBox.setIcon(QMessageBox.Information)
     msgBox.setText(message)
+    if detail:
+        msgBox.setInformativeText(detail)   # e.g. a file path, kept on one line
+        label = msgBox.findChild(QLabel, "qt_msgbox_informativelabel")
+        if label:
+            label.setWordWrap(False)
     msgBox.setWindowTitle(tr("Successful"))
     msgBox.setWindowIcon(QIcon(icon_file))
     msgBox.setStandardButtons(QMessageBox.Ok)

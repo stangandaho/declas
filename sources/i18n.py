@@ -201,11 +201,11 @@ FRENCH = {
     "No depth models installed": "Aucun modèle de profondeur installé",
     "Field Of View per Station": "Champ de vision par station",
     "Station": "Station",
-    "FOV (degrees)": "Champ de vision (degrés)",
+    "FOV (°)": "Champ de vision (°)",
     "Add": "Ajouter",
     "Remove": "Supprimer",
     "Upload CSV": "Importer un CSV",
-    "CSV format with one row per station.": "Format CSV avec une ligne par station.",
+    "CSV with one row per station.": "CSV avec une ligne par station.",
     "Open CSV": "Ouvrir un CSV",
     "CSV files (*.csv *.txt)": "Fichiers CSV (*.csv *.txt)",
     "CSV imported": "CSV importé",
@@ -237,7 +237,7 @@ FRENCH = {
     "{shown} of {total} model(s) match.": "{shown} modèle(s) sur {total} correspond(ent).",
     "{total} model(s) available.": "{total} modèle(s) disponible(s).",
     "{size} MB": "{size} Mo",
-    "Author: {author}": "Auteur : {author}",
+    "by {author}": "par {author}",
     "License: {license}": "Licence : {license}",
     "Citation": "Citation",
     "Info page": "Page d'information",
@@ -261,6 +261,120 @@ FRENCH = {
     "Could not remove {name} — directory not found.": "Impossible de supprimer {name} : dossier introuvable.",
     "Publish a Model Extension": "Publier une extension de modèle",
     "Close": "Fermer",
+    # Interface refresh (tags, field of view, media controls)
+    "Activity log": "Journal d'activité",
+    "Back 10 s": "Reculer de 10 s",
+    "Forward 10 s": "Avancer de 10 s",
+    "Previous media": "Média précédent",
+    "Next media": "Média suivant",
+    "Each tag becomes a column in the report and a field in the Custom Tags panel. Add predefined values to pick from a list; leave them empty to type freely.":
+        "Chaque étiquette devient une colonne du rapport et un champ du panneau Étiquettes personnalisées. "
+        "Ajoutez des valeurs prédéfinies pour choisir dans une liste ; laissez vide pour une saisie libre.",
+    "Tag name": "Nom de l'étiquette",
+    "Data type": "Type de données",
+    "Predefined values (optional)": "Valeurs prédéfinies (facultatif)",
+    "No tags yet. Click “Add tag” to create one.":
+        "Aucune étiquette. Cliquez sur « Ajouter une étiquette » pour en créer une.",
+    "Add tag": "Ajouter une étiquette",
+    "e.g. Age": "ex. Âge",
+    "e.g. Adult, Juvenile": "ex. Adulte, Juvénile",
+    "Text": "Texte",
+    "Decimal number": "Nombre décimal",
+    "Whole number": "Nombre entier",
+    "Date": "Date",
+    "Yes / No": "Oui / Non",
+    "Enter each station's folder name and its camera's horizontal field of view in degrees. A single row applies to every station.":
+        "Indiquez le nom du dossier de chaque station et le champ de vision horizontal de sa caméra en degrés."
+        " Une seule ligne s'applique à toutes les stations.",
+    "No stations yet. Click “Add station”, or import a CSV file with one row per station (columns: station, fov).":
+        "Aucune station. Cliquez sur « Ajouter une station » ou importez un fichier CSV "
+        "avec une ligne par station (colonnes : station, fov).",
+    "Add station": "Ajouter une station",
+    "Import CSV": "Importer un CSV",
+    "Station folder name, e.g. CAM01": "Nom du dossier de la station, ex. CAM01",
+    "e.g. 55": "ex. 55",
+    # Distance calibration and temperature extraction
+    'Distance estimation':
+        'Estimation de distance',
+    'How distances are estimated':
+        'Comment les distances sont estimées',
+    'Stations: field of view and reference points':
+        'Champ de vision et points de référence',
+    'Reference points':
+        'Points de référence',
+    '{count} point(s)':
+        '{count} point(s)',
+    'Set points…':
+        'Définir les points…',
+    'Enter the station name first.':
+        "Saisissez d'abord le nom de la station.",
+    "Enter each station's folder name and its camera's horizontal field of view in degrees. A single row applies to every station. Reference points (3 or more objects at measured distances) calibrate the depth model and make distances much more accurate.":
+        "Indiquez le nom du dossier de chaque station et le champ de vision horizontal de sa caméra en degrés. Une seule ligne s'applique à toutes les stations. Les points de référence (3 objets ou plus à des distances mesurées) calibrent le modèle de profondeur et rendent les distances beaucoup plus précises.",
+    "<p>Declas estimates each animal's distance from the camera with a monocular depth model, following the reference-point calibration of Shahabaz et al. (2026).</p><p>With reference points (3 or more static objects at measured distances, per station), every image is calibrated and distances are reliable: about 12% median error in the paper. Without them the model's raw output is used and can be far off; such distances are marked <i>uncalibrated</i> in the report.</p><p>Setting the camera's field of view converts depth into the true straight-line distance, including for animals near the edges of the image.</p>":
+        "<p>Declas estime la distance de chaque animal à la caméra avec un modèle de profondeur monoculaire, selon la calibration par points de référence de Shahabaz et al. (2026).</p><p>Avec des points de référence (3 objets fixes ou plus à des distances mesurées, par station), chaque image est calibrée et les distances sont fiables : environ 12 % d'erreur médiane dans l'article. Sans eux, la sortie brute du modèle est utilisée et peut être très éloignée ; ces distances sont marquées <i>uncalibrated</i> dans le rapport.</p><p>Le champ de vision de la caméra permet de convertir la profondeur en vraie distance en ligne droite, y compris pour les animaux près des bords de l'image.</p>",
+    "⚠️ No reference points for station '{station}': the relative depth model needs them, distances skipped.":
+        '⚠️ Aucun point de référence pour la station « {station} » : le modèle de profondeur relative en a besoin, distances ignorées.',
+    'No field of view or reference points are set for any station.\n\nDistances will be the depth model\'s raw output and can be far off (marked "uncalibrated" in the report).\n\nTo improve accuracy, open Inference parameters → Stations: field of view and reference points.':
+        "Aucun champ de vision ni point de référence n'est défini pour les stations.\n\nLes distances seront la sortie brute du modèle de profondeur et peuvent être très éloignées (marquées « uncalibrated » dans le rapport).\n\nPour plus de précision, ouvrez Paramètres d'inférence → Stations : champ de vision et points de référence.",
+    'Choose an image of this station':
+        'Choisissez une image de cette station',
+    'Reference points: {station}':
+        'Points de référence : {station}',
+    'Click static objects whose distance from the camera you measured, and enter that distance.  More points give a steadier fit':
+        "Cliquez sur des objets fixes dont vous avez mesuré la distance à la caméra, puis saisissez cette distance.  Plus il y a de points, plus l'ajustement est stable",
+    'Choose image…':
+        'Choisir une image…',
+    'Remove selected':
+        'Supprimer la sélection',
+    'Reference point':
+        'Point de référence',
+    'Measured distance from the camera (m):':
+        'Distance mesurée depuis la caméra (m) :',
+    '{count} point(s). At least 3 are needed for calibration.':
+        '{count} point(s). Il en faut au moins 3 pour la calibration.',
+    '{count} points.':
+        '{count} points.',
+    'Extract temperature':
+        'Extraire la température',
+    'Extract temperature from the image info strip':
+        "Extraire la température du bandeau d'information",
+    'Reads the temperature printed on each image. The text reader models are downloaded the first time.':
+        "Lit la température imprimée sur chaque image. Les modèles de lecture de texte sont téléchargés la première fois.",
+    'Reading the temperature on each image…':
+        'Lecture de la température sur chaque image…',
+    'Temperature read on {read} of {total} media.':
+        'Température lue sur {read} média(s) sur {total}.',
+    'Temperature extraction cancelled. ':
+        'Extraction de la température annulée. ',
+    'Temperature extraction error: {error}':
+        "Erreur d'extraction de la température : {error}",
+    'The text reader extension is missing from this installation.':
+        "L'extension de lecture de texte est absente de cette installation.",
+    'Reading the temperature needs the text reader models (about {size} MB, downloaded once). Download them now?':
+        'La lecture de la température nécessite les modèles de lecture de texte (environ {size} Mo, téléchargés une seule fois). Les télécharger maintenant ?',
+    'Downloading the text reader models…':
+        'Téléchargement des modèles de lecture de texte…',
+    'The download did not complete.':
+        "Le téléchargement n'a pas abouti.",
+    'Info strip: {camera}':
+        "Bandeau d'information : {camera}",
+    'Declas could not find the band of printed text (date, time, temperature) on images from this camera. Drag a rectangle around it; it is saved and used for every image from this camera model.':
+        "Declas n'a pas trouvé la bande de texte imprimé (date, heure, température) sur les images de cette caméra. Tracez un rectangle autour ; il est enregistré et utilisé pour toutes les images de ce modèle de caméra.",
+    'The info strip was not found on {count} image(s) from camera "{camera}". Draw it once on one image so Declas can read these images?':
+        "Le bandeau d'information est introuvable sur {count} image(s) de la caméra « {camera} ». Le tracer une fois sur une image pour que Declas puisse lire ces images ?",
+    'Table built successfully. Saved as:':
+        'Tableau construit. Enregistré sous :',
+    "⚠️ No reference points for station '{station}': distances skipped.":
+        '⚠️ Aucun point de référence pour la station « {station} » : distances ignorées.',
+    'No reference points are set for any station, so no distance can be estimated.\n\nOpen Inference parameters → Stations: field of view and reference points, and mark 3 or more objects at measured distances per station.':
+        "Aucun point de référence n'est défini pour les stations : aucune distance ne peut être estimée.\n\nOuvrez Paramètres d'inférence → Stations : champ de vision et points de référence, et marquez 3 objets ou plus à des distances mesurées pour chaque station.",
+    "<p>Declas estimates each animal's distance from the camera with a monocular depth model, following the reference-point calibration of Shahabaz et al. (2026).</p><p>Each station needs reference points: 3 or more static objects at measured distances. Every image is calibrated with them, giving about 12% median error in the paper. Stations without reference points get no distance, because the model's raw output can be far off.</p><p>Setting the camera's field of view converts depth into the true straight-line distance, including for animals near the edges of the image.</p>":
+        "<p>Declas estime la distance de chaque animal à la caméra avec un modèle de profondeur monoculaire, selon la calibration par points de référence de Shahabaz et al. (2026).</p><p>Chaque station a besoin de points de référence : 3 objets fixes ou plus à des distances mesurées. Chaque image est calibrée avec eux, soit environ 12 % d'erreur médiane dans l'article. Les stations sans points de référence n'ont pas de distance, car la sortie brute du modèle peut être très éloignée.</p><p>Le champ de vision de la caméra permet de convertir la profondeur en vraie distance en ligne droite, y compris pour les animaux près des bords de l'image.</p>",
+    "Enter each station's folder name and its camera's horizontal field of view in degrees (see the camera manual, often 40–60°). A single row applies to every station. Reference points (3 or more objects at measured distances) are required: each station's images are calibrated with them.":
+        "Indiquez le nom du dossier de chaque station et le champ de vision horizontal de sa caméra en degrés (voir le manuel de la caméra, souvent 40–60°). Une seule ligne s'applique à toutes les stations. Les points de référence (3 objets ou plus à des distances mesurées) sont obligatoires : les images de chaque station sont calibrées avec eux.",
+    "Enter each station's folder name and its camera's horizontal field of view in degrees. A single row applies to every station. Reference points (3 or more objects at measured distances) are required: each station's images are calibrated with them.":
+        "Indiquez le nom du dossier de chaque station et le champ de vision horizontal de sa caméra en degrés. Une seule ligne s'applique à toutes les stations. Les points de référence (3 objets ou plus à des distances mesurées) sont obligatoires : les images de chaque station sont calibrées avec eux.",
+    'Temperature (°C)': 'Température (°C)',
 }
 
 
@@ -302,5 +416,6 @@ def translate_ui(root: QWidget) -> None:
     for action in root.findChildren(QAction):
         tip_is_text = action.toolTip() == action.text()
         action.setText(tr(action.text()))
+        action.setIconText(tr(action.iconText()))
         if not tip_is_text:
             action.setToolTip(tr(action.toolTip()))

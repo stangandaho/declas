@@ -68,6 +68,7 @@ Pygments==2.18.0
 pyinstaller==6.10.0
 pyinstaller-hooks-contrib==2024.8
 pyparsing==3.1.2
+pyclipper==1.4.0
 PyQt5==5.15.11
 PyQt5_sip==12.15.0
 pyqtlet==0.3.3
@@ -78,6 +79,9 @@ PytorchWildlife==1.0.2.16
 pytz==2024.1
 pywin32-ctypes==0.2.3 ; sys_platform == "win32"
 PyYAML==6.0.2
+qtawesome==1.3.1
+rapidocr-onnxruntime==1.4.4
+QtPy==2.4.3
 requests==2.32.3
 rich==13.7.1
 ruff==0.6.2
@@ -85,6 +89,7 @@ safetensors==0.4.5
 scipy==1.14.1
 seaborn==0.13.2
 semantic-version==2.10.0
+shapely==2.2.0
 shellingham==1.5.4
 six==1.16.0
 sniffio==1.3.1

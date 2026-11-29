@@ -79,7 +79,7 @@
         </div>
         <div class="app-frame">
           <div class="app-frame-bar"><i></i><i></i><i></i><span>Declas <span data-latest-version>1.4.0</span></span></div>
-          <img src="../assets/img/screens/fr/view-annotated.webp" width="1560" height="920" alt="Declas affichant trois cobes défassa détectés avec leurs boîtes englobantes et un nombre de 3 dans l’onglet Inférence" data-zoom fetchpriority="high">
+          <img src="../assets/img/screens/fr/view-annotated.webp" width="1560" height="855" alt="Declas affichant trois cobes défassa détectés avec leurs boîtes englobantes et un nombre de 3 dans l’onglet Inférence" data-zoom fetchpriority="high">
         </div>
       </div>
     </section>
@@ -114,12 +114,12 @@
           <article class="card glass-card reveal">
             <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg></div>
             <h3>Distance jusqu’à l’animal</h3>
-            <p>Un modèle de profondeur estime la distance entre chaque animal et la caméra, avec une correction du champ de vision par station, prête pour l’échantillonnage par distance.</p>
+            <p>Un modèle de profondeur estime la distance entre chaque animal et la caméra, calibrée avec des points de référence mesurés à chaque station, prête pour l’échantillonnage par distance.</p>
           </article>
           <article class="card glass-card reveal">
             <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></div>
             <h3>Un seul tableau prêt pour l’analyse</h3>
-            <p>Les résultats, la date et l’heure EXIF, le GPS et vos propres étiquettes sont réunis dans un CSV, avec une ligne par espèce et par image.</p>
+            <p>Les résultats, la date et l’heure EXIF, le GPS, la température imprimée sur l’image et vos propres étiquettes sont réunis dans un CSV, avec une ligne par espèce et par image.</p>
           </article>
         </div>
         <div class="marquee" style="margin-top:28px">
@@ -129,6 +129,7 @@
             <span class="chip"><b>Carte GPS</b> des images géolocalisées</span>
             <span class="chip"><b>Loupe</b> pour les petits animaux</span>
             <span class="chip"><b>Mode sombre</b> et interface en français</span>
+            <span class="chip"><b>Température</b> lue sur l’image</span>
             <span class="chip"><b>Modèles en extension</b> que vous pouvez publier vous-même</span>
           </div>
         </div>
@@ -157,10 +158,10 @@
           <p>Captures d’un inventaire en savane d’Afrique de l’Ouest traité avec le Sub-Saharan Africa Wildlife Detector, y compris des prises de vue infrarouges de nuit.</p>
         </div>
         <div class="gallery">
-          <figure class="shot reveal"><img src="../assets/img/screens/fr/hyenas.webp" width="1560" height="920" loading="lazy" alt="Trois hyènes tachetées détectées de nuit par une caméra infrarouge"><figcaption><b>Hyène tachetée × 3 :</b> infrarouge, 22 h 52</figcaption></figure>
-          <figure class="shot reveal"><img src="../assets/img/screens/fr/leopard.webp" width="1560" height="920" loading="lazy" alt="Un léopard détecté dans les hautes herbes, de nuit"><figcaption><b>Léopard :</b> infrarouge, 2 h 58, confiance 0,60</figcaption></figure>
-          <figure class="shot reveal"><img src="../assets/img/screens/fr/multi-species-annotated.webp" width="1560" height="920" loading="lazy" alt="Des cobes défassa et un céphalophe de Grimm détectés sur la même image, listés comme deux espèces"><figcaption><b>Deux espèces sur une même image :</b> cobe défassa × 3, céphalophe de Grimm × 1</figcaption></figure>
-          <figure class="shot reveal"><img src="../assets/img/screens/fr/dark-mode.webp" width="1560" height="920" loading="lazy" alt="Declas en mode sombre avec des détections sur une image de matin brumeux"><figcaption><b>Mode sombre :</b> Paramètres › Apparence</figcaption></figure>
+          <figure class="shot reveal"><img src="../assets/img/screens/fr/hyenas.webp" width="1560" height="805" loading="lazy" alt="Trois hyènes tachetées détectées de nuit par une caméra infrarouge"><figcaption><b>Hyène tachetée × 3 :</b> infrarouge, 22 h 52</figcaption></figure>
+          <figure class="shot reveal"><img src="../assets/img/screens/fr/leopard.webp" width="1560" height="805" loading="lazy" alt="Un léopard détecté dans les hautes herbes, de nuit"><figcaption><b>Léopard :</b> infrarouge, 2 h 58, confiance 0,60</figcaption></figure>
+          <figure class="shot reveal"><img src="../assets/img/screens/fr/multi-species-annotated.webp" width="1560" height="805" loading="lazy" alt="Des cobes défassa et un céphalophe de Grimm détectés sur la même image, listés comme deux espèces"><figcaption><b>Deux espèces sur une même image :</b> cobe défassa × 3, céphalophe de Grimm × 1</figcaption></figure>
+          <figure class="shot reveal"><img src="../assets/img/screens/fr/dark-mode.webp" width="1560" height="805" loading="lazy" alt="Declas en mode sombre avec des détections sur une image de matin brumeux"><figcaption><b>Mode sombre :</b> Paramètres › Apparence</figcaption></figure>
         </div>
       </div>
     </section>

@@ -1,5 +1,28 @@
 # Changelog
 
+## v1.5.0
+
+### New Features
+- distance estimation now follows the reference-point calibration of Shahabaz et al. (2026), *Ecological Informatics* 96, 103846 (https://doi.org/10.1016/j.ecoinf.2026.103846)
+- animal distance is the median depth over the animal's pixels, and the camera's field of view converts depth into the true straight-line distance
+- new `distance_method` column in the report (`calibrated`, `no_reference_points`, `calibration_failed`)
+- Depth Anything V2 (relative), the most accurate setup in the paper
+- Reads the temperature printed on the image info strip (°C, °F or both; EXIF temperature is used first when present); option in Inference parameters, models downloaded on first use; adds `temperature_c`, `ocr_raw_text` and `ocr_flag` to the report
+- temperature field in the Inference tab to check or correct each image's temperature; corrections are kept when OCR runs again
+
+### Improvements
+- redesigned interface: black-and-white light and dark themes, sharp vector icons, clearer Custom Tags and Field of View dialogs
+- the interface now scales with the Windows display setting (125%, 150%...), so icons are no longer tiny
+- separate Run toolbar; toolbars can be moved, and hidden buttons are reachable with a » button
+- Montserrat font in menus, flat tooltips and dropdown lists that open below the field
+- report CSV opens correctly in Excel (accents and the ℃ sign)
+
+### Bug Fixes
+- annotated images were not saved in folders with accented names (e.g. "Caméra"), leaving the detections folder empty
+- on a single-image run, the image's folder is now always used as the station
+- selecting a single image shows only that image again, not the whole folder
+- missing or outdated settings no longer make the Inference parameters window close the app
+
 ## v1.4.1
 
 ### New Features

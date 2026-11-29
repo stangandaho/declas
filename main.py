@@ -22,8 +22,14 @@ try:
 except Exception:
     pass
 
+from PyQt5.QtCore import Qt
+from PyQt5.QtGui import QGuiApplication
 from PyQt5.QtWidgets import QApplication
-from PyQt5.QtGui import QFont
+
+# Scale the whole interface with the Windows/macOS display setting (125%, 150%...)
+QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
+QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
+QGuiApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
 
 # Redirect stdout and stderr to a log file
 import tempfile
@@ -43,6 +49,8 @@ if __name__ == "__main__":
     freeze_support()  
 
     app = QApplication(sys.argv)
+    from theme import apply_font
+    apply_font(app)
 
     # Qt's own texts (OK/Cancel/Yes/No buttons, file dialogs) in the chosen language
     from PyQt5.QtCore import QTranslator, QLibraryInfo
@@ -53,8 +61,6 @@ if __name__ == "__main__":
         app.installTranslator(qt_translator)
 
     MainWindow = Declas()
-    font = QFont("Montserrat", 11)
-    app.setFont(font)
     MainWindow.show()
 
     sys.exit(app.exec_())
