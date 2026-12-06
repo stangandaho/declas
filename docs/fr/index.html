@@ -27,10 +27,10 @@
   <link rel="icon" type="image/png" href="../assets/img/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script>try{var t=localStorage.getItem('declas-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-  <link rel="stylesheet" href="../assets/css/site.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://stangandaho.github.io/declas/#website","url":"https://stangandaho.github.io/declas/","name":"Declas","inLanguage":["en","fr"]},{"@type":"SoftwareApplication","@id":"https://stangandaho.github.io/declas/#software","name":"Declas","description":"Logiciel libre qui détecte et identifie la faune dans les images et vidéos de pièges photographiques grâce à l’IA, hors ligne. Windows, macOS et Linux.","url":"https://stangandaho.github.io/declas/fr/","image":"https://stangandaho.github.io/declas/assets/img/og-image-fr.jpg","applicationCategory":"ScientificApplication","applicationSubCategory":"Camera trap image analysis","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.4.1","downloadUrl":"https://stangandaho.github.io/declas/fr/#download","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":["en","fr"],"author":{"@type":"Person","name":"Stanislas Gandaho","url":"https://github.com/stangandaho"},"sameAs":["https://github.com/stangandaho/declas","https://doi.org/10.5281/zenodo.20951592"]}]}</script>
+  <link rel="stylesheet" href="../assets/css/site.css?v=20261207">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://stangandaho.github.io/declas/#website","url":"https://stangandaho.github.io/declas/","name":"Declas","inLanguage":["en","fr"]},{"@type":"SoftwareApplication","@id":"https://stangandaho.github.io/declas/#software","name":"Declas","description":"Logiciel libre qui détecte et identifie la faune dans les images et vidéos de pièges photographiques grâce à l’IA, hors ligne. Windows, macOS et Linux.","url":"https://stangandaho.github.io/declas/fr/","image":"https://stangandaho.github.io/declas/assets/img/og-image-fr.jpg","applicationCategory":"ScientificApplication","applicationSubCategory":"Camera trap image analysis","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.5.0","downloadUrl":"https://stangandaho.github.io/declas/fr/#download","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":["en","fr"],"author":{"@type":"Person","name":"Stanislas Gandaho","url":"https://github.com/stangandaho"},"sameAs":["https://github.com/stangandaho/declas","https://doi.org/10.5281/zenodo.20951592"]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Aller au contenu</a>
@@ -74,7 +74,7 @@
           <div class="hero-meta">
             <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Windows, macOS, Linux</span>
             <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Vos données ne quittent jamais votre ordinateur</span>
-            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><strong class="count" data-count="total">370</strong> téléchargements</span></span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><strong class="count" data-count="total"></strong> téléchargements</span></span>
           </div>
         </div>
         <div class="app-frame">
@@ -90,7 +90,7 @@
           <h2>Ce que fait Declas</h2>
           <p>Indiquez à Declas un dossier d’images de pièges photographiques. Il repère les animaux, les personnes et les véhicules, identifie les espèces avec un modèle régional, et chaque résultat reste modifiable.</p>
         </div>
-        <div class="grid grid-3">
+        <div class="grid grid-3 feature-deck">
           <article class="card glass-card reveal">
             <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h5v5H8z"/><path d="m21 15-3.5-3.5L12 17"/></svg></div>
             <h3>Détection et identification des espèces</h3>
@@ -158,10 +158,20 @@
           <p>Captures d’un inventaire en savane d’Afrique de l’Ouest traité avec le Sub-Saharan Africa Wildlife Detector, y compris des prises de vue infrarouges de nuit.</p>
         </div>
         <div class="gallery">
-          <figure class="shot reveal"><img src="../assets/img/screens/fr/hyenas.webp" width="1560" height="805" loading="lazy" alt="Trois hyènes tachetées détectées de nuit par une caméra infrarouge"><figcaption><b>Hyène tachetée × 3 :</b> infrarouge, 22 h 52</figcaption></figure>
-          <figure class="shot reveal"><img src="../assets/img/screens/fr/leopard.webp" width="1560" height="805" loading="lazy" alt="Un léopard détecté dans les hautes herbes, de nuit"><figcaption><b>Léopard :</b> infrarouge, 2 h 58, confiance 0,60</figcaption></figure>
-          <figure class="shot reveal"><img src="../assets/img/screens/fr/multi-species-annotated.webp" width="1560" height="805" loading="lazy" alt="Des cobes défassa et un céphalophe de Grimm détectés sur la même image, listés comme deux espèces"><figcaption><b>Deux espèces sur une même image :</b> cobe défassa × 3, céphalophe de Grimm × 1</figcaption></figure>
-          <figure class="shot reveal"><img src="../assets/img/screens/fr/dark-mode.webp" width="1560" height="805" loading="lazy" alt="Declas en mode sombre avec des détections sur une image de matin brumeux"><figcaption><b>Mode sombre :</b> Paramètres › Apparence</figcaption></figure>
+          <figure class="shot reveal"><img src="../assets/img/screens/fr/hyenas.webp" width="1560" height="805" loading="lazy" alt="Trois hyènes tachetées détectées de nuit par une caméra infrarouge"><figcaption>Hyène tachetée × 3 : infrarouge, 22 h 52</figcaption></figure>
+          <figure class="shot reveal"><img src="../assets/img/screens/fr/leopard.webp" width="1560" height="805" loading="lazy" alt="Un léopard détecté dans les hautes herbes, de nuit"><figcaption>Léopard : infrarouge, 2 h 58, confiance 0,60</figcaption></figure>
+          <figure class="shot reveal"><img src="../assets/img/screens/fr/multi-species-annotated.webp" width="1560" height="805" loading="lazy" alt="Des cobes défassa et un céphalophe de Grimm détectés sur la même image, listés comme deux espèces"><figcaption>Deux espèces sur une même image : cobe défassa × 3, céphalophe de Grimm × 1</figcaption></figure>
+          <figure class="shot reveal"><img src="../assets/img/screens/fr/dark-mode.webp" width="1560" height="805" loading="lazy" alt="Declas en mode sombre avec des détections sur une image de matin brumeux"><figcaption>Mode sombre : Paramètres › Apparence</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section world-map" id="world-map" aria-labelledby="wm-title" hidden>
+      <div class="container">
+        <h2 class="wm-title" id="wm-title">D’où viennent les utilisateurs</h2>
+        <div class="wm-card">
+          <div class="wm-map" data-wm-map></div>
+          <div class="wm-tip" role="status" hidden></div>
         </div>
       </div>
     </section>
@@ -183,7 +193,7 @@
   </main>
 
   <div id="site-footer"></div>
-  <script src="../assets/js/config.js"></script>
-  <script src="../assets/js/site.js"></script>
+  <script src="../assets/js/config.js?v=20261207"></script>
+  <script src="../assets/js/site.js?v=20261207"></script>
 </body>
 </html>

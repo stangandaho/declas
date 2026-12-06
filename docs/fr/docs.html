@@ -27,9 +27,9 @@
   <link rel="icon" type="image/png" href="../assets/img/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script>try{var t=localStorage.getItem('declas-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-  <link rel="stylesheet" href="../assets/css/site.css">
+  <link rel="stylesheet" href="../assets/css/site.css?v=20261207">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Documentation Declas · L’IA pour pièges photographiques, pas à pas","description":"Guide pas à pas de Declas : installation, modèles d’IA comme MegaDetector, détection et identification de la faune sur images et vidéos, export CSV.","url":"https://stangandaho.github.io/declas/fr/docs.html","image":"https://stangandaho.github.io/declas/assets/img/og-image-fr.jpg","inLanguage":"fr","dateModified":"2026-10-12","author":{"@type":"Person","name":"Stanislas Gandaho","url":"https://github.com/stangandaho"},"about":{"@id":"https://stangandaho.github.io/declas/#software"}}</script>
 </head>
 <body>
@@ -58,7 +58,7 @@
   </header>
 
   <main id="main">
-    <div class="container">
+    <div class="container container-wide">
       <div class="page-hero" style="padding-bottom:0">
         <h1>Utiliser Declas, pas à pas</h1>
         <p class="lead">Tout ce qu’il faut pour passer d’un dossier d’images et de vidéos de pièges photographiques à un tableau prêt pour l’analyse. Chaque capture d’écran ci-dessous provient de Declas, en français, traitant de vraies images d’inventaire.</p>
@@ -73,7 +73,7 @@
         <div>
           <div class="toc-mobile">
             <details>
-              <summary><span>Sommaire · <span class="muted" data-current>Présentation</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+              <summary><span>Sommaire : <span class="muted" data-current>Présentation</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary>
               <div class="toc-inner"><ol><li><a href="#overview">1. Ce que fait Declas</a></li><li><a href="#quick-start">2. Démarrage rapide (5 minutes)</a></li><li><a href="#install">3. Installation</a><ol><li><a href="#install-windows">Windows</a></li><li><a href="#install-macos">macOS</a></li><li><a href="#install-linux">Linux</a></li><li><a href="#install-first-launch">Premier lancement</a></li></ol></li><li><a href="#interface">4. Découvrir l’interface</a><ol><li><a href="#toolbar">Boutons de la barre d’outils</a></li><li><a href="#menus">Menus</a></li></ol></li><li><a href="#organise">5. Organiser vos données</a><ol><li><a href="#single-folder">Mode A : un dossier de médias (« Exécuter sur le dossier principal » coché)</a></li><li><a href="#project-mode">Mode B : projet › station › espèce (« Exécuter sur le dossier principal » décoché)</a></li></ol></li><li><a href="#models">6. Extensions de modèles</a><ol><li><a href="#install-model">Installer un modèle</a></li><li><a href="#model-list">Modèles disponibles</a></li></ol></li><li><a href="#parameters">7. Paramètres d’inférence</a></li><li><a href="#run-single">8. Exécuter sur une seule image ou vidéo</a></li><li><a href="#run-batch">9. Exécuter sur des dossiers (traitement par lot)</a></li><li><a href="#review">10. Vérifier les résultats</a><ol><li><a href="#inference-tab">L’onglet Inférence</a></li><li><a href="#view-annotated">Voir les boîtes</a></li><li><a href="#edit-results">Corriger les espèces et les nombres</a></li></ol></li><li><a href="#boxes">11. Dessiner et supprimer des boîtes englobantes</a></li><li><a href="#tags">12. Étiquettes personnalisées</a><ol><li><a href="#define-tags">Définir vos étiquettes</a></li><li><a href="#fill-tags">Renseigner les étiquettes</a></li></ol></li><li><a href="#metadata-map">13. Métadonnées et carte</a></li><li><a href="#videos">14. Travailler avec des vidéos</a></li><li><a href="#distance">15. Estimation de distance</a><ol><li><a href="#distance-setup">Configuration</a></li><li><a href="#fov">Stations et champ de vision</a></li><li><a href="#how-distance">Comment la distance est calculée</a></li></ol></li><li><a href="#temperature">16. Extraction de la température</a></li><li><a href="#split">17. Séparer les images vides</a></li><li><a href="#table">18. Construire le tableau (export CSV)</a><ol><li><a href="#csv-columns">Description des colonnes</a></li></ol></li><li><a href="#outputs">19. Fichiers créés par Declas</a><ol><li><a href="#json-format">Le format de detections.json</a></li><li><a href="#clear-reports">Repartir de zéro</a></li></ol></li><li><a href="#import">20. Importer un résultat existant</a></li><li><a href="#settings">21. Réglages</a></li><li><a href="#publish">22. Publier votre propre modèle</a><ol><li><a href="#publish-layout">1. Créer le dossier de l’extension</a></li><li><a href="#publish-manifest">2. Le décrire dans manifest.json</a></li><li><a href="#publish-adapter">3. Écrire adapter.py</a></li><li><a href="#publish-submit">4. Héberger les poids et soumettre</a></li></ol></li><li><a href="#faq">23. Dépannage et FAQ</a></li></ol></div>
             </details>
           </div>
@@ -82,24 +82,24 @@
 
 <section>
 <h2 id="overview">1. Ce que fait Declas</h2>
-<p>Declas est une application de bureau qui <strong>détecte les animaux et identifie les espèces</strong> dans les images et vidéos de pièges photographiques. Elle fonctionne entièrement sur votre ordinateur : une fois un modèle téléchargé, aucune connexion internet n’est nécessaire et aucune image n’est envoyée en ligne.</p>
+<p>Declas est une application de bureau qui détecte les animaux et identifie les espèces dans les images et vidéos de pièges photographiques. Elle fonctionne entièrement sur votre ordinateur : une fois un modèle téléchargé, aucune connexion internet n’est nécessaire et aucune image n’est envoyée en ligne.</p>
 <p>Une session type se déroule ainsi :</p>
 <ol>
-  <li>Vous installez une ou plusieurs <strong>extensions de modèles</strong> d’IA (un détecteur comme MegaDetector, ou un classificateur d’espèces régional).</li>
-  <li>Vous indiquez à Declas un <strong>dossier</strong> de médias, ou tout un <strong>projet</strong> avec un dossier par station.</li>
+  <li>Vous installez une ou plusieurs extensions de modèles d’IA (un détecteur comme MegaDetector, ou un classificateur d’espèces régional).</li>
+  <li>Vous indiquez à Declas un dossier de médias, ou tout un projet avec un dossier par station.</li>
   <li>Declas exécute le modèle et écrit un fichier <code>detections.json</code> dans chaque dossier, ainsi que des copies annotées des images.</li>
-  <li>Vous <strong>vérifiez</strong> les résultats, corrigez les noms d’espèces et les nombres, dessinez les boîtes oubliées par le modèle et ajoutez vos propres étiquettes.</li>
-  <li>Vous <strong>construisez le tableau</strong> : un CSV avec une ligne par espèce et par image, comprenant la date, l’heure, le GPS, vos étiquettes et, si les options sont activées, la température et la distance jusqu’à chaque animal.</li>
+  <li>Vous vérifiez les résultats, corrigez les noms d’espèces et les nombres, dessinez les boîtes oubliées par le modèle et ajoutez vos propres étiquettes.</li>
+  <li>Vous construisez le tableau : un CSV avec une ligne par espèce et par image, comprenant la date, l’heure, le GPS, vos étiquettes et, si les options sont activées, la température et la distance jusqu’à chaque animal.</li>
 </ol>
-<figure class="shot"><img src="../assets/img/screens/fr/results-inference.webp" width="1560" height="855" loading="lazy" alt="Fenêtre principale de Declas avec une image de trois cobes défassa et l’onglet Inférence indiquant KobusEllipsiprymnus, nombre 3"><figcaption><b>La fenêtre principale après le traitement d’un dossier de station :</b> miniatures à gauche, image au centre, résultats à droite.</figcaption></figure>
-<div class="callout note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><p>Declas lit les images <strong>.jpg, .jpeg et .png</strong> et les vidéos <strong>.mp4, .avi, .mov et .mkv</strong>.</p></div>
+<figure class="shot"><img src="../assets/img/screens/fr/results-inference.webp" width="1560" height="855" loading="lazy" alt="Fenêtre principale de Declas avec une image de trois cobes défassa et l’onglet Inférence indiquant KobusEllipsiprymnus, nombre 3"><figcaption>La fenêtre principale après le traitement d’un dossier de station : miniatures à gauche, image au centre, résultats à droite.</figcaption></figure>
+<div class="callout note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><p>Declas lit les images .jpg, .jpeg et .png et les vidéos .mp4, .avi, .mov et .mkv.</p></div>
 </section>
 
 <section>
 <h2 id="quick-start">2. Démarrage rapide (5 minutes)</h2>
 <p>Si vous voulez simplement voir Declas fonctionner sur vos propres images, suivez ces étapes. Chacune renvoie à la section détaillée.</p>
 <ol class="step-list">
-  <li><strong>Installez Declas</strong> pour votre système et ouvrez-le. <a href="#install">Installation</a></li>
+  <li>Installez Declas pour votre système et ouvrez-le. <a href="#install">Installation</a></li>
   <li>Ouvrez <span class="ui">Modèles › Extensions</span>, allez dans l’onglet <span class="ui">Disponibles</span> et cliquez sur <span class="ui">Télécharger</span> pour <em>MegaDetector 6b</em> (50 Mo), ou pour un modèle d’espèces adapté à votre région. <a href="#models">Extensions de modèles</a></li>
   <li>Ouvrez <span class="ui">Paramètres › Paramètres d’inférence</span>. Réglez <span class="ui">Tâche</span> sur <em>Détection</em> (MegaDetector) ou <em>Classification</em> (modèle d’espèces), choisissez le modèle, cochez <span class="ui">Exécuter sur le dossier principal</span> puis cliquez sur <span class="ui">Enregistrer</span>. <a href="#parameters">Paramètres d’inférence</a></li>
   <li>Cliquez sur <img class="ui-icon" src="../assets/img/icons/folder.png" alt=""> <span class="ui">Sélectionner un dossier</span> et choisissez un dossier contenant des images.</li>
@@ -152,12 +152,12 @@ chmod +x Declas
 
 <h3 id="install-first-launch">Premier lancement</h3>
 <p>À la première ouverture, la fenêtre est vide et aucun modèle n’est encore installé. C’est normal : rendez-vous dans <a href="#models">Extensions de modèles</a> pour en télécharger un.</p>
-<figure class="shot"><img src="../assets/img/screens/fr/main-empty.webp" width="1560" height="855" loading="lazy" alt="La fenêtre de Declas vide au premier lancement"><figcaption><b>Declas au premier lancement :</b> les menus en haut, la barre d’outils en dessous, et des panneaux vides.</figcaption></figure>
+<figure class="shot"><img src="../assets/img/screens/fr/main-empty.webp" width="1560" height="855" loading="lazy" alt="La fenêtre de Declas vide au premier lancement"><figcaption>Declas au premier lancement : les menus en haut, la barre d’outils en dessous, et des panneaux vides.</figcaption></figure>
 </section>
 
 <section>
 <h2 id="interface">4. Découvrir l’interface</h2>
-<figure class="shot"><img src="../assets/img/screens/fr/view-annotated.webp" width="1560" height="855" loading="lazy" alt="La fenêtre de Declas avec l’arborescence des dossiers, les miniatures, la visionneuse, les onglets de résultats et le journal"><figcaption><b>La fenêtre principale :</b> un dossier de station traité est ouvert.</figcaption></figure>
+<figure class="shot"><img src="../assets/img/screens/fr/view-annotated.webp" width="1560" height="855" loading="lazy" alt="La fenêtre de Declas avec l’arborescence des dossiers, les miniatures, la visionneuse, les onglets de résultats et le journal"><figcaption>La fenêtre principale : un dossier de station traité est ouvert.</figcaption></figure>
 <ul>
   <li><strong>Barre de menus</strong> : <span class="ui">Fichier</span>, <span class="ui">Paramètres</span> et <span class="ui">Modèles</span>.</li>
   <li><strong>Barres d’outils</strong> : chaque action en un clic (voir le tableau ci-dessous). Les deux boutons d’exécution ont leur propre barre. Vous pouvez faire glisser chaque barre vers un autre bord de la fenêtre ; si la fenêtre est trop étroite, les boutons masqués sont accessibles avec le bouton <span class="ui">»</span>.</li>
@@ -218,8 +218,8 @@ chmod +x Declas
 <p>Traitez chaque station en sélectionnant son dossier l’un après l’autre. La colonne <code>species</code> du tableau provient du modèle.</p>
 
 <h3 id="project-mode">Mode B : projet › station › espèce (« Exécuter sur le dossier principal » décoché)</h3>
-<p>Utilisez ce mode quand vos images sont déjà triées en dossiers d’espèces à l’intérieur de chaque station, par exemple après un premier tri manuel. Sélectionnez le dossier du <strong>projet</strong> : Declas parcourt chaque station et traite, en parallèle, tous les sous-dossiers contenant des médias.</p>
-<figure class="shot narrow"><img src="../assets/img/structure.webp" width="1000" height="562" loading="lazy" alt="Dossier de projet contenant Station A et Station B, chacune avec un dossier par espèce"><figcaption><b>Mode projet :</b> un dossier par station, puis un dossier par espèce.</figcaption></figure>
+<p>Utilisez ce mode quand vos images sont déjà triées en dossiers d’espèces à l’intérieur de chaque station, par exemple après un premier tri manuel. Sélectionnez le dossier du projet : Declas parcourt chaque station et traite, en parallèle, tous les sous-dossiers contenant des médias.</p>
+<figure class="shot narrow"><img src="../assets/img/structure.webp" width="1000" height="562" loading="lazy" alt="Dossier de projet contenant Station A et Station B, chacune avec un dossier par espèce"><figcaption>Mode projet : un dossier par station, puis un dossier par espèce.</figcaption></figure>
 <p>Dans ce mode, la colonne <code>station</code> du tableau reprend le nom du dossier de station et la colonne <code>species</code> le nom du dossier d’espèce. Le modèle sert à compter les individus et à localiser leurs boîtes.</p>
 <div class="callout warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 21h20z"/><path d="M12 10v4M12 17h.01"/></svg><p>Si vous sélectionnez un dossier contenant directement des images alors que l’option est décochée, Declas affiche <em>« Aucun sous-dossier valide trouvé »</em>. Cochez <span class="ui">Exécuter sur le dossier principal</span>, ou sélectionnez le dossier parent qui contient les dossiers des stations.</p></div>
 <p>Les dossiers nommés <code>detections</code> et <code>frames</code> sont créés par Declas et sont toujours ignorés.</p>
@@ -227,7 +227,7 @@ chmod +x Declas
 
 <section>
 <h2 id="models">6. Extensions de modèles</h2>
-<p>Declas n’est pas livré avec un modèle figé. Les modèles s’installent sous forme d’<strong>extensions</strong> : de petits paquets contenant un fichier de description et le code pour les exécuter. Leurs poids sont téléchargés une seule fois et conservés sur votre ordinateur.</p>
+<p>Declas n’est pas livré avec un modèle figé. Les modèles s’installent sous forme d’extensions : de petits paquets contenant un fichier de description et le code pour les exécuter. Leurs poids sont téléchargés une seule fois et conservés sur votre ordinateur.</p>
 
 <h3 id="install-model">Installer un modèle</h3>
 <ol class="step-list">
@@ -236,8 +236,8 @@ chmod +x Declas
   <li>Utilisez le champ de recherche pour filtrer par nom, région, auteur, tâche ou espèce, par exemple <em>leopard</em> ou <em>Europe</em>.</li>
   <li>Cliquez sur <span class="ui">Télécharger</span>. Une barre de progression suit le téléchargement ; le bouton devient <span class="ui">Installé ✓</span> une fois terminé.</li>
 </ol>
-<figure class="shot narrow"><img src="../assets/img/screens/fr/extensions-available.webp" width="1025" height="700" loading="lazy" alt="La fenêtre des extensions, onglet Disponibles, avec MegaDetector 6b installé et MegaDetector 5a"><figcaption><b>Modèles › Extensions › Disponibles :</b> tous les modèles du registre en ligne sont listés ici.</figcaption></figure>
-<figure class="shot narrow"><img src="../assets/img/screens/fr/extensions-installed.webp" width="1025" height="700" loading="lazy" alt="L’onglet Installés listant quatre extensions installées"><figcaption><b>Onglet Installés :</b> sélectionnez un modèle et cliquez sur Supprimer la sélection pour le retirer. Les modèles intégrés ne peuvent pas être supprimés.</figcaption></figure>
+<figure class="shot narrow"><img src="../assets/img/screens/fr/extensions-available.webp" width="1025" height="700" loading="lazy" alt="La fenêtre des extensions, onglet Disponibles, avec MegaDetector 6b installé et MegaDetector 5a"><figcaption>Modèles › Extensions › Disponibles : tous les modèles du registre en ligne sont listés ici.</figcaption></figure>
+<figure class="shot narrow"><img src="../assets/img/screens/fr/extensions-installed.webp" width="1025" height="700" loading="lazy" alt="L’onglet Installés listant quatre extensions installées"><figcaption>Onglet Installés : sélectionnez un modèle et cliquez sur Supprimer la sélection pour le retirer. Les modèles intégrés ne peuvent pas être supprimés.</figcaption></figure>
 <div class="callout tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><p><strong>Quel modèle choisir ?</strong> S’il existe un modèle d’espèces pour votre région, utilisez-le avec <em>Tâche : Classification</em> : il repère et nomme les animaux en une seule passe. Sinon, utilisez <em>MegaDetector 6b</em> avec <em>Tâche : Détection</em> pour séparer animaux, personnes et véhicules des images vides, puis triez les espèces vous-même.</p></div>
 
 <h3 id="model-list">Modèles disponibles</h3>
@@ -269,7 +269,7 @@ chmod +x Declas
 <section>
 <h2 id="parameters">7. Paramètres d’inférence</h2>
 <p>Ouvrez <span class="ui">Paramètres › Paramètres d’inférence</span> pour choisir ce que Declas exécute et comment. Cliquez sur <span class="ui">Enregistrer</span> pour conserver vos réglages ; ils sont retrouvés à la prochaine ouverture de Declas.</p>
-<figure class="shot narrow"><img src="../assets/img/screens/fr/inference-parameters.webp" width="780" height="890" loading="lazy" alt="La boîte de dialogue des paramètres d’inférence"><figcaption><b>Paramètres › Paramètres d’inférence</b></figcaption></figure>
+<figure class="shot narrow"><img src="../assets/img/screens/fr/inference-parameters.webp" width="780" height="890" loading="lazy" alt="La boîte de dialogue des paramètres d’inférence"><figcaption>Paramètres › Paramètres d’inférence</figcaption></figure>
 <div class="table-wrap"><table>
   <thead><tr><th>Réglage</th><th>Signification</th><th>Conseil</th></tr></thead>
   <tbody>
@@ -309,7 +309,7 @@ chmod +x Declas
   <li>Cliquez sur <img class="ui-icon" src="../assets/img/icons/batch.png" alt=""> <span class="ui">Exécuter sur le(s) dossier(s)</span>.</li>
 </ol>
 <p>Le traitement se déroule en arrière-plan : vous pouvez continuer à naviguer. Le journal affiche chaque dossier au début (<em>🔄 Traitement : SD30</em>, ou <em>🔄 Station : …</em> en mode projet) et à la fin du traitement, et la barre d’état indique <em>Terminé avec succès</em> quand tout est fini. Un son de notification retentit si vous l’avez activé dans les <a href="#settings">paramètres généraux</a>.</p>
-<figure class="shot"><img src="../assets/img/screens/fr/batch-log.webp" width="1560" height="855" loading="lazy" alt="Le journal affichant Traitement : SD28 et le message Terminé avec succès dans la barre d’état"><figcaption><b>Traitement par lot :</b> le journal (en bas à droite) liste chaque dossier traité ; la barre d’état confirme la fin du traitement.</figcaption></figure>
+<figure class="shot"><img src="../assets/img/screens/fr/batch-log.webp" width="1560" height="855" loading="lazy" alt="Le journal affichant Traitement : SD28 et le message Terminé avec succès dans la barre d’état"><figcaption>Traitement par lot : le journal (en bas à droite) liste chaque dossier traité ; la barre d’état confirme la fin du traitement.</figcaption></figure>
 <div class="callout tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><p>Relancer un dossier remplace son <code>detections.json</code>. Si vous avez corrigé des résultats à la main, sauvegardez ce fichier avant de relancer.</p></div>
 </section>
 
@@ -317,16 +317,16 @@ chmod +x Declas
 <h2 id="review">10. Vérifier les résultats</h2>
 
 <h3 id="inference-tab">L’onglet Inférence</h3>
-<p>Cliquez sur une miniature et ouvrez l’onglet <span class="ui">Inférence</span>. Declas affiche une <strong>fiche par espèce</strong> trouvée sur l’image, avec le nom de l’espèce et le nombre d’individus.</p>
-<figure class="shot"><img src="../assets/img/screens/fr/multi-species.webp" width="1560" height="805" loading="lazy" alt="Onglet Inférence avec deux fiches : KobusEllipsiprymnus nombre 3 et SylvicapraGrimmia nombre 1"><figcaption><b>Deux espèces sur une même image :</b> chacune a sa propre fiche.</figcaption></figure>
+<p>Cliquez sur une miniature et ouvrez l’onglet <span class="ui">Inférence</span>. Declas affiche une fiche par espèce trouvée sur l’image, avec le nom de l’espèce et le nombre d’individus.</p>
+<figure class="shot"><img src="../assets/img/screens/fr/multi-species.webp" width="1560" height="805" loading="lazy" alt="Onglet Inférence avec deux fiches : KobusEllipsiprymnus nombre 3 et SylvicapraGrimmia nombre 1"><figcaption>Deux espèces sur une même image : chacune a sa propre fiche.</figcaption></figure>
 <p>Quand l’extraction de la température est activée, un champ <span class="ui">Température (°C)</span> au-dessus des fiches affiche la valeur lue sur l’image ; vous pouvez la corriger directement (voir <a href="#temperature">Extraction de la température</a>).</p>
 <p>Les images où rien n’a été trouvé sont enregistrées avec l’espèce <em>Empty</em> et un nombre de 0, pour qu’elles figurent quand même dans votre tableau.</p>
 
 <h3 id="view-annotated">Voir les boîtes</h3>
 <p>Cliquez sur <span class="ui">Afficher</span> pour voir la copie annotée de l’image, avec une boîte et un score de confiance pour chaque détection. Ces copies sont enregistrées dans le sous-dossier <code>detections</code> : vos images originales ne sont jamais modifiées.</p>
 <div class="gallery">
-  <figure class="shot"><img src="../assets/img/screens/fr/hyenas.webp" width="1560" height="805" loading="lazy" alt="Trois hyènes tachetées encadrées sur une image infrarouge de nuit"><figcaption><b>CrocutaCrocuta × 3 :</b> de nuit</figcaption></figure>
-  <figure class="shot"><img src="../assets/img/screens/fr/leopard.webp" width="1560" height="805" loading="lazy" alt="Un léopard encadré dans les hautes herbes"><figcaption><b>PantheraPardus × 1 :</b> confiance 0,60</figcaption></figure>
+  <figure class="shot"><img src="../assets/img/screens/fr/hyenas.webp" width="1560" height="805" loading="lazy" alt="Trois hyènes tachetées encadrées sur une image infrarouge de nuit"><figcaption>CrocutaCrocuta × 3 : de nuit</figcaption></figure>
+  <figure class="shot"><img src="../assets/img/screens/fr/leopard.webp" width="1560" height="805" loading="lazy" alt="Un léopard encadré dans les hautes herbes"><figcaption>PantheraPardus × 1 : confiance 0,60</figcaption></figure>
 </div>
 <p>Utilisez la <img class="ui-icon" src="../assets/img/icons/zoom.png" alt=""> <span class="ui">Loupe</span> pour agrandir les animaux petits ou éloignés : activez-la, puis survolez l’image.</p>
 
@@ -336,7 +336,7 @@ chmod +x Declas
   <li>Cliquez sur <span class="ui">Ajouter une espèce</span> pour ajouter une fiche pour une espèce que le modèle n’a pas signalée.</li>
   <li>Cliquez sur le bouton <span class="ui">–</span> d’une fiche pour supprimer cette entrée.</li>
 </ol>
-<p>Les modifications sont <strong>enregistrées automatiquement</strong> dans <code>detections.json</code> au fil de la saisie. Elles seront prises en compte à la prochaine construction du tableau.</p>
+<p>Les modifications sont enregistrées automatiquement dans <code>detections.json</code> au fil de la saisie. Elles seront prises en compte à la prochaine construction du tableau.</p>
 </section>
 
 <section>
@@ -365,10 +365,10 @@ chmod +x Declas
   <li>Cliquez sur <span class="ui">Ajouter une étiquette</span>, saisissez le <span class="ui">Nom de l’étiquette</span>, choisissez le <span class="ui">Type de données</span> (<em>Texte</em>, <em>Nombre décimal</em>, <em>Nombre entier</em>, <em>Date</em> ou <em>Oui / Non</em>) et, si besoin, listez des <span class="ui">Valeurs prédéfinies</span>, séparées par des virgules, pour choisir dans une liste.</li>
   <li>Cliquez sur <span class="ui">Enregistrer</span>.</li>
 </ol>
-<figure class="shot narrow"><img src="../assets/img/screens/fr/tags-dialog.webp" width="950" height="575" loading="lazy" alt="Boîte de dialogue des étiquettes avec sex de type text, valeurs male et female, et distance_m de type float"><figcaption><b>Paramètres › Étiquettes :</b> deux étiquettes, <code>sex</code> (male, female) et <code>distance_m</code>.</figcaption></figure>
+<figure class="shot narrow"><img src="../assets/img/screens/fr/tags-dialog.webp" width="950" height="575" loading="lazy" alt="Boîte de dialogue des étiquettes avec sex de type text, valeurs male et female, et distance_m de type float"><figcaption>Paramètres › Étiquettes : deux étiquettes, <code>sex</code> (male, female) et <code>distance_m</code>.</figcaption></figure>
 <h3 id="fill-tags">Renseigner les étiquettes</h3>
 <p>Ouvrez une image et allez dans l’onglet <span class="ui">Étiquettes personnalisées</span>. Chaque étiquette a son champ ; celles qui ont des valeurs prédéfinies affichent une liste déroulante. Cliquez sur <span class="ui">Ajouter une entrée</span> pour décrire plusieurs individus sur la même image (Entrée 1, Entrée 2…). Les valeurs sont enregistrées automatiquement.</p>
-<figure class="shot"><img src="../assets/img/screens/fr/custom-tags.webp" width="1560" height="805" loading="lazy" alt="Onglet Étiquettes personnalisées avec Entrée 1 : sex male, distance_m vide"><figcaption><b>Onglet Étiquettes personnalisées :</b> les valeurs d’une image.</figcaption></figure>
+<figure class="shot"><img src="../assets/img/screens/fr/custom-tags.webp" width="1560" height="805" loading="lazy" alt="Onglet Étiquettes personnalisées avec Entrée 1 : sex male, distance_m vide"><figcaption>Onglet Étiquettes personnalisées : les valeurs d’une image.</figcaption></figure>
 <p>Dans le tableau, une étiquette texte avec des valeurs prédéfinies devient une colonne 0/1 par valeur (par exemple <code>sex_male</code>, <code>sex_female</code>), ce qui facilite l’analyse. Les autres étiquettes gardent une seule colonne avec la valeur saisie. Chaque entrée supplémentaire ajoute une ligne.</p>
 <div class="callout note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><p>Une étiquette nommée <code>distance_m</code> est traitée à part lorsque l’estimation automatique de distance est activée : les valeurs saisies à la main sont ajoutées comme lignes supplémentaires pour les individus non détectés par le modèle, au lieu de remplacer les distances estimées.</p></div>
 </section>
@@ -376,7 +376,7 @@ chmod +x Declas
 <section>
 <h2 id="metadata-map">13. Métadonnées et carte</h2>
 <p>L’onglet <span class="ui">Métadonnées</span> liste tout ce que contient le fichier image : position GPS, marque de l’appareil, micrologiciel, date et heure de la prise de vue, exposition, etc.</p>
-<figure class="shot"><img src="../assets/img/screens/fr/metadata.webp" width="1560" height="855" loading="lazy" alt="Onglet Métadonnées affichant les informations GPS (floutées), la marque BUSHNELL et DateTimeOriginal 2020:10:31 12:07:00"><figcaption><b>Onglet Métadonnées :</b> les coordonnées GPS sont floutées ici pour protéger le site d’inventaire.</figcaption></figure>
+<figure class="shot"><img src="../assets/img/screens/fr/metadata.webp" width="1560" height="855" loading="lazy" alt="Onglet Métadonnées affichant les informations GPS (floutées), la marque BUSHNELL et DateTimeOriginal 2020:10:31 12:07:00"><figcaption>Onglet Métadonnées : les coordonnées GPS sont floutées ici pour protéger le site d’inventaire.</figcaption></figure>
 <p>Si l’image contient des coordonnées GPS, cliquez sur <img class="ui-icon" src="../assets/img/icons/globe.png" alt=""> <span class="ui">Afficher sur la carte</span> pour la placer sur une carte interactive dans l’onglet <span class="ui">Carte</span>. En l’absence de données GPS, Declas vous l’indique.</p>
 <p>La date, l’heure et le GPS sont aussi repris dans le tableau. La colonne <code>time_radian</code> donne l’heure de la journée sous forme d’angle entre 0 et 2π, prête pour l’analyse des rythmes d’activité.</p>
 <div class="callout warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 21h20z"/><path d="M12 10v4M12 17h.01"/></svg><p>Avant de partager publiquement des résultats ou des captures d’écran, pensez à retirer ou arrondir les coordonnées des espèces sensibles. Des localisations exactes peuvent aider les braconniers.</p></div>
@@ -407,8 +407,8 @@ chmod +x Declas
   <li>Cliquez sur chaque objet de référence dans l’image et saisissez sa distance mesurée en mètres. Ajoutez au moins 3 points ; plus il y en a, plus l’ajustement est stable.</li>
   <li>Cliquez sur <span class="ui">OK</span>, puis sur <span class="ui">Enregistrer</span>, et lancez la détection comme d’habitude.</li>
 </ol>
-<figure class="shot narrow"><img src="../assets/img/screens/fr/fov-dialog.webp" width="975" height="625" loading="lazy" alt="Boîte de dialogue des stations avec trois stations, leur champ de vision et un bouton Définir les points pour chacune"><figcaption><b>Champ de vision et points de référence :</b> une ligne par station.</figcaption></figure>
-<figure class="shot"><img src="../assets/img/screens/fr/reference-points.webp" width="1125" height="800" loading="lazy" alt="Fenêtre des points de référence affichant une image de la station SD30, prête pour placer les points"><figcaption><b>Points de référence de la station SD30 :</b> cliquez sur un objet mesuré, puis saisissez sa distance. Il faut au moins 3 points.</figcaption></figure>
+<figure class="shot narrow"><img src="../assets/img/screens/fr/fov-dialog.webp" width="975" height="625" loading="lazy" alt="Boîte de dialogue des stations avec trois stations, leur champ de vision et un bouton Définir les points pour chacune"><figcaption>Champ de vision et points de référence : une ligne par station.</figcaption></figure>
+<figure class="shot"><img src="../assets/img/screens/fr/reference-points.webp" width="1125" height="800" loading="lazy" alt="Fenêtre des points de référence affichant une image de la station SD30, prête pour placer les points"><figcaption>Points de référence de la station SD30 : cliquez sur un objet mesuré, puis saisissez sa distance. Il faut au moins 3 points.</figcaption></figure>
 <p>L’estimation de distance démarre automatiquement après la détection. Si un dossier possède déjà un <code>detections.json</code>, Declas saute la détection et passe directement à l’estimation de distance.</p>
 
 <h3 id="fov">Stations et champ de vision</h3>
@@ -441,7 +441,7 @@ SD30,48</code></pre>
 </table></div>
 <p>Dans le tableau, une image avec des distances donne une ligne par individu (nombre = 1), chacune avec sa propre distance.</p>
 <div class="callout note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><p>Méthode : Shahabaz, A., Toczydłowska, J., Gula, R., Theuerkauf, J., Sarkar, S. (2026). From relative to metric: Calibrating AI-based monocular depth learning models for distance sampling in wildlife monitoring applications. <em>Ecological Informatics</em> 96, 103846. <a href="https://doi.org/10.1016/j.ecoinf.2026.103846" target="_blank" rel="noopener">https://doi.org/10.1016/j.ecoinf.2026.103846</a></p></div>
-<figure class="shot narrow"><img src="../assets/img/screens/fr/distance-help.webp" width="625" height="393" loading="lazy" alt="Fenêtre d’aide expliquant l’estimation des distances, avec la référence de l’article"><figcaption><b>Le bouton ? :</b> la méthode en bref, avec la référence.</figcaption></figure>
+<figure class="shot narrow"><img src="../assets/img/screens/fr/distance-help.webp" width="625" height="393" loading="lazy" alt="Fenêtre d’aide expliquant l’estimation des distances, avec la référence de l’article"><figcaption>Le bouton ? : la méthode en bref, avec la référence.</figcaption></figure>
 </section>
 
 <section>
@@ -452,7 +452,7 @@ SD30,48</code></pre>
   <li>Lancez la détection sur une image ou un dossier. La température est lue ensuite. La première fois, Declas propose de télécharger ses modèles de lecture de texte (environ 16 Mo, une seule fois).</li>
   <li>Vérifiez le résultat dans l’onglet <span class="ui">Inférence</span> : le champ <span class="ui">Température (°C)</span> affiche la valeur lue sur l’image. Corrigez-la si besoin ; vos corrections sont conservées si la température est relue.</li>
 </ol>
-<figure class="shot"><img src="../assets/img/screens/fr/results-inference.webp" width="1560" height="855" loading="lazy" alt="Onglet Inférence affichant Température 38 au-dessus de la fiche espèce, pour une image dont le bandeau indique 101°F 38°C"><figcaption><b>Température lue sur le bandeau d’information :</b> « 101°F 38°C » donne 38 °C.</figcaption></figure>
+<figure class="shot"><img src="../assets/img/screens/fr/results-inference.webp" width="1560" height="855" loading="lazy" alt="Onglet Inférence affichant Température 38 au-dessus de la fiche espèce, pour une image dont le bandeau indique 101°F 38°C"><figcaption>Température lue sur le bandeau d’information : « 101°F 38°C » donne 38 °C.</figcaption></figure>
 <ul>
   <li>Les degrés Celsius, Fahrenheit ou les deux sont reconnus ; les Fahrenheit sont convertis en °C.</li>
   <li>Si le fichier image contient déjà une température (EXIF), cette valeur est utilisée en priorité.</li>
@@ -481,7 +481,7 @@ SD30,48</code></pre>
   <li><code>has_target/</code> : les copies des images avec au moins une détection,</li>
   <li><code>no_target/</code> : les copies des images où rien n’a été trouvé.</li>
 </ul>
-<figure class="shot"><img src="../assets/img/screens/fr/after-split.webp" width="1560" height="805" loading="lazy" alt="L’arborescence montrant les dossiers detections, has_target et no_target"><figcaption><b>Après la séparation :</b> <code>has_target</code> et <code>no_target</code> apparaissent à côté de <code>detections</code>.</figcaption></figure>
+<figure class="shot"><img src="../assets/img/screens/fr/after-split.webp" width="1560" height="805" loading="lazy" alt="L’arborescence montrant les dossiers detections, has_target et no_target"><figcaption>Après la séparation : <code>has_target</code> et <code>no_target</code> apparaissent à côté de <code>detections</code>.</figcaption></figure>
 <p>Les images sont <strong>copiées</strong>, pas déplacées : les originaux restent à leur place. Cela double l’espace disque occupé par ces images.</p>
 </section>
 
@@ -541,7 +541,7 @@ SD30,48</code></pre>
 │   └── custom_tags.json             <span class="c">← vos valeurs d’étiquettes</span>
 ├── frames/                          <span class="c">← images extraites des vidéos (si le dossier en contient)</span>
 │   └── detections/
-├── has_target/ · no_target/         <span class="c">← uniquement après une séparation</span>
+├── has_target/, no_target/         <span class="c">← uniquement après une séparation</span>
 └── classification_20261011_211359.csv   <span class="c">← uniquement après Construire le tableau</span></pre>
 
 <h3 id="json-format">Le format de detections.json</h3>
@@ -572,14 +572,14 @@ SD30,48</code></pre>
 
 <section>
 <h2 id="settings">21. Réglages</h2>
-<figure class="shot narrow" style="max-width:420px"><img src="../assets/img/screens/fr/general-settings.webp" width="550" height="510" loading="lazy" alt="Boîte de dialogue des paramètres généraux avec le son de notification, la langue et le thème"><figcaption><b>Paramètres › Général</b></figcaption></figure>
+<figure class="shot narrow" style="max-width:420px"><img src="../assets/img/screens/fr/general-settings.webp" width="550" height="510" loading="lazy" alt="Boîte de dialogue des paramètres généraux avec le son de notification, la langue et le thème"><figcaption>Paramètres › Général</figcaption></figure>
 <ul>
   <li><strong>Notification</strong> : cochez <span class="ui">Jouer un son à la fin d’un traitement</span> et choisissez un son pour être prévenu à la fin d’un long traitement. Sélectionner un son en joue un aperçu.</li>
   <li><strong>Langue</strong> : English ou Français. La nouvelle langue s’applique au prochain démarrage de Declas.</li>
   <li><strong>Thème</strong> : Clair, Sombre ou Système (suit votre système d’exploitation). Également disponible dans <span class="ui">Paramètres › Apparence</span>.</li>
   <li><strong>Mise à l’échelle</strong> : l’interface suit le réglage d’affichage de Windows (125 %, 150 %…), pour que textes et icônes gardent leur taille.</li>
 </ul>
-<figure class="shot"><img src="../assets/img/screens/fr/dark-mode.webp" width="1560" height="805" loading="lazy" alt="Declas en thème sombre"><figcaption><b>Thème sombre</b></figcaption></figure>
+<figure class="shot"><img src="../assets/img/screens/fr/dark-mode.webp" width="1560" height="805" loading="lazy" alt="Declas en thème sombre"><figcaption>Thème sombre</figcaption></figure>
 </section>
 
 <section>
@@ -630,7 +630,7 @@ class MyModelAdapter(ModelAdapter):
         return [{"species": "lion", "confidence": 0.92, "bbox": [10, 20, 300, 400]}]</code></pre>
 <h3 id="publish-submit">4. Héberger les poids et soumettre</h3>
 <ul>
-  <li>Hébergez les poids sur <strong>Zenodo</strong> (gratuit, avec un DOI), le <strong>Hugging Face Hub</strong> ou les <strong>GitHub Releases</strong> (fichiers de moins de 2 Go). <code>download_url</code> doit être un lien de téléchargement direct.</li>
+  <li>Hébergez les poids sur Zenodo (gratuit, avec un DOI), le Hugging Face Hub ou les GitHub Releases (fichiers de moins de 2 Go). <code>download_url</code> doit être un lien de téléchargement direct.</li>
   <li>Faites un fork du <a href="https://github.com/stangandaho/declas" target="_blank" rel="noopener">dépôt Declas</a>, ajoutez votre dossier dans <code>model_extensions/</code> et une entrée dans <code>model_extensions/registry.json</code>.</li>
   <li>Ouvrez une pull request avec une courte description. Les mainteneurs relisent le code, testent le téléchargement puis l’intègrent : votre modèle apparaît alors dans l’onglet <span class="ui">Disponibles</span> de chaque utilisateur. Aucune nouvelle version de Declas n’est nécessaire : lors de l’installation, Declas (1.4.1 ou plus récent) télécharge votre <code>adapter.py</code> avec les poids.</li>
   <li>Votre adaptateur ne peut importer que des paquets déjà inclus dans Declas (PyTorch, torchvision, Ultralytics, PytorchWildlife, timm, Transformers, ONNX Runtime, OpenCV, Pillow, NumPy). S’il en nécessite un autre, signalez-le dans la pull request.</li>
@@ -666,7 +666,7 @@ class MyModelAdapter(ModelAdapter):
 
   <div id="site-footer"></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
-  <script src="../assets/js/config.js"></script>
-  <script src="../assets/js/site.js"></script>
+  <script src="../assets/js/config.js?v=20261207"></script>
+  <script src="../assets/js/site.js?v=20261207"></script>
 </body>
 </html>

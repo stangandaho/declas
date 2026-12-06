@@ -27,10 +27,10 @@
   <link rel="icon" type="image/png" href="assets/img/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script>try{if(!localStorage.getItem('declas-lang')&&/^fr\b/i.test((navigator.languages&&navigator.languages[0])||navigator.language||''))location.replace('fr/'+(location.pathname.split('/').pop()||'index.html')+location.hash)}catch(e){}</script>
   <script>try{var t=localStorage.getItem('declas-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261207">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Declas documentation · Camera trap AI, step by step","description":"Step-by-step guide to Declas: install it, add AI models like MegaDetector, detect and classify wildlife in camera trap images and videos, and export a CSV.","url":"https://stangandaho.github.io/declas/docs.html","image":"https://stangandaho.github.io/declas/assets/img/og-image.jpg","inLanguage":"en","dateModified":"2026-10-12","author":{"@type":"Person","name":"Stanislas Gandaho","url":"https://github.com/stangandaho"},"about":{"@id":"https://stangandaho.github.io/declas/#software"}}</script>
 </head>
 <body>
@@ -59,7 +59,7 @@
   </header>
 
   <main id="main">
-    <div class="container">
+    <div class="container container-wide">
       <div class="page-hero" style="padding-bottom:0">
         <h1>Using Declas, step by step</h1>
         <p class="lead">Everything you need to go from a folder of camera trap images and videos to an analysis-ready table. Every screenshot below was taken from Declas processing real survey images.</p>
@@ -74,7 +74,7 @@
         <div>
           <div class="toc-mobile">
             <details>
-              <summary><span>Contents · <span class="muted" data-current>Overview</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+              <summary><span>Contents: <span class="muted" data-current>Overview</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary>
               <div class="toc-inner"><ol><li><a href="#overview">1. What Declas does</a></li><li><a href="#quick-start">2. Quick start (5 minutes)</a></li><li><a href="#install">3. Installation</a><ol><li><a href="#install-windows">Windows</a></li><li><a href="#install-macos">macOS</a></li><li><a href="#install-linux">Linux</a></li><li><a href="#install-first-launch">First launch</a></li></ol></li><li><a href="#interface">4. A tour of the interface</a><ol><li><a href="#toolbar">Toolbar buttons</a></li><li><a href="#menus">Menus</a></li></ol></li><li><a href="#organise">5. Organise your data</a><ol><li><a href="#single-folder">Mode A: one folder of media ("Run on main directory" ticked)</a></li><li><a href="#project-mode">Mode B: project › station › species ("Run on main directory" unticked)</a></li></ol></li><li><a href="#models">6. Model extensions</a><ol><li><a href="#install-model">Install a model</a></li><li><a href="#model-list">Available models</a></li></ol></li><li><a href="#parameters">7. Inference parameters</a></li><li><a href="#run-single">8. Run on a single image or video</a></li><li><a href="#run-batch">9. Run on folders (batch processing)</a></li><li><a href="#review">10. Review the results</a><ol><li><a href="#inference-tab">The Inference tab</a></li><li><a href="#view-annotated">See the boxes</a></li><li><a href="#edit-results">Correct species and counts</a></li></ol></li><li><a href="#boxes">11. Draw and delete bounding boxes</a></li><li><a href="#tags">12. Custom tags</a><ol><li><a href="#define-tags">Define your tags</a></li><li><a href="#fill-tags">Fill in tags</a></li></ol></li><li><a href="#metadata-map">13. Metadata and map</a></li><li><a href="#videos">14. Working with videos</a></li><li><a href="#distance">15. Distance estimation</a><ol><li><a href="#distance-setup">Set it up</a></li><li><a href="#fov">Stations and field of view</a></li><li><a href="#how-distance">How the distance is computed</a></li></ol></li><li><a href="#temperature">16. Temperature extraction</a></li><li><a href="#split">17. Separate empty images</a></li><li><a href="#table">18. Build the table (CSV export)</a><ol><li><a href="#csv-columns">Column reference</a></li></ol></li><li><a href="#outputs">19. Files created by Declas</a><ol><li><a href="#json-format">The detections.json format</a></li><li><a href="#clear-reports">Starting over</a></li></ol></li><li><a href="#import">20. Import an existing result</a></li><li><a href="#settings">21. Settings</a></li><li><a href="#publish">22. Publish your own model</a><ol><li><a href="#publish-layout">1. Create the extension folder</a></li><li><a href="#publish-manifest">2. Describe it in manifest.json</a></li><li><a href="#publish-adapter">3. Write adapter.py</a></li><li><a href="#publish-submit">4. Host the weights and submit</a></li></ol></li><li><a href="#faq">23. Troubleshooting and FAQ</a></li></ol></div>
             </details>
           </div>
@@ -83,24 +83,24 @@
 
 <section>
 <h2 id="overview">1. What Declas does</h2>
-<p>Declas is a desktop application for <strong>detecting animals and identifying species</strong> in camera trap images and videos. It runs entirely on your computer: once a model is downloaded, no internet connection is needed and no image is ever uploaded.</p>
+<p>Declas is a desktop application for detecting animals and identifying species in camera trap images and videos. It runs entirely on your computer: once a model is downloaded, no internet connection is needed and no image is ever uploaded.</p>
 <p>A typical session looks like this:</p>
 <ol>
-  <li>You install one or more AI <strong>model extensions</strong> (a detector such as MegaDetector, or a regional species classifier).</li>
-  <li>You point Declas at a <strong>folder</strong> of media, or at a whole <strong>project</strong> with one folder per station.</li>
+  <li>You install one or more AI model extensions (a detector such as MegaDetector, or a regional species classifier).</li>
+  <li>You point Declas at a folder of media, or at a whole project with one folder per station.</li>
   <li>Declas runs the model and writes a <code>detections.json</code> file in each folder, plus annotated copies of the images.</li>
-  <li>You <strong>review</strong> the results, correct species names and counts, draw boxes the model missed, and add your own tags.</li>
-  <li>You <strong>build a table</strong>: one CSV with a row per species per image, including date, time, GPS, your tags and, if enabled, the temperature and the distance to each animal.</li>
+  <li>You review the results, correct species names and counts, draw boxes the model missed, and add your own tags.</li>
+  <li>You build a table: one CSV with a row per species per image, including date, time, GPS, your tags and, if enabled, the temperature and the distance to each animal.</li>
 </ol>
-<figure class="shot"><img src="assets/img/screens/results-inference.webp" width="1560" height="805" loading="lazy" alt="Declas main window with an image of three waterbuck and the Inference panel listing KobusEllipsiprymnus with count 3"><figcaption><b>The main window after processing a station folder:</b> thumbnails on the left, the image in the centre, results on the right.</figcaption></figure>
-<div class="callout note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><p>Declas reads <strong>.jpg, .jpeg and .png</strong> images and <strong>.mp4, .avi, .mov and .mkv</strong> videos.</p></div>
+<figure class="shot"><img src="assets/img/screens/results-inference.webp" width="1560" height="805" loading="lazy" alt="Declas main window with an image of three waterbuck and the Inference panel listing KobusEllipsiprymnus with count 3"><figcaption>The main window after processing a station folder: thumbnails on the left, the image in the centre, results on the right.</figcaption></figure>
+<div class="callout note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><p>Declas reads .jpg, .jpeg and .png images and .mp4, .avi, .mov and .mkv videos.</p></div>
 </section>
 
 <section>
 <h2 id="quick-start">2. Quick start (5 minutes)</h2>
 <p>If you just want to see Declas work on your own images, follow these steps. Each one links to the detailed section.</p>
 <ol class="step-list">
-  <li><strong>Install Declas</strong> for your system and open it. <a href="#install">Installation</a></li>
+  <li>Install Declas for your system and open it. <a href="#install">Installation</a></li>
   <li>Open <span class="ui">Models › Extensions</span>, go to the <span class="ui">Available</span> tab and click <span class="ui">Download</span> on <em>MegaDetector 6b</em> (50 MB), or on a species model for your region. <a href="#models">Model extensions</a></li>
   <li>Open <span class="ui">Setting › Inference parameters</span>. Set <span class="ui">Task</span> to <em>Detection</em> (MegaDetector) or <em>Classification</em> (species model), pick the model, tick <span class="ui">Run on main directory</span>, and click <span class="ui">Save</span>. <a href="#parameters">Inference parameters</a></li>
   <li>Click <img class="ui-icon" src="assets/img/icons/folder.png" alt=""> <span class="ui">Select directory</span> and choose a folder that contains images.</li>
@@ -153,12 +153,12 @@ chmod +x Declas
 
 <h3 id="install-first-launch">First launch</h3>
 <p>The first time you open Declas, the window is empty and no model is installed yet. That is expected: go to <a href="#models">Model extensions</a> to download one.</p>
-<figure class="shot"><img src="assets/img/screens/main-empty.webp" width="1560" height="855" loading="lazy" alt="The empty Declas window on first launch"><figcaption><b>Declas on first launch:</b> menus at the top, the toolbar below them, and empty panels.</figcaption></figure>
+<figure class="shot"><img src="assets/img/screens/main-empty.webp" width="1560" height="855" loading="lazy" alt="The empty Declas window on first launch"><figcaption>Declas on first launch: menus at the top, the toolbar below them, and empty panels.</figcaption></figure>
 </section>
 
 <section>
 <h2 id="interface">4. A tour of the interface</h2>
-<figure class="shot"><img src="assets/img/screens/view-annotated.webp" width="1560" height="805" loading="lazy" alt="The Declas window with the folder tree, thumbnails, image viewer, result tabs and log"><figcaption><b>The main window:</b> a processed station folder is open.</figcaption></figure>
+<figure class="shot"><img src="assets/img/screens/view-annotated.webp" width="1560" height="805" loading="lazy" alt="The Declas window with the folder tree, thumbnails, image viewer, result tabs and log"><figcaption>The main window: a processed station folder is open.</figcaption></figure>
 <ul>
   <li><strong>Menu bar</strong>: <span class="ui">File</span>, <span class="ui">Setting</span> and <span class="ui">Models</span>.</li>
   <li><strong>Toolbars</strong>: one-click access to every action (see the table below). The two Run buttons have their own toolbar. You can drag either toolbar to another edge of the window; when the window is too narrow, hidden buttons are under the <span class="ui">»</span> button.</li>
@@ -219,8 +219,8 @@ chmod +x Declas
 <p>Process each station by selecting its folder in turn. The <code>species</code> column of the table comes from the model.</p>
 
 <h3 id="project-mode">Mode B: project › station › species ("Run on main directory" unticked)</h3>
-<p>Use this when your images are already sorted into species folders inside each station, for example after a first manual sort. Select the <strong>project</strong> folder: Declas visits every station and processes every sub-folder that contains media, in parallel.</p>
-<figure class="shot narrow"><img src="assets/img/structure.webp" width="1000" height="562" loading="lazy" alt="Project folder containing Station A and Station B, each with one folder per species"><figcaption><b>Project mode:</b> one folder per station, then one folder per species.</figcaption></figure>
+<p>Use this when your images are already sorted into species folders inside each station, for example after a first manual sort. Select the project folder: Declas visits every station and processes every sub-folder that contains media, in parallel.</p>
+<figure class="shot narrow"><img src="assets/img/structure.webp" width="1000" height="562" loading="lazy" alt="Project folder containing Station A and Station B, each with one folder per species"><figcaption>Project mode: one folder per station, then one folder per species.</figcaption></figure>
 <p>In this mode, the table's <code>station</code> column is the station folder name and the <code>species</code> column is the species folder name. The model is used to count individuals and to find their boxes.</p>
 <div class="callout warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 21h20z"/><path d="M12 10v4M12 17h.01"/></svg><p>If you select a folder that has images directly inside it while the option is unticked, Declas reports <em>"No valid subdirectories found"</em>. Either tick <span class="ui">Run on main directory</span>, or select the parent folder that contains the station folders.</p></div>
 <p>Folders named <code>detections</code> and <code>frames</code> are created by Declas and are always skipped.</p>
@@ -228,7 +228,7 @@ chmod +x Declas
 
 <section>
 <h2 id="models">6. Model extensions</h2>
-<p>Declas does not ship with a fixed model. Instead, models are installed as <strong>extensions</strong>: small packages with a description file and the code to run them. Their weights are downloaded once and stored on your computer.</p>
+<p>Declas does not ship with a fixed model. Instead, models are installed as extensions: small packages with a description file and the code to run them. Their weights are downloaded once and stored on your computer.</p>
 
 <h3 id="install-model">Install a model</h3>
 <ol class="step-list">
@@ -237,8 +237,8 @@ chmod +x Declas
   <li>Use the search box to filter by name, region, author, task or species, for example <em>leopard</em> or <em>Europe</em>.</li>
   <li>Click <span class="ui">Download</span>. A progress bar shows the download; the button changes to <span class="ui">Installed ✓</span> when it is done.</li>
 </ol>
-<figure class="shot narrow"><img src="assets/img/screens/extensions-available.webp" width="1025" height="700" loading="lazy" alt="The Extensions window, Available tab, showing MegaDetector 6b as installed and MegaDetector 5a"><figcaption><b>Models › Extensions › Available:</b> every model in the online registry is listed here.</figcaption></figure>
-<figure class="shot narrow"><img src="assets/img/screens/extensions-installed.webp" width="1025" height="700" loading="lazy" alt="The Installed tab listing four installed extensions"><figcaption><b>Installed tab:</b> select a model and click Delete selected to remove it. Bundled models cannot be removed.</figcaption></figure>
+<figure class="shot narrow"><img src="assets/img/screens/extensions-available.webp" width="1025" height="700" loading="lazy" alt="The Extensions window, Available tab, showing MegaDetector 6b as installed and MegaDetector 5a"><figcaption>Models › Extensions › Available: every model in the online registry is listed here.</figcaption></figure>
+<figure class="shot narrow"><img src="assets/img/screens/extensions-installed.webp" width="1025" height="700" loading="lazy" alt="The Installed tab listing four installed extensions"><figcaption>Installed tab: select a model and click Delete selected to remove it. Bundled models cannot be removed.</figcaption></figure>
 <div class="callout tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><p><strong>Which model should I pick?</strong> If a species model exists for your region, use it with <em>Task: Classification</em>: it finds and names animals in one pass. Otherwise use <em>MegaDetector 6b</em> with <em>Task: Detection</em> to separate animals, people and vehicles from empty images, then sort species yourself.</p></div>
 
 <h3 id="model-list">Available models</h3>
@@ -270,7 +270,7 @@ chmod +x Declas
 <section>
 <h2 id="parameters">7. Inference parameters</h2>
 <p>Open <span class="ui">Setting › Inference parameters</span> to choose what Declas runs and how. Click <span class="ui">Save</span> to keep your changes; they are remembered the next time you open Declas.</p>
-<figure class="shot narrow"><img src="assets/img/screens/inference-parameters.webp" width="703" height="890" loading="lazy" alt="The Inference parameters dialog"><figcaption><b>Setting › Inference parameters</b></figcaption></figure>
+<figure class="shot narrow"><img src="assets/img/screens/inference-parameters.webp" width="703" height="890" loading="lazy" alt="The Inference parameters dialog"><figcaption>Setting › Inference parameters</figcaption></figure>
 <div class="table-wrap"><table>
   <thead><tr><th>Setting</th><th>What it means</th><th>Advice</th></tr></thead>
   <tbody>
@@ -310,7 +310,7 @@ chmod +x Declas
   <li>Click <img class="ui-icon" src="assets/img/icons/batch.png" alt=""> <span class="ui">Run folder(s)</span>.</li>
 </ol>
 <p>Processing runs in the background, so you can keep browsing. The log shows each folder as it starts (<em>🔄 Processing: SD30</em>, or <em>🔄 Station: …</em> in project mode) and ends, and the status bar says <em>Completed successfully</em> when everything is done. A notification sound plays if you enabled it in <a href="#settings">General settings</a>.</p>
-<figure class="shot"><img src="assets/img/screens/batch-log.webp" width="1560" height="805" loading="lazy" alt="The log panel listing Processing SD30 and Processing SD28, and Completed successfully in the status bar"><figcaption><b>Batch run:</b> the log (bottom right) lists each processed folder; the status bar confirms completion.</figcaption></figure>
+<figure class="shot"><img src="assets/img/screens/batch-log.webp" width="1560" height="805" loading="lazy" alt="The log panel listing Processing SD30 and Processing SD28, and Completed successfully in the status bar"><figcaption>Batch run: the log (bottom right) lists each processed folder; the status bar confirms completion.</figcaption></figure>
 <div class="callout tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><p>Running a folder again replaces its <code>detections.json</code>. If you edited results by hand, back that file up before re-running.</p></div>
 </section>
 
@@ -318,16 +318,16 @@ chmod +x Declas
 <h2 id="review">10. Review the results</h2>
 
 <h3 id="inference-tab">The Inference tab</h3>
-<p>Click a thumbnail and open the <span class="ui">Inference</span> tab. Declas shows one <strong>card per species</strong> found in that image, with the species name and the number of individuals.</p>
-<figure class="shot"><img src="assets/img/screens/multi-species.webp" width="1560" height="805" loading="lazy" alt="Inference tab showing two species cards: KobusEllipsiprymnus count 3 and SylvicapraGrimmia count 1"><figcaption><b>Two species in one image:</b> each has its own card.</figcaption></figure>
+<p>Click a thumbnail and open the <span class="ui">Inference</span> tab. Declas shows one card per species found in that image, with the species name and the number of individuals.</p>
+<figure class="shot"><img src="assets/img/screens/multi-species.webp" width="1560" height="805" loading="lazy" alt="Inference tab showing two species cards: KobusEllipsiprymnus count 3 and SylvicapraGrimmia count 1"><figcaption>Two species in one image: each has its own card.</figcaption></figure>
 <p>When temperature extraction is on, a <span class="ui">Temperature (°C)</span> field above the cards shows the value read from the image; you can correct it there (see <a href="#temperature">Temperature extraction</a>).</p>
 <p>Images where nothing was found are recorded with the species <em>Empty</em> and a count of 0, so they still appear in your table.</p>
 
 <h3 id="view-annotated">See the boxes</h3>
 <p>Click <span class="ui">View</span> to display the annotated copy of the image, with a box and a confidence score for every detection. These copies are saved in the <code>detections</code> sub-folder, so your original images are never modified.</p>
 <div class="gallery">
-  <figure class="shot"><img src="assets/img/screens/hyenas.webp" width="1560" height="805" loading="lazy" alt="Three spotted hyenas boxed in an infrared night image"><figcaption><b>CrocutaCrocuta × 3:</b> at night</figcaption></figure>
-  <figure class="shot"><img src="assets/img/screens/leopard.webp" width="1560" height="805" loading="lazy" alt="A leopard boxed in tall grass"><figcaption><b>PantheraPardus × 1:</b> confidence 0.60</figcaption></figure>
+  <figure class="shot"><img src="assets/img/screens/hyenas.webp" width="1560" height="805" loading="lazy" alt="Three spotted hyenas boxed in an infrared night image"><figcaption>CrocutaCrocuta × 3: at night</figcaption></figure>
+  <figure class="shot"><img src="assets/img/screens/leopard.webp" width="1560" height="805" loading="lazy" alt="A leopard boxed in tall grass"><figcaption>PantheraPardus × 1: confidence 0.60</figcaption></figure>
 </div>
 <p>Use <img class="ui-icon" src="assets/img/icons/zoom.png" alt=""> <span class="ui">Zoom lens</span> to magnify small or distant animals: turn it on, then move the mouse over the image.</p>
 
@@ -337,7 +337,7 @@ chmod +x Declas
   <li>Click <span class="ui">Add species</span> to add a card for a species the model did not report.</li>
   <li>Click the <span class="ui">–</span> button on a card to remove that entry.</li>
 </ol>
-<p>Changes are <strong>saved automatically</strong> to <code>detections.json</code> as you type. They are included the next time you build the table.</p>
+<p>Changes are saved automatically to <code>detections.json</code> as you type. They are included the next time you build the table.</p>
 </section>
 
 <section>
@@ -366,10 +366,10 @@ chmod +x Declas
   <li>Click <span class="ui">Add tag</span>, enter a <span class="ui">Tag name</span>, choose a <span class="ui">Data type</span> (<em>Text</em>, <em>Decimal number</em>, <em>Whole number</em>, <em>Date</em> or <em>Yes / No</em>), and optionally list <span class="ui">Predefined values</span>, separated by commas, to pick from a list.</li>
   <li>Click <span class="ui">Save</span>.</li>
 </ol>
-<figure class="shot narrow"><img src="assets/img/screens/tags-dialog.webp" width="950" height="575" loading="lazy" alt="Tags dialog with sex as text with values male, female and distance_m as float"><figcaption><b>Setting › Tags:</b> two tags, <code>sex</code> (male, female) and <code>distance_m</code>.</figcaption></figure>
+<figure class="shot narrow"><img src="assets/img/screens/tags-dialog.webp" width="950" height="575" loading="lazy" alt="Tags dialog with sex as text with values male, female and distance_m as float"><figcaption>Setting › Tags: two tags, <code>sex</code> (male, female) and <code>distance_m</code>.</figcaption></figure>
 <h3 id="fill-tags">Fill in tags</h3>
 <p>Open an image and go to the <span class="ui">Custom Tags</span> tab. Each tag has a field; tags with predefined values show a drop-down. Click <span class="ui">Add entry</span> to describe several individuals in the same image (Entry 1, Entry 2…). Values are saved automatically.</p>
-<figure class="shot"><img src="assets/img/screens/custom-tags.webp" width="1560" height="805" loading="lazy" alt="Custom Tags tab with Entry 1: sex male, distance_m empty"><figcaption><b>Custom Tags tab:</b> values for one image.</figcaption></figure>
+<figure class="shot"><img src="assets/img/screens/custom-tags.webp" width="1560" height="805" loading="lazy" alt="Custom Tags tab with Entry 1: sex male, distance_m empty"><figcaption>Custom Tags tab: values for one image.</figcaption></figure>
 <p>In the table, a text tag with predefined values becomes one 0/1 column per value (for example <code>sex_male</code>, <code>sex_female</code>), which is convenient for analysis. Other tags keep a single column with the value you entered. Each extra entry adds a row.</p>
 <div class="callout note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><p>A tag called <code>distance_m</code> is treated specially when automatic distance estimation is on: manual values are added as extra rows for individuals the model did not detect, instead of overwriting estimated distances.</p></div>
 </section>
@@ -377,7 +377,7 @@ chmod +x Declas
 <section>
 <h2 id="metadata-map">13. Metadata and map</h2>
 <p>The <span class="ui">Metadata</span> tab lists everything stored in the image file: GPS position, camera make, firmware, date and time the picture was taken, exposure and more.</p>
-<figure class="shot"><img src="assets/img/screens/metadata.webp" width="1560" height="805" loading="lazy" alt="Metadata tab showing GPS information (blurred), make BUSHNELL and DateTimeOriginal 2020:10:31 12:07:00"><figcaption><b>Metadata tab:</b> GPS coordinates are blurred here to protect the survey site.</figcaption></figure>
+<figure class="shot"><img src="assets/img/screens/metadata.webp" width="1560" height="805" loading="lazy" alt="Metadata tab showing GPS information (blurred), make BUSHNELL and DateTimeOriginal 2020:10:31 12:07:00"><figcaption>Metadata tab: GPS coordinates are blurred here to protect the survey site.</figcaption></figure>
 <p>If the image has GPS coordinates, click <img class="ui-icon" src="assets/img/icons/globe.png" alt=""> <span class="ui">Show on map</span> to place it on an interactive map in the <span class="ui">Map</span> tab. If there is no GPS data, Declas tells you so.</p>
 <p>Date, time and GPS are also copied into the table. The <code>time_radian</code> column gives the time of day as an angle between 0 and 2π, ready for activity-pattern analysis.</p>
 <div class="callout warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 21h20z"/><path d="M12 10v4M12 17h.01"/></svg><p>Before sharing results or screenshots publicly, consider removing or rounding coordinates of sensitive species. Exact locations can help poachers.</p></div>
@@ -408,8 +408,8 @@ chmod +x Declas
   <li>Click each reference object on the image and type its measured distance in metres. Add at least 3 points; more points give a steadier fit.</li>
   <li>Click <span class="ui">OK</span>, then <span class="ui">Save</span>, and run detection as usual.</li>
 </ol>
-<figure class="shot narrow"><img src="assets/img/screens/fov-dialog.webp" width="975" height="625" loading="lazy" alt="Stations dialog with three stations, their field of view and a Set points button for each"><figcaption><b>Field of view and reference points:</b> one row per station.</figcaption></figure>
-<figure class="shot"><img src="assets/img/screens/reference-points.webp" width="1125" height="800" loading="lazy" alt="Reference points window showing an image of station SD30, ready for points to be clicked"><figcaption><b>Reference points for station SD30:</b> click a measured object, then enter its distance. At least 3 points are needed.</figcaption></figure>
+<figure class="shot narrow"><img src="assets/img/screens/fov-dialog.webp" width="975" height="625" loading="lazy" alt="Stations dialog with three stations, their field of view and a Set points button for each"><figcaption>Field of view and reference points: one row per station.</figcaption></figure>
+<figure class="shot"><img src="assets/img/screens/reference-points.webp" width="1125" height="800" loading="lazy" alt="Reference points window showing an image of station SD30, ready for points to be clicked"><figcaption>Reference points for station SD30: click a measured object, then enter its distance. At least 3 points are needed.</figcaption></figure>
 <p>Distance estimation starts automatically after detection. If a folder already has a <code>detections.json</code>, Declas skips detection and goes straight to distance estimation.</p>
 
 <h3 id="fov">Stations and field of view</h3>
@@ -442,7 +442,7 @@ SD30,48</code></pre>
 </table></div>
 <p>In the table, an image with distances gets one row per individual (count = 1), each with its own distance.</p>
 <div class="callout note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><p>Method: Shahabaz, A., Toczydłowska, J., Gula, R., Theuerkauf, J., Sarkar, S. (2026). From relative to metric: Calibrating AI-based monocular depth learning models for distance sampling in wildlife monitoring applications. <em>Ecological Informatics</em> 96, 103846. <a href="https://doi.org/10.1016/j.ecoinf.2026.103846" target="_blank" rel="noopener">https://doi.org/10.1016/j.ecoinf.2026.103846</a></p></div>
-<figure class="shot narrow"><img src="assets/img/screens/distance-help.webp" width="625" height="373" loading="lazy" alt="Help window explaining how distances are estimated, with the paper citation"><figcaption><b>The ? button:</b> the method in short, with the reference.</figcaption></figure>
+<figure class="shot narrow"><img src="assets/img/screens/distance-help.webp" width="625" height="373" loading="lazy" alt="Help window explaining how distances are estimated, with the paper citation"><figcaption>The ? button: the method in short, with the reference.</figcaption></figure>
 </section>
 
 <section>
@@ -453,7 +453,7 @@ SD30,48</code></pre>
   <li>Run detection on an image or a folder. The temperature is read afterwards. The first time, Declas offers to download its text reader models (about 16 MB, once).</li>
   <li>Check the result in the <span class="ui">Inference</span> tab: the <span class="ui">Temperature (°C)</span> field shows the value read from the image. Correct it if needed; your corrections are kept if the temperature is read again.</li>
 </ol>
-<figure class="shot"><img src="assets/img/screens/results-inference.webp" width="1560" height="805" loading="lazy" alt="Inference tab showing Temperature 38 above the species card, for an image whose strip reads 101°F 38°C"><figcaption><b>Temperature read from the info strip:</b> “101°F 38°C” gives 38 °C.</figcaption></figure>
+<figure class="shot"><img src="assets/img/screens/results-inference.webp" width="1560" height="805" loading="lazy" alt="Inference tab showing Temperature 38 above the species card, for an image whose strip reads 101°F 38°C"><figcaption>Temperature read from the info strip: “101°F 38°C” gives 38 °C.</figcaption></figure>
 <ul>
   <li>Celsius, Fahrenheit or both are recognised; Fahrenheit is converted to °C.</li>
   <li>If the image file already stores a temperature (EXIF), that value is used first.</li>
@@ -482,7 +482,7 @@ SD30,48</code></pre>
   <li><code>has_target/</code>: copies of images with at least one detection,</li>
   <li><code>no_target/</code>: copies of images where nothing was found.</li>
 </ul>
-<figure class="shot"><img src="assets/img/screens/after-split.webp" width="1560" height="805" loading="lazy" alt="The folder tree showing detections, has_target and no_target folders"><figcaption><b>After the split:</b> <code>has_target</code> and <code>no_target</code> appear next to <code>detections</code>.</figcaption></figure>
+<figure class="shot"><img src="assets/img/screens/after-split.webp" width="1560" height="805" loading="lazy" alt="The folder tree showing detections, has_target and no_target folders"><figcaption>After the split: <code>has_target</code> and <code>no_target</code> appear next to <code>detections</code>.</figcaption></figure>
 <p>Images are <strong>copied</strong>, not moved, so the originals stay where they were. Remember that this doubles the disk space used by those images.</p>
 </section>
 
@@ -541,7 +541,7 @@ SD30,48</code></pre>
 │   └── custom_tags.json             <span class="c">← your tag values</span>
 ├── frames/                          <span class="c">← video frames (only if the folder has videos)</span>
 │   └── detections/
-├── has_target/ · no_target/         <span class="c">← only after a split</span>
+├── has_target/, no_target/         <span class="c">← only after a split</span>
 └── classification_20261011_211359.csv   <span class="c">← only after Build table</span></pre>
 
 <h3 id="json-format">The detections.json format</h3>
@@ -572,14 +572,14 @@ SD30,48</code></pre>
 
 <section>
 <h2 id="settings">21. Settings</h2>
-<figure class="shot narrow" style="max-width:420px"><img src="assets/img/screens/general-settings.webp" width="550" height="510" loading="lazy" alt="General settings dialog with notification sound, language and theme"><figcaption><b>Setting › General</b></figcaption></figure>
+<figure class="shot narrow" style="max-width:420px"><img src="assets/img/screens/general-settings.webp" width="550" height="510" loading="lazy" alt="General settings dialog with notification sound, language and theme"><figcaption>Setting › General</figcaption></figure>
 <ul>
   <li><strong>Notification</strong>: tick <span class="ui">Enable notification sound on completion</span> and pick a sound to be alerted when a long run finishes. Selecting a sound plays a preview.</li>
   <li><strong>Language</strong>: English or Français. The new language is applied the next time you start Declas.</li>
   <li><strong>Theme</strong>: Light, Dark or System (follows your operating system). Also available in <span class="ui">Setting › Appearance</span>.</li>
   <li><strong>Display scaling</strong>: the interface follows the Windows display setting (125%, 150%…), so text and icons keep their size.</li>
 </ul>
-<figure class="shot"><img src="assets/img/screens/dark-mode.webp" width="1560" height="805" loading="lazy" alt="Declas in dark mode"><figcaption><b>Dark theme</b></figcaption></figure>
+<figure class="shot"><img src="assets/img/screens/dark-mode.webp" width="1560" height="805" loading="lazy" alt="Declas in dark mode"><figcaption>Dark theme</figcaption></figure>
 </section>
 
 <section>
@@ -630,7 +630,7 @@ class MyModelAdapter(ModelAdapter):
         return [{"species": "lion", "confidence": 0.92, "bbox": [10, 20, 300, 400]}]</code></pre>
 <h3 id="publish-submit">4. Host the weights and submit</h3>
 <ul>
-  <li>Host the weights on <strong>Zenodo</strong> (free, with a DOI), the <strong>Hugging Face Hub</strong>, or <strong>GitHub Releases</strong> (files under 2 GB). <code>download_url</code> must be a direct download link.</li>
+  <li>Host the weights on Zenodo (free, with a DOI), the Hugging Face Hub, or GitHub Releases (files under 2 GB). <code>download_url</code> must be a direct download link.</li>
   <li>Fork the <a href="https://github.com/stangandaho/declas" target="_blank" rel="noopener">Declas repository</a>, add your folder under <code>model_extensions/</code> and an entry in <code>model_extensions/registry.json</code>.</li>
   <li>Open a pull request with a short description. The maintainers review the code, test the download and merge it, and your model then appears in every user's <span class="ui">Available</span> tab. No new Declas release is needed: when someone installs it, Declas (1.4.1 or later) downloads your <code>adapter.py</code> together with the weights.</li>
   <li>Your adapter can only import packages already included in Declas (PyTorch, torchvision, Ultralytics, PytorchWildlife, timm, Transformers, ONNX Runtime, OpenCV, Pillow, NumPy). If it needs another package, mention it in the pull request.</li>
@@ -666,7 +666,7 @@ class MyModelAdapter(ModelAdapter):
 
   <div id="site-footer"></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
-  <script src="assets/js/config.js"></script>
-  <script src="assets/js/site.js"></script>
+  <script src="assets/js/config.js?v=20261207"></script>
+  <script src="assets/js/site.js?v=20261207"></script>
 </body>
 </html>

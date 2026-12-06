@@ -59,6 +59,7 @@
       ribKey: 'RIB key', branch: 'Branch', reference: 'Payment reference', comingSoon: 'Details coming soon',
       qrSoon: 'QR code coming soon', qrAlt: 'Orabank PI QR code to donate to Declas, account GANDAHO STANISLAS MAHUSSI',
       piAlias: 'PI alias', copy: 'Copy', copied: 'Copied', copyWhat: 'Copy {x}', copyFail: 'Copy failed, please select the text.',
+      mapUsers: '{n} users', mapUser: '1 user', mapLabel: 'World map of Declas users by country',
       depthClasses: 'distance in metres', detection: 'Detection', classification: 'Classification', depth: 'Depth', ocr: 'Text reading',
       pagerInfo: '{a}–{b} of {n} models', prevPage: 'Previous page', nextPage: 'Next page',
       copyCode: 'Copy code', text: 'Text', shell: 'Shell', preview: 'Screenshot preview', anchor: 'Link to this section', mb: 'MB',
@@ -97,6 +98,7 @@
       ribKey: 'Clé RIB', branch: 'Agence', reference: 'Référence du paiement', comingSoon: 'Informations bientôt disponibles',
       qrSoon: 'QR code bientôt disponible', qrAlt: 'QR code PI Orabank pour faire un don à Declas, compte GANDAHO STANISLAS MAHUSSI',
       piAlias: 'Alias PI', copy: 'Copier', copied: 'Copié', copyWhat: 'Copier : {x}', copyFail: 'La copie a échoué, sélectionnez le texte.',
+      mapUsers: '{n} utilisateurs', mapUser: '1 utilisateur', mapLabel: 'Carte du monde des utilisateurs de Declas par pays',
       depthClasses: 'distance en mètres', detection: 'Détection', classification: 'Classification', depth: 'Profondeur', ocr: 'Lecture de texte',
       pagerInfo: '{a}–{b} sur {n} modèles', prevPage: 'Page précédente', nextPage: 'Page suivante',
       copyCode: 'Copier le code', text: 'Texte', shell: 'Terminal', preview: 'Aperçu de la capture', anchor: 'Lien vers cette section', mb: 'Mo',
@@ -226,7 +228,7 @@
       '<li><a href="privacy.html">' + t('privacy') + '</a></li>' +
       '</ul></div>' +
       '</div>' +
-      '<div class="footer-bottom"><span>© ' + new Date().getFullYear() + ' Declas · ' + t('releasedUnder') + ' <a href="' + gh + '/blob/main/LICENSE" target="_blank" rel="noopener">' + t('mit') + '</a></span>' +
+      '<div class="footer-bottom"><span>© ' + new Date().getFullYear() + ' Declas. ' + t('releasedUnder') + ' <a href="' + gh + '/blob/main/LICENSE" target="_blank" rel="noopener">' + t('mit') + '</a></span>' +
       '<span>' + t('madeFor') + '</span></div>' +
       '</div></footer>';
   }
@@ -347,6 +349,8 @@
     });
   }
   if ($('[data-count]') || $('[data-open-download]')) {
+    // Show the last known number at once, then the fresh one
+    try { paintStats(JSON.parse(store('declas-downloads') || 'null'), false); } catch (e) { /* none saved */ }
     api.stats().then(function (s) { paintStats(s, false); });
   }
 
@@ -547,7 +551,7 @@
     if (v) v.textContent = 'v' + rel.version;
     $all('[data-file]', modal).forEach(function (el) {
       var a = rel.assets[el.getAttribute('data-file')];
-      if (a) el.textContent = a.name + (a.size ? ' · ' + size(a.size) : '');
+      if (a) el.textContent = a.name + (a.size ? ' (' + size(a.size) + ')' : '');
     });
   }
 
@@ -842,7 +846,7 @@
     if (alias) {
       if (pio.alias) {
         alias.innerHTML = '<div class="kv-row"><dt>' + t('piAlias') + '</dt><dd>' + esc(pio.alias) + '</dd>' +
-          '<button class="copy-btn" type="button" data-copy="' + esc(pio.alias) + '" aria-label="' + esc(t('copyWhat', { x: t('piAlias') })) + '">' + t('copy') + '</button></div>';
+          '<button class="copy-btn" type="button" data-copy="' + esc(pio.alias) + '" aria-label="' + esc(t('copyWhat', { x: t('piAlias') })) + '">' + ICON_COPY + '</button></div>';
       } else {
         alias.hidden = true;
       }
@@ -853,15 +857,19 @@
       else pioLink.hidden = true;
     }
   }
+  var ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
+  var ICON_DONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  function copied(btn) {
+    btn.innerHTML = ICON_DONE;
+    btn.classList.add('copied');
+    toast(t('copied'));
+    setTimeout(function () { btn.innerHTML = ICON_COPY; btn.classList.remove('copied'); }, 1600);
+  }
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-copy]');
     if (!btn) return;
     var text = btn.getAttribute('data-copy');
-    var done = function () {
-      btn.textContent = t('copied');
-      btn.classList.add('copied');
-      setTimeout(function () { btn.textContent = t('copy'); btn.classList.remove('copied'); }, 1600);
-    };
+    var done = function () { copied(btn); };
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { toast(t('copyFail')); });
   });
 
@@ -972,17 +980,13 @@
     var wrap = document.createElement('div');
     wrap.className = 'code-block';
     wrap.innerHTML = '<div class="code-head"><span class="code-lang">' + esc(label) + '</span>' +
-      '<button class="copy-btn code-copy" type="button" aria-label="' + t('copyCode') + '">' + t('copy') + '</button></div>';
+      '<button class="copy-btn code-copy" type="button" aria-label="' + t('copyCode') + '" title="' + t('copyCode') + '">' + ICON_COPY + '</button></div>';
     pre.parentNode.insertBefore(wrap, pre);
     wrap.appendChild(pre);
     $('.code-copy', wrap).addEventListener('click', function () {
       var btn = this;
       var text = code.textContent.replace(/\n$/, '');
-      var done = function () {
-        btn.textContent = t('copied');
-        btn.classList.add('copied');
-        setTimeout(function () { btn.textContent = t('copy'); btn.classList.remove('copied'); }, 1600);
-      };
+      var done = function () { copied(btn); };
       if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { toast(t('copyFail')); });
     });
   });
@@ -996,6 +1000,148 @@
         window.hljs.highlightElement(code);
       });
     });
+  }
+
+  /* World map of users (home page) */
+
+  // ISO 3166 alpha-2 -> numeric id used by the world-atlas map
+  var ISO_NUMERIC = {};
+  'AF:004,AL:008,DZ:012,AD:020,AO:024,AG:028,AR:032,AM:051,AU:036,AT:040,AZ:031,BS:044,BH:048,BD:050,BB:052,BY:112,BE:056,BZ:084,BJ:204,BT:064,BO:068,BA:070,BW:072,BR:076,BN:096,BG:100,BF:854,BI:108,CV:132,KH:116,CM:120,CA:124,CF:140,TD:148,CL:152,CN:156,CO:170,KM:174,CG:178,CD:180,CR:188,CI:384,HR:191,CU:192,CY:196,CZ:203,DK:208,DJ:262,DM:212,DO:214,EC:218,EG:818,SV:222,GQ:226,ER:232,EE:233,SZ:748,ET:231,FJ:242,FI:246,FR:250,GA:266,GM:270,GE:268,DE:276,GH:288,GR:300,GD:308,GT:320,GN:324,GW:624,GY:328,HT:332,HN:340,HK:344,HU:348,IS:352,IN:356,ID:360,IR:364,IQ:368,IE:372,IL:376,IT:380,JM:388,JP:392,JO:400,KZ:398,KE:404,KI:296,KW:414,KG:417,LA:418,LV:428,LB:422,LS:426,LR:430,LY:434,LI:438,LT:440,LU:442,MG:450,MW:454,MY:458,MV:462,ML:466,MT:470,MH:584,MR:478,MU:480,MX:484,FM:583,MD:498,MC:492,MN:496,ME:499,MA:504,MZ:508,MM:104,NA:516,NR:520,NP:524,NL:528,NC:540,NZ:554,NI:558,NE:562,NG:566,KP:408,MK:807,NO:578,OM:512,PK:586,PW:585,PS:275,PA:591,PG:598,PY:600,PE:604,PH:608,PL:616,PT:620,PR:630,QA:634,RE:638,RO:642,RU:643,RW:646,KN:659,LC:662,VC:670,WS:882,SM:674,ST:678,SA:682,SN:686,RS:688,SC:690,SL:694,SG:702,SK:703,SI:705,SB:090,SO:706,ZA:710,KR:410,SS:728,ES:724,LK:144,SD:729,SR:740,SE:752,CH:756,SY:760,TW:158,TJ:762,TZ:834,TH:764,TL:626,TG:768,TO:776,TT:780,TN:788,TR:792,TM:795,TV:798,UG:800,UA:804,AE:784,GB:826,US:840,UY:858,UZ:860,VU:548,VA:336,VE:862,VN:704,YE:887,ZM:894,ZW:716'.split(',').forEach(function (pair) { var kv = pair.split(':'); ISO_NUMERIC[kv[0]] = kv[1]; });
+  // Countries too small for the map: drawn as a dot at [longitude, latitude]
+  var SMALL_STATES = {
+    AD: [1.5, 42.5], AG: [-61.8, 17.1], BH: [50.55, 26.0], BB: [-59.6, 13.1], CV: [-23.6, 15.1], KM: [43.3, -11.7],
+    DM: [-61.35, 15.4], GD: [-61.7, 12.1], HK: [114.2, 22.3], KI: [173.0, 1.4], LI: [9.55, 47.15], MV: [73.2, 3.2],
+    MT: [14.4, 35.9], MH: [171.4, 7.1], MU: [57.6, -20.3], FM: [158.2, 6.9], MC: [7.42, 43.73], NR: [166.93, -0.53],
+    PW: [134.6, 7.5], RE: [55.5, -21.1], KN: [-62.7, 17.3], LC: [-61.0, 13.9], VC: [-61.2, 13.25], WS: [-172.1, -13.8],
+    SM: [12.46, 43.94], ST: [6.6, 0.3], SC: [55.45, -4.6], SG: [103.82, 1.35], TO: [-175.2, -21.2], TV: [179.2, -8.5],
+    VA: [12.45, 41.9],
+  };
+  var NAME_ALIASES = {
+    turkey: 'TR', turkiye: 'TR', unitedstatesofamerica: 'US', usa: 'US', czechrepublic: 'CZ', swaziland: 'SZ',
+    macedonia: 'MK', capeverde: 'CV', caboverde: 'CV', myanmar: 'MM', burma: 'MM', ivorycoast: 'CI',
+    democraticrepublicofthecongo: 'CD', republicofthecongo: 'CG', palestine: 'PS', easttimor: 'TL', uk: 'GB',
+  };
+
+  function nameKey(name) {
+    return String(name || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .toLowerCase().replace(/&/g, 'and').replace(/[^a-z]/g, '');
+  }
+
+  // Country names are stored in English (older entries may be in French)
+  function countryCodeLookup() {
+    var lookup = {};
+    ['en', 'fr'].forEach(function (lang) {
+      var names;
+      try { names = new Intl.DisplayNames([lang], { type: 'region' }); } catch (e) { return; }
+      COUNTRY_CODES.forEach(function (code) { lookup[nameKey(names.of(code))] = code; });
+    });
+    Object.keys(NAME_ALIASES).forEach(function (k) { lookup[k] = NAME_ALIASES[k]; });
+    return lookup;
+  }
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var tag = document.createElement('script');
+      tag.src = src;
+      tag.onload = resolve;
+      tag.onerror = reject;
+      document.head.appendChild(tag);
+    });
+  }
+
+  var mapSection = $('#world-map');
+  if (mapSection && hasBackend) {
+    rpc('country_stats').then(function (rows) {
+      var lookup = countryCodeLookup();
+      var byCode = {};
+      (rows || []).forEach(function (r) {
+        var code = lookup[nameKey(r.country)];
+        if (code) byCode[code] = (byCode[code] || 0) + Number(r.users || 0);
+      });
+      var codes = Object.keys(byCode);
+      if (!codes.length) return;
+      mapSection.hidden = false;
+      var started = false;
+      var start = function () {
+        if (started) return;
+        started = true;
+        Promise.all([
+          window.d3 ? null : loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js'),
+          window.topojson ? null : loadScript('https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js'),
+          fetch(asset('assets/data/countries-110m.json')).then(function (r) { return r.json(); }),
+        ]).then(function (res) { renderMap(res[2], byCode); }).catch(function () {});
+      };
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          if (entries[0].isIntersecting) { io.disconnect(); start(); }
+        }, { rootMargin: '400px 0px' });
+        io.observe(mapSection);
+      } else {
+        start();
+      }
+    }).catch(function () { /* no data: the section stays hidden */ });
+  }
+
+  function usersLabel(n) { return n === 1 ? t('mapUser') : t('mapUsers', { n: fmt(n) }); }
+
+  function countryName(code) {
+    try { return new Intl.DisplayNames([LANG], { type: 'region' }).of(code); } catch (e) { return code; }
+  }
+
+  function renderMap(topo, byCode) {
+    var d3 = window.d3;
+    var box = $('[data-wm-map]', mapSection);
+    var tip = $('.wm-tip', mapSection);
+    var width = 960;
+    var height = 470;
+    var land = window.topojson.feature(topo, topo.objects.countries);
+    land.features = land.features.filter(function (f) { return f.id !== '010'; });   // no Antarctica
+    var projection = d3.geoNaturalEarth1().fitExtent([[6, 6], [width - 6, height - 6]], land);
+    var path = d3.geoPath(projection);
+    var codeById = {};
+    Object.keys(ISO_NUMERIC).forEach(function (code) { codeById[ISO_NUMERIC[code]] = code; });
+    var max = Math.max(d3.max(Object.values(byCode)), 2);
+    // Light to dark: more users, darker fill
+    var color = d3.scaleSequentialSqrt([1, max], d3.interpolateRgb('#FBD7A5', '#8C3503'));
+
+    var svg = d3.select(box).append('svg')
+      .attr('viewBox', '0 0 ' + width + ' ' + height)
+      .attr('role', 'img')
+      .attr('aria-label', t('mapLabel'));
+    svg.append('g').selectAll('path').data(land.features).join('path')
+      .attr('d', path)
+      .attr('class', function (f) { return byCode[codeById[f.id]] ? 'wm-land wm-on' : 'wm-land'; })
+      .attr('style', function (f) {
+        var n = byCode[codeById[f.id]];
+        return n ? 'fill:' + color(n) : null;
+      });
+
+    // Countries too small to be drawn get a small marker in the same colour
+    var small = Object.keys(byCode).filter(function (code) {
+      return SMALL_STATES[code] && !land.features.some(function (f) { return f.id === ISO_NUMERIC[code]; });
+    });
+    svg.append('g').selectAll('circle').data(small).join('circle')
+      .attr('class', 'wm-on wm-small')
+      .attr('cx', function (code) { return projection(SMALL_STATES[code])[0]; })
+      .attr('cy', function (code) { return projection(SMALL_STATES[code])[1]; })
+      .attr('r', 4.5)
+      .attr('style', function (code) { return 'fill:' + color(byCode[code]); });
+
+    var show = function (event, code) {
+      var rect = box.getBoundingClientRect();
+      tip.innerHTML = '<strong>' + esc(usersLabel(byCode[code])) + '</strong>' + esc(countryName(code));
+      tip.hidden = false;
+      tip.style.transform = 'translate(' + Math.round(event.clientX - rect.left) + 'px,' +
+        Math.round(event.clientY - rect.top - 14) + 'px) translate(-50%, -100%)';
+    };
+    var hide = function () { tip.hidden = true; };
+    svg.selectAll('path.wm-on')
+      .on('pointermove', function (event, f) { show(event, codeById[f.id]); })
+      .on('pointerleave', hide);
+    svg.selectAll('circle.wm-small')
+      .on('pointermove', function (event, code) { show(event, code); })
+      .on('pointerleave', hide);
+
   }
 
   /* Lightbox */
@@ -1038,6 +1184,42 @@
     // After the entrance (500ms + stagger), drop the stagger delay so hover responds at once
     setTimeout(function () { el.classList.add('settled'); }, 750);
   }
+  /* Feature cards: stacked until the pointer reaches them, back to the stack when it leaves the section */
+
+  var deck = $('.feature-deck');
+  if (deck) {
+    var deckSection = deck.closest('section');
+    var deckCards = $all('.card', deck);
+    var canStack = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 641px) and (prefers-reduced-motion: no-preference)');
+    var placeDeck = function () {
+      if (!canStack.matches) { deck.classList.remove('stacked'); return; }
+      deckCards.forEach(function (card, i) {
+        // Layout positions ignore transforms, so these are the grid positions
+        var x = deck.clientWidth / 2 - (card.offsetLeft + card.offsetWidth / 2) + (i - 2) * 14;
+        var y = deck.clientHeight / 2 - (card.offsetTop + card.offsetHeight / 2) - i * 3;
+        card.style.setProperty('--sx', Math.round(x) + 'px');
+        card.style.setProperty('--sy', Math.round(y) + 'px');
+        card.style.setProperty('--sr', (-5 + i * 1.6).toFixed(1) + 'deg');
+        card.style.setProperty('--i', i);
+        card.style.zIndex = deckCards.length - i;
+      });
+      if (!deck.classList.contains('open')) deck.classList.add('stacked');
+    };
+    var openDeck = function () { deck.classList.add('open'); deck.classList.remove('stacked'); };
+    var closeDeck = function () {
+      deck.classList.remove('open');
+      if (canStack.matches) deck.classList.add('stacked');
+    };
+    placeDeck();
+    window.addEventListener('resize', placeDeck);
+    deckCards.forEach(function (card) { card.addEventListener('pointerenter', openDeck); });
+    deck.addEventListener('focusin', openDeck);
+    deckSection.addEventListener('pointerleave', closeDeck);
+    deckSection.addEventListener('focusout', function (e) {
+      if (!deckSection.contains(e.relatedTarget)) closeDeck();
+    });
+  }
+
   /* Feature tags marquee */
 
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
