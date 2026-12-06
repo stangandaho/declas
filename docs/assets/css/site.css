@@ -26,9 +26,9 @@ html, body { margin: 0; padding: 0; }
   --success: #2F7A3E;
   --danger: #B3261E;
   --overlay: rgba(42, 20, 6, .42);
-  --shadow-sm: 0 1px 2px rgba(73, 26, 0, .06), 0 2px 8px rgba(73, 26, 0, .05);
-  --shadow-md: 0 2px 6px rgba(73, 26, 0, .06), 0 12px 32px rgba(73, 26, 0, .09);
-  --shadow-lg: 0 8px 24px rgba(73, 26, 0, .10), 0 32px 64px rgba(73, 26, 0, .16);
+  --shadow-sm: 0 1px 2px rgba(17, 24, 39, .06), 0 2px 8px rgba(17, 24, 39, .05);
+  --shadow-md: 0 2px 6px rgba(17, 24, 39, .06), 0 12px 32px rgba(17, 24, 39, .09);
+  --shadow-lg: 0 8px 24px rgba(17, 24, 39, .10), 0 32px 64px rgba(17, 24, 39, .16);
 
   --radius-sm: 4px;
   --radius-md: 6px;
@@ -404,23 +404,6 @@ main { display: block; }
 span:has(> .count) { transition: opacity 300ms ease; }
 span:has(> .count:empty) { opacity: 0; }
 
-/* Feature section: a soft warm glow behind the cards, so glass has something to frost */
-.features { position: relative; isolation: isolate; }
-.features::before {
-  content: "";
-  position: absolute; inset: 30% 0 0; z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(38% 46% at 22% 55%, rgba(242, 164, 68, .30), transparent 70%),
-    radial-gradient(34% 42% at 78% 70%, rgba(140, 53, 3, .18), transparent 70%),
-    radial-gradient(30% 36% at 55% 30%, rgba(217, 121, 37, .16), transparent 70%);
-}
-:root[data-theme="dark"] .features::before {
-  background:
-    radial-gradient(38% 46% at 22% 55%, rgba(255, 255, 255, .06), transparent 70%),
-    radial-gradient(34% 42% at 78% 70%, rgba(255, 255, 255, .04), transparent 70%),
-    radial-gradient(30% 36% at 55% 30%, rgba(255, 255, 255, .03), transparent 70%);
-}
 :root[data-theme="dark"] .cta-band { background: var(--surface); border: 1px solid var(--border); }
 :root[data-theme="dark"] .cta-band p { color: var(--muted); }
 :root[data-theme="dark"] .cta-band .btn-primary { background: var(--primary-bg); color: var(--primary-text); }
@@ -464,7 +447,6 @@ span:has(> .count:empty) { opacity: 0; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass-card.settled:hover { background-color: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .features::before { display: none; }
 }
 
 .steps { counter-reset: step; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
@@ -519,7 +501,6 @@ span:has(> .count:empty) { opacity: 0; }
   background: var(--surface);
   font-size: .84rem; color: var(--muted);
 }
-.chip b { color: var(--text); font-weight: 600; }
 
 /* Feature tags: endless horizontal slide (only once JS has duplicated the set) */
 .marquee.is-running {
@@ -800,7 +781,7 @@ td code { white-space: nowrap; }
 }
 .kv-row:last-child { border-bottom: 0; }
 .kv-row dt { font-size: .84rem; color: var(--muted); }
-.kv-row dd { margin: 0; font-family: var(--mono); font-size: .92rem; overflow-wrap: anywhere; }
+.kv-row dd { margin: 0; font-weight: 600; font-size: .95rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .kv-row dd.pending { font-family: var(--font); color: var(--faint); font-style: italic; }
 @media (max-width: 520px) {
   .kv-row { grid-template-columns: 1fr auto; }
