@@ -11,11 +11,13 @@ class AI4GSerengetiAdapter(ModelAdapter):
 
     def predict_single(self, image_path: str, conf_thres: float) -> list:
         from PIL import Image
+        from PytorchWildlife.data.transforms import Classification_Inference_Transform
         img = Image.open(image_path).convert("RGB")
-        results = self._clf.single_image_classification(img)
+        tensor = Classification_Inference_Transform(target_size=224)(img)
+        results = self._clf.single_image_classification(tensor)
         detections = []
         for pred in (results if isinstance(results, list) else [results]):
-            label = pred.get("class", "Unknown")
+            label = pred.get("prediction", "Unknown")
             conf  = float(pred.get("confidence", 0.0))
             if conf >= conf_thres:
                 detections.append({"species": label, "confidence": conf, "bbox": None})

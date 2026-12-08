@@ -122,3 +122,5 @@ wcwidth==0.2.13
 websockets==12.0
 Werkzeug==3.0.4
 xyzservices==2024.6.0
+# SpeciesNet-based models also need (onnx declares protobuf>=3.20.2 but runs on 3.20.1):
+#   pip install --no-deps onnx==1.16.2 onnx2torch==1.5.15

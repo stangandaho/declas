@@ -25,7 +25,9 @@ a = Analysis(
     hiddenimports=['cv2', 'supervision', 'piexif', 'ultralytics', 'PytorchWildlife',
                    'transformers', 'tokenizers', 'onnxruntime',
                    'qtawesome', 'qtpy', 'pyclipper', 'shapely']
-                  + collect_submodules('rapidocr_onnxruntime'),
+                  + collect_submodules('rapidocr_onnxruntime')
+                  # SpeciesNet-based models are pickled graphs that reference these converters
+                  + collect_submodules('onnx2torch'),
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

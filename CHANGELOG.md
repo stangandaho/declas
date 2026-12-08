@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.6.0
+
+### New Features
+- 27 new regional species models in the Extensions window: SpeciesNet, Sub-Saharan Drylands, African tropical forests (DeepForestVision v1), DeepFaune v1.2, v1.3 and v1.4, Hawaiʻi, Victoria, Top End savanna, Queensland Wet Tropics, Tasmania (large and small), Australia (AWC135), Central India, Gifu (Japan), Kyrgyzstan, Turkmenistan, Western USA, US Southwest borderlands, Midwest US drift fences, Peruvian Andes, Subarctic and low Arctic Canada, New Zealand invasives (two models), Namibia (Skeleton Coast), Colombian Amazon and small animal cameras
+- each model first finds the animals with MegaDetector v5, then names every animal it found
+
+### Improvements
+- Namibia, New Zealand and Colombian Amazon models now classify each animal instead of the whole photo
+
+### Bug Fixes
+- an interrupted model download was kept as if complete, so the model failed to load; it is now discarded and can be downloaded again
+- the Snapshot Serengeti model failed on every image
+- the Colombian Amazon and AI4G Amazon models could not load; both are replaced by the new Colombian Amazon model
+- the Peruvian Amazon model is removed from the list, as it needs TensorFlow, which Declas does not include
+
 ## v1.5.0
 
 ### New Features

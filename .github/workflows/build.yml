@@ -63,6 +63,10 @@ jobs:
           else
             pip install -r requirements.txt
           fi
+          # Needed to load SpeciesNet-based models. onnx declares protobuf>=3.20.2 but
+          # runs on the pinned 3.20.1, which ultralytics-yolov5 requires; --no-deps
+          # keeps pip from refusing the combination.
+          pip install --no-deps onnx==1.16.2 onnx2torch==1.5.15
         shell: bash
 
       - name: Build with PyInstaller

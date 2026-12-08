@@ -47,6 +47,11 @@ def download_with_progress(url: str, dest: Path, bytes_cb=None) -> None:
                 downloaded += len(chunk)
                 if bytes_cb:
                     bytes_cb(downloaded, total)
+    # A dropped connection ends the read loop quietly; never keep a short file.
+    if total and downloaded != total:
+        partial.unlink(missing_ok=True)
+        raise RuntimeError(f"Download of {dest.name} was interrupted "
+                           f"({downloaded // 1_000_000} of {total // 1_000_000} MB). Please try again.")
     partial.replace(dest)
 
 
