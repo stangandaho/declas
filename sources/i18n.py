@@ -375,6 +375,36 @@ FRENCH = {
     "Enter each station's folder name and its camera's horizontal field of view in degrees. A single row applies to every station. Reference points (3 or more objects at measured distances) are required: each station's images are calibrated with them.":
         "Indiquez le nom du dossier de chaque station et le champ de vision horizontal de sa caméra en degrés. Une seule ligne s'applique à toutes les stations. Les points de référence (3 objets ou plus à des distances mesurées) sont obligatoires : les images de chaque station sont calibrées avec eux.",
     'Temperature (°C)': 'Température (°C)',
+
+    # Undo / Redo and Batch change
+    "Undo": "Annuler",
+    "Redo": "Rétablir",
+    "Undone": "Annulé",
+    "Redone": "Rétabli",
+    "Edit species": "Modifier l'espèce",
+    "Edit temperature": "Modifier la température",
+    "Edit tags": "Modifier les étiquettes",
+    "Batch change": "Modification groupée",
+    "Batch change ({n})": "Modification groupée ({n})",
+    "Batch change ({n} images)": "Modification groupée ({n} images)",
+    "Copy this image's corrections to the images selected with Ctrl+click or Shift+click":
+        "Copier les corrections de cette image vers les images sélectionnées avec Ctrl+clic ou Maj+clic",
+    "Copy the corrections of {name} to {n} selected images.\nTheir current values for the checked items are replaced.":
+        "Copier les corrections de {name} vers {n} images sélectionnées.\nLeurs valeurs actuelles pour les éléments cochés sont remplacées.",
+    "Species and counts": "Espèces et effectifs",
+    "Custom tags": "Étiquettes personnalisées",
+    "Hand-drawn boxes ({n})": "Cadres dessinés à la main ({n})",
+    "Useful for a fixed camera, where the animal stays in the same place":
+        "Utile pour une caméra fixe, où l'animal reste au même endroit",
+    "Temperature": "Température",
+    "You can undo this with Undo (Ctrl+Z).": "Vous pouvez l'annuler avec Annuler (Ctrl+Z).",
+    "Batch change applied to {n} images. Undo with Ctrl+Z.":
+        "Modification groupée appliquée à {n} images. Annulez avec Ctrl+Z.",
+    "Batch change applied to 1 image. Undo with Ctrl+Z.":
+        "Modification groupée appliquée à 1 image. Annulez avec Ctrl+Z.",
+    "Batch change (1 image)": "Modification groupée (1 image)",
+    "Copy the corrections of {name} to the selected image.\nIts current values for the checked items are replaced.":
+        "Copier les corrections de {name} vers l'image sélectionnée.\nSes valeurs actuelles pour les éléments cochés sont remplacées.",
 }
 
 

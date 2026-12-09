@@ -3,7 +3,8 @@ import shutil
 from PyQt5.uic import loadUi
 from PyQt5.QtCore import (Qt, QDir, QThread, pyqtSignal, QUrl, QTimer, QSettings, QSize,
                           QRegularExpression)
-from PyQt5.QtGui import QIcon, QPixmap, QFontDatabase, QPainter, QColor, QRegularExpressionValidator
+from PyQt5.QtGui import (QIcon, QPixmap, QFontDatabase, QPainter, QColor, QRegularExpressionValidator,
+                         QKeySequence, QPixmapCache)
 from PyQt5.QtWidgets import (QWIDGETSIZE_MAX, QMainWindow, QAction, QFileDialog, QFileSystemModel,
                              QApplication, QWidget, QDialog, QLineEdit, QComboBox, QCheckBox,
                              QDateEdit, QScrollArea, QPushButton, QVBoxLayout, QHBoxLayout,
@@ -28,16 +29,18 @@ from Classification import (extension_single_classification,
                             extension_batch_classification,
                             extension_video_classification,
                             draw_and_save_annotated)
-from ModelParameter import ModelParameter
+from ModelParameter import ModelParameter, RENAMED_DEPTH_MODELS
 from Bases import *
 from ErrorWarning import *
 from ExtensionDialog import ExtensionManagerDialog, PublishGuidelinesDialog
 from MagnifierOverlay import MagnifierOverlay, MagnifierFilter
 from BoxEditor import BoxEditOverlay
-from DepthCalibration import estimate_distances
+from DepthCalibration import estimate_distances, nearest_ground
 import StripOCR
 from TemperatureUI import TemperatureWorker, StripBoxDialog, ensure_ocr_models
 from Thumbnails import ThumbnailList
+from EditHistory import EditHistory
+import BatchEdit
 from i18n import tr, translate_ui
 import theme
 from TagsDialog import (TagsDialog, load_tag_definitions,
@@ -315,6 +318,15 @@ class Declas(QMainWindow):
         self.action_split = QAction(themed_icon("split", False), "Target or No target split", self)
         self.action_split.triggered.connect(self.filter_detection)
 
+        # UNDO / REDO of annotation edits (species, counts, boxes, tags, temperature)
+        self.history = EditHistory()
+        self.action_undo = QAction(themed_icon("undo", False), "Undo", self)
+        self.action_undo.setShortcut(QKeySequence.Undo)
+        self.action_undo.triggered.connect(self.undo_edit)
+        self.action_redo = QAction(themed_icon("redo", False), "Redo", self)
+        self.action_redo.setShortcuts([QKeySequence("Ctrl+Y"), QKeySequence("Ctrl+Shift+Z")])
+        self.action_redo.triggered.connect(self.redo_edit)
+
         self.addToolBar(Qt.TopToolBarArea, self.tool_bar1)
         self.tool_bar1.setIconSize(QSize(20, 20))
         self.tool_bar1.setToolButtonStyle(Qt.ToolButtonIconOnly)
@@ -331,6 +343,10 @@ class Declas(QMainWindow):
         self.tool_bar1.addAction(self.zoom_action)
         self.tool_bar1.addAction(self.action_draw_box)
         self.tool_bar1.addAction(self.action_erase_box)
+        self.tool_bar1.addSeparator()
+        self.tool_bar1.addAction(self.action_undo)
+        self.tool_bar1.addAction(self.action_redo)
+        self.update_history_actions()
 
         # Run actions in their own highlighted toolbar
         self.run_toolbar = QToolBar("Run", self)
@@ -378,6 +394,7 @@ class Declas(QMainWindow):
         # MEDIA THUMBNAILS
         self.thumbnail_list = ThumbnailList()
         self.thumbnail_list.media_selected.connect(self.open_media)
+        self.thumbnail_list.selection_changed.connect(self.on_thumbnails_selected)
         self.sidebar = QSplitter(Qt.Vertical)
         self.sidebar.setMaximumWidth(300)
         self.verticalLayout_5.replaceWidget(self.dir_tree_view, self.sidebar)
@@ -491,6 +508,7 @@ class Declas(QMainWindow):
         # Replace the plain QTextEdit with a scrollable cards form
         self.updating_inference = False
         self.inference_cards = []
+        self.removed_inference_keys = []
         self.current_json_path = None
         self.current_image_path_for_form = None
 
@@ -512,6 +530,15 @@ class Declas(QMainWindow):
         tab_grid.addWidget(self.inference_scroll, 0, 0, 1, 4)
 
         self.edit_inference.setText("Add species")
+
+        # Copy the open image's corrections to the thumbnails selected with Ctrl/Shift
+        self.batch_targets = []
+        self.batch_change_btn = QPushButton(themed_icon("batch_change", False), "Batch change")
+        self.batch_change_btn.setToolTip(
+            "Copy this image's corrections to the images selected with Ctrl+click or Shift+click")
+        self.batch_change_btn.clicked.connect(self.batch_change)
+        self.batch_change_btn.hide()
+        tab_grid.addWidget(self.batch_change_btn, 2, 1, 1, 2)
 
         # STATUS BAR
         self.statusbar = self.statusBar
@@ -804,7 +831,12 @@ class Declas(QMainWindow):
                 entries.append(entry)
 
         det_folder = self.det_folder(file_path)
+        if load_media_tags(det_folder, Path(file_path).name) == entries:
+            return
+        self.history.record(tr("Edit tags"), [Path(det_folder) / "custom_tags.json"], [file_path],
+                            merge_key=f"tags:{file_path}")
         save_media_tags(det_folder, Path(file_path).name, entries)
+        self.update_history_actions()
         if not silent:
             self.statusbar.showMessage(tr("Tags saved"), MESSAGE_DELAY)
 
@@ -886,6 +918,10 @@ class Declas(QMainWindow):
         self.jump_forward_btn.setIcon(themed_icon("forward", dark))
         self.view_detection.setIcon(themed_icon("view", dark))
         self.edit_inference.setIcon(themed_icon("edit", dark))
+        self.action_undo.setIcon(themed_icon("undo", dark))
+        self.action_redo.setIcon(themed_icon("redo", dark))
+        if hasattr(self, "batch_change_btn"):
+            self.batch_change_btn.setIcon(themed_icon("batch_change", dark))
         self.apply_inference_edit.setIcon(themed_icon("apply", dark))
         # Buttons created in Python (may not exist yet during startup theme apply)
         if self.add_entry_btn:
@@ -982,6 +1018,7 @@ class Declas(QMainWindow):
             mp.media_dir = str(media if media.is_dir() else media.parent)
         mp.estimate_distance.setChecked(current_set.get("estimate_distance", False))
         saved_depth = current_set.get("depth_model", "")
+        saved_depth = RENAMED_DEPTH_MODELS.get(saved_depth, saved_depth)
         if saved_depth:
             idx = mp.depth_model_combo.findData(saved_depth)
             if idx >= 0:
@@ -1127,9 +1164,12 @@ class Declas(QMainWindow):
         self.update_inference_result(path)
         self.update_custom_tags(path)
         IMG_PATH.append(path)
+        # The selection is reported before the media opens: recount the batch targets
+        self.on_thumbnails_selected(self.thumbnail_list.selected_paths())
 
 
     def display_image(self, image_path, message = "Unable to load image"):
+        self.shown_image_path = str(image_path)
         pixmap = QPixmap(image_path)
         if pixmap.isNull():
             self.image_display.setText(message)
@@ -1209,6 +1249,7 @@ class Declas(QMainWindow):
             if w:
                 w.deleteLater()
         self.inference_cards.clear()
+        self.removed_inference_keys = []
 
     def add_temperature_card(self, entries):
         """The shown image's temperature, editable like the species count."""
@@ -1250,8 +1291,8 @@ class Declas(QMainWindow):
                 if isinstance(entry, dict) and (key == stem or key.startswith(stem + "_")
                                                 or key.startswith(stem + "-")):
                     entry.update(changed)
-            with open(json_path, "w", encoding="utf-8") as f:
-                json.dump(data, f, indent=4)
+            self.write_detections(tr("Edit temperature"), json_path, data, [image_path],
+                                  merge_key=f"temperature:{image_path}")
             for card in self.inference_cards:       # their copy is written back on species edits
                 card.entry.update(changed)
         except Exception:
@@ -1691,8 +1732,7 @@ class Declas(QMainWindow):
 
     def save_box_edit(self, image_path, json_path, data, message):
         try:
-            with open(json_path, "w", encoding="utf-8") as f:
-                json.dump(data, f, indent=4)
+            self.write_detections(message, json_path, data, [image_path])
             detections = [d for e in self.image_entries(data, image_path).values()
                           for d in (e.get("detections") or [])]
             draw_and_save_annotated(str(image_path), detections)
@@ -1703,6 +1743,148 @@ class Declas(QMainWindow):
         self.display_image(str(image_path.parent / "detections" / image_path.name))
         self.statusbar.showMessage(message, MESSAGE_DELAY)
 
+    # ───────────────────────────
+    # UNDO / REDO
+    # ───────────────────────────
+    def write_detections(self, label, json_path, data, images, merge_key=None):
+        """Write detections.json, keeping its previous content for Undo.
+        Returns False (and writes nothing) when the content is unchanged."""
+        json_path = Path(json_path)
+        text = json.dumps(data, indent=4)
+        if json_path.exists() and json_path.read_text(encoding="utf-8") == text:
+            return False
+        self.history.record(label, [json_path], images, merge_key)
+        json_path.write_text(text, encoding="utf-8")
+        self.update_history_actions()
+        return True
+
+    def update_history_actions(self):
+        self.action_undo.setEnabled(self.history.can_undo())
+        self.action_redo.setEnabled(self.history.can_redo())
+        undo_label, redo_label = self.history.next_undo_label(), self.history.next_redo_label()
+        self.action_undo.setToolTip(tr("Undo") + (f": {undo_label}" if undo_label else "") + " (Ctrl+Z)")
+        self.action_redo.setToolTip(tr("Redo") + (f": {redo_label}" if redo_label else "") + " (Ctrl+Y)")
+
+    def undo_edit(self):
+        self.after_history(self.history.undo(), tr("Undone"))
+
+    def redo_edit(self):
+        self.after_history(self.history.redo(), tr("Redone"))
+
+    def current_media_path(self):
+        """The open media's original path (not its annotated copy), or None."""
+        try:
+            path = Path(IMG_PATH[-1])
+        except IndexError:
+            return None
+        if path.parent.name == "detections":
+            path = path.parent.parent / path.name
+        return path
+
+    def media_json_path(self, image_path):
+        image_path = Path(image_path)
+        for candidate in (image_path.parent / "detections.json",
+                          image_path.parent.parent / "detections.json"):
+            if candidate.exists():
+                return candidate
+        return None
+
+    def redraw_annotated(self, image_path):
+        """Redraw an image's annotated copy from its detections after Undo/Redo."""
+        image_path = Path(image_path)
+        annotated = image_path.parent / "detections" / image_path.name
+        json_path = self.media_json_path(image_path)
+        try:
+            data = json.loads(json_path.read_text(encoding="utf-8")) if json_path else {}
+        except Exception:
+            return
+        if "media_path" in data:      # legacy flat format, never edited
+            return
+        boxes = BatchEdit.target_boxes(data, image_path)
+        if boxes or annotated.exists():
+            draw_and_save_annotated(str(image_path), boxes)
+
+    def after_history(self, step, verb):
+        if step is None:
+            return
+        for image in step["images"]:
+            if not self.is_video(image):
+                self.redraw_annotated(image)
+        current = self.current_media_path()
+        if current is not None:
+            self.update_inference_result(str(current))
+            self.update_custom_tags(str(current))
+            shown = getattr(self, "shown_image_path", None)
+            if shown and self.media_stack.currentIndex() == 0:
+                QPixmapCache.clear()      # the annotated copy may have the same size and timestamp
+                self.display_image(shown)
+        self.update_history_actions()
+        self.statusbar.showMessage(f"{verb}: {step['label']}", MESSAGE_DELAY)
+
+    # ───────────────────────────
+    # BATCH CHANGE
+    # ───────────────────────────
+    def on_thumbnails_selected(self, paths):
+        current = self.current_media_path()
+        self.batch_targets = [p for p in paths
+                              if current is None or Path(p) != current
+                              if not self.is_video(p)]
+        count = len(self.batch_targets)
+        usable = count > 0 and current is not None and not self.is_video(str(current))
+        self.batch_change_btn.setText(tr("Batch change ({n})").format(n=count))
+        self.batch_change_btn.setVisible(usable)
+
+    def batch_change(self):
+        source = self.current_media_path()
+        targets = [Path(p) for p in self.batch_targets]
+        if source is None or not targets:
+            return
+        # Keep any edit still pending on the open image
+        self.save_inference_edit(silent=True)
+        self.save_current_media_tags(silent=True)
+
+        json_path = Path(self.current_json_path) if self.current_json_path \
+            else self.media_json_path(source) or source.parent / "detections.json"
+        data = {}
+        if json_path.exists():
+            data = self.read_detections(json_path)
+            if data is None:
+                return
+        summary = BatchEdit.source_summary(data, source)
+        det_folder = Path(self.det_folder(str(source)))
+        source_tags = load_media_tags(det_folder, source.name) if self.tag_definitions else []
+
+        dialog = BatchEdit.BatchChangeDialog(source.name, len(targets), summary, bool(source_tags), self)
+        if dialog.exec_() != QDialog.Accepted:
+            return
+        options = dialog.options()
+
+        self.history.record(tr("Batch change ({n} images)").format(n=len(targets)) if len(targets) > 1
+                            else tr("Batch change (1 image)"),
+                            [json_path, det_folder / "custom_tags.json"], targets)
+
+        def make_entry(path, species, count):
+            return dect_or_clf_dict(image_path=str(path), image_id=Path(path).stem,
+                                    count=count, category=species)
+
+        try:
+            if options["species"] or options["boxes"] or options["temperature"]:
+                for target in targets:
+                    BatchEdit.apply_to_target(data, source, target, options, make_entry)
+                json_path.write_text(json.dumps(data, indent=4), encoding="utf-8")
+                for target in targets:
+                    draw_and_save_annotated(str(target), BatchEdit.target_boxes(data, target))
+            if options["tags"]:
+                for target in targets:
+                    save_media_tags(self.det_folder(str(target)), target.name,
+                                    [dict(entry) for entry in source_tags])
+        except Exception as e:
+            general_error(e)
+        self.update_history_actions()
+        message = (tr("Batch change applied to {n} images. Undo with Ctrl+Z.").format(n=len(targets))
+                   if len(targets) > 1 else tr("Batch change applied to 1 image. Undo with Ctrl+Z."))
+        self.statusbar.showMessage(message, MESSAGE_DELAY)
+
 
     def connect_inference_card(self, card):
         card.species_edit.editingFinished.connect(self.auto_save_inference)
@@ -1710,6 +1892,8 @@ class Declas(QMainWindow):
         card.rm_btn.clicked.connect(lambda: self.remove_inference_card(card))
 
     def remove_inference_card(self, card):
+        if card.json_key:
+            self.removed_inference_keys.append(card.json_key)
         self.inference_form_vlay.removeWidget(card)
         self.inference_cards = [c for c in self.inference_cards if c is not card]
         card.deleteLater()
@@ -1730,7 +1914,7 @@ class Declas(QMainWindow):
     def save_inference_edit(self, silent=False):
         json_path = self.current_json_path
         image_path = self.current_image_path_for_form
-        if not json_path or not image_path or not self.inference_cards:
+        if not json_path or not image_path or not (self.inference_cards or self.removed_inference_keys):
             return
 
         try:
@@ -1739,10 +1923,11 @@ class Declas(QMainWindow):
 
             stem = Path(image_path).stem
 
-            # Remove old keys for the cards we are about to rewrite
-            for card in self.inference_cards:
-                if card.json_key and card.json_key in all_detections:
-                    all_detections.pop(card.json_key)
+            # Remove old keys for the cards we are about to rewrite, and of removed cards
+            removed = [all_detections.get(k) for k in self.removed_inference_keys]
+            for key in [c.json_key for c in self.inference_cards] + self.removed_inference_keys:
+                if key and key in all_detections:
+                    all_detections.pop(key)
 
             for card in self.inference_cards:
                 new_species = card.species_edit.text().strip()
@@ -1752,12 +1937,24 @@ class Declas(QMainWindow):
                 entry = dict(card.entry)
                 entry["species"] = new_species
                 entry["count"] = new_count
+                entry["detections"] = [dict(d, species=new_species)
+                                       for d in (entry.get("detections") or [])]
                 new_key = f"{stem}_{new_species}"
                 all_detections[new_key] = entry
                 card.json_key = new_key
 
-            with open(json_path, "w", encoding="utf-8") as f:
-                json.dump(all_detections, f, indent=4)
+            if not BatchEdit.image_entries(all_detections, image_path):
+                # Every species removed: keep the image in the report as a blank trigger
+                template = next((e for e in removed if e), None)
+                empty = dict(template) if template else dect_or_clf_dict(
+                    image_path=str(image_path), image_id=stem, count=0, category="Empty")
+                empty.update({"species": "Empty", "category": "Empty", "count": 0, "detections": []})
+                all_detections[stem] = empty
+            self.removed_inference_keys = []
+
+            if self.write_detections(tr("Edit species"), json_path, all_detections, [image_path],
+                                     merge_key=f"species:{image_path}"):
+                self.redraw_annotated(image_path)
 
             if not silent:
                 self.statusbar.showMessage(tr("Change applied ✅"), MESSAGE_DELAY)
@@ -2067,21 +2264,29 @@ class Declas(QMainWindow):
                         # Expand individual detections into separate rows (one per animal).
                         # If distance estimation ran, each bbox has its own distance_m.
                         # Without distance data, keep the original single row.
-                        det_list = row.pop("detections", None)
-                        has_distances = det_list and any(
-                            isinstance(d.get("distance_m"), (int, float)) for d in det_list
+                        # A failed calibration also gets one row per animal, so its reason shows.
+                        det_list = row.pop("detections", None) or []
+                        distance_cols = ("distance_m", "distance_method", "d_min_m",
+                                         "angle_deg", "x_m", "y_m")
+                        has_distances = any(
+                            isinstance(d.get("distance_m"), (int, float))
+                            or d.get("distance_method") == "calibration_failed"
+                            for d in det_list
                         )
                         if has_distances:
                             base_rows = []
                             for det in det_list:
                                 r = dict(row)
                                 r["count"] = 1
-                                r["distance_m"] = det.get("distance_m")
-                                r["distance_method"] = det.get("distance_method")
+                                for col in distance_cols:
+                                    r[col] = det.get(col)
                                 base_rows.append(r)
                         else:
-                            row.setdefault("distance_m", None)
-                            row.setdefault("distance_method", None)
+                            for col in distance_cols:
+                                row.setdefault(col, None)
+                            row["distance_method"] = row["distance_method"] or next(
+                                (d["distance_method"] for d in det_list if d.get("distance_method")),
+                                None)
                             base_rows = [row]
 
                         # Look up tag entries once per JSON key (shared across all base rows)
@@ -2300,7 +2505,8 @@ class DistanceWorker(QThread):
     def __init__(self, folder_path, inference_param, single_folder=False, parent=None):
         super().__init__(parent)
         self.folder_path = Path(folder_path)
-        self.depth_model_name = inference_param.get("depth_model", "")
+        depth_model = inference_param.get("depth_model", "")
+        self.depth_model_name = RENAMED_DEPTH_MODELS.get(depth_model, depth_model)
         self.fov_table = inference_param.get("fov_table", {})
         self.ref_points = inference_param.get("reference_points", {})
         # A single image's folder is its station, whatever the folder-run setting says
@@ -2441,12 +2647,28 @@ class DistanceWorker(QThread):
                 # Distances from the cached depth maps (Shahabaz et al. 2026)
                 points = next((v for k, v in self.ref_points.items()
                                if k.lower() == station.lower()), None)
+                ref_image = None
                 if isinstance(points, dict):          # {"image": ..., "points": [[x, y, m], ...]}
+                    ref_image = points.get("image")
                     points = points.get("points")
                 if not points:
                     self.progress.emit(
                         tr("⚠️ No reference points for station '{station}': "
                            "distances skipped.").format(station=station))
+
+                # Where the scene ends above a printed info strip, and the nearest
+                # visible ground (d_min), both from the station's reference image
+                frame_bottom, d_min = 1.0, None
+                if points and ref_image and Path(ref_image).exists():
+                    rgb = StripOCR.read_rgb(ref_image)
+                    if rgb is not None:
+                        strip = StripOCR.detect_strip(rgb.mean(axis=2).astype(np.uint8))
+                        if strip and strip[1] > 0:    # a band at the bottom
+                            frame_bottom = strip[1]
+                    [ref_map] = adapter.predict_depth_batch([str(ref_image)], fov_deg=fov_deg)
+                    if ref_map is not None:
+                        d_min = nearest_ground(ref_map, output_kind, fov_deg, points, frame_bottom)
+
                 changed = False
                 for orig, entry, det_list in work:
                     depth_map = depth_maps.get(orig)
@@ -2454,10 +2676,10 @@ class DistanceWorker(QThread):
                         continue
                     boxed = [det for det in det_list if det.get("bbox") and len(det["bbox"]) >= 4]
                     results = estimate_distances(depth_map, output_kind,
-                                                 [det["bbox"] for det in boxed], fov_deg, points)
-                    for det, (distance, method) in zip(boxed, results):
-                        det["distance_m"] = distance
-                        det["distance_method"] = method
+                                                 [det["bbox"] for det in boxed], fov_deg, points,
+                                                 frame_bottom)
+                    for det, result in zip(boxed, results):
+                        det.update(result, d_min_m=d_min)
                         changed = True
 
                 if changed:

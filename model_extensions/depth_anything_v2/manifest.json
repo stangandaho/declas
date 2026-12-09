@@ -1,19 +1,19 @@
 {
-  "name": "depth_anything_v2_metric_outdoor",
+  "name": "depth_anything_v2",
   "display_name": "Depth Anything V2",
   "version": "1.0",
-  "author": "Depth Anything V2 / Depth Anything V2 Metric",
-  "description": "Metric monocular depth estimation for outdoor scenes. Produces metric Z-depth estimates in metres using the Depth Anything V2 Metric Outdoor Large model. Designed for outdoor imagery including wildlife and camera-trap applications.",
+  "author": "Depth Anything V2",
+  "description": "Relative monocular depth (Depth Anything V2 Small). Gives metric distances only at stations with reference points; the most accurate setup in Shahabaz et al. (2026).",
   "license": "Apache-2.0",
-  "license_url": "https://huggingface.co/depth-anything/Depth-Anything-V2-Metric-Outdoor-Large-hf",
+  "license_url": "https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf",
   "citation_url": "https://arxiv.org/abs/2406.09414",
-  "info_url": "https://huggingface.co/depth-anything/Depth-Anything-V2-Metric-Outdoor-Large-hf",
+  "info_url": "https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf",
   "region": "Global",
   "task": "depth",
   "framework": "transformers",
-  "model_arch": "depth_anything_v2_metric",
+  "model_arch": "depth_anything_v2",
   "environment": "PyTorch",
-  "model_hf_id": "depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf",
+  "model_hf_id": "depth-anything/Depth-Anything-V2-Small-hf",
   "model_file": "",
   "download_url": "",
   "size_mb": 100,
@@ -27,5 +27,5 @@
     "numpy"
   ],
   "sha256_adapter": "",
-  "depth_output": "metric"
+  "depth_output": "disparity"
 }

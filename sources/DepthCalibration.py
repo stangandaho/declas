@@ -11,6 +11,9 @@ Informatics 96, 103846. https://doi.org/10.1016/j.ecoinf.2026.103846
   from reference points of known distance, then Z = 1 / (s*D + t).
 - The animal's depth is the median over its pixels. The paper uses a SAM mask;
   here the box is split into animal and background with Otsu's threshold.
+  The same split decides which reference points the animal hides.
+- Angle and position: the animal's centre and the focal length give its horizontal
+  angle from the camera axis; with its depth, its position seen from above.
 """
 
 import math
@@ -50,8 +53,12 @@ def to_disparity(depth_map, output_kind):
     return d / peak if peak > 0 else d
 
 
-def patch_median(values, x, y, radius):
-    """Median of a disk of pixels around (x, y): the paper's patch-median sampling."""
+def patch_median(values, x, y, radius, hidden=None):
+    """Median of a disk of pixels around (x, y): the paper's patch-median sampling.
+
+    Pixels where `hidden` is True (an animal) are left out. Returns None when less than
+    half of the disk is left, as the reading would then be mostly the animal.
+    """
     h, w = values.shape
     x0, x1 = max(0, int(x - radius)), min(w, int(x + radius) + 1)
     y0, y1 = max(0, int(y - radius)), min(h, int(y + radius) + 1)
@@ -59,8 +66,10 @@ def patch_median(values, x, y, radius):
         return None
     yy, xx = np.mgrid[y0:y1, x0:x1]
     disk = (xx - x) ** 2 + (yy - y) ** 2 <= radius * radius
-    patch = values[y0:y1, x0:x1][disk]
-    return float(np.median(patch)) if patch.size else None
+    keep = disk if hidden is None else disk & ~hidden[y0:y1, x0:x1]
+    if not keep.any() or keep.sum() < 0.5 * disk.sum():
+        return None
+    return float(np.median(values[y0:y1, x0:x1][keep]))
 
 
 def fit_scale_shift(predicted, target):
@@ -82,90 +91,170 @@ def otsu_threshold(values):
     total = (hist * centres).sum()
     mean2 = (total - np.cumsum(hist * centres)) / np.maximum(weight2, 1)
     between = weight1 * weight2 * (mean1 - mean2) ** 2
-    return float(centres[int(np.argmax(between[:-1]))])
+    # The upper edge of the split bin: the whole bin belongs to the lower class
+    return float(edges[int(np.argmax(between[:-1])) + 1])
 
 
-def animal_depth(depth, bbox):
-    """Median depth over the animal's pixels in its box, and their centre (x, y).
+def animal_mask(values, bbox, near_is_low=True):
+    """The animal's pixels in its box, as (x1, y1, mask), or None for an empty box.
 
-    The animal is nearer than the background behind it, so pixels below Otsu's
-    depth threshold are taken as the animal. If that split is not clear (the
-    animal covers almost all, or almost none, of the box), the box median is used.
+    The animal is nearer than the background behind it, so the near side of Otsu's
+    threshold is taken as the animal. If that split is not clear (the animal covers
+    almost all, or almost none, of the box), the whole box is used.
+    near_is_low: True for depth (near is small), False for disparity (near is large).
     """
-    h, w = depth.shape
+    h, w = values.shape
     x1, y1, x2, y2 = [int(round(v)) for v in bbox[:4]]
     x1, x2 = max(0, min(x1, w - 1)), max(1, min(x2, w))
     y1, y2 = max(0, min(y1, h - 1)), max(1, min(y2, h))
     if x2 <= x1 or y2 <= y1:
-        return None, None, None
-    box = depth[y1:y2, x1:x2]
-    values = box[np.isfinite(box)]
-    if values.size == 0:
-        return None, None, None
+        return None
+    box = values[y1:y2, x1:x2]
     mask = np.isfinite(box)
-    if values.size >= 50 and values.max() > values.min():
-        near = box <= otsu_threshold(values)
-        share = near.sum() / values.size
-        if 0.15 <= share <= 0.95:
-            mask = near & np.isfinite(box)
+    finite = box[mask]
+    if finite.size == 0:
+        return None
+    if finite.size >= 50 and finite.max() > finite.min():
+        threshold = otsu_threshold(finite)
+        near = (box <= threshold if near_is_low else box > threshold) & mask
+        if 0.15 <= near.sum() / finite.size <= 0.95:
+            mask = near
+    return x1, y1, mask
+
+
+def animal_depth(depth, bbox, disparity=None):
+    """Median depth over the animal's pixels in its box (see animal_mask), and their centre (x, y).
+
+    With `disparity`, the animal is found there: in depth, sky or far background in the
+    box stretches the values and the split then takes the background for the animal.
+    """
+    found = animal_mask(depth, bbox) if disparity is None else animal_mask(disparity, bbox, False)
+    if found is None:
+        return None, None, None
+    x1, y1, mask = found
+    box = depth[y1:y1 + mask.shape[0], x1:x1 + mask.shape[1]]
     yy, xx = np.nonzero(mask)
-    z = float(np.median(box[mask]))
-    return z, x1 + float(xx.mean()), y1 + float(yy.mean())
+    return float(np.median(box[mask])), x1 + float(xx.mean()), y1 + float(yy.mean())
 
 
-def calibrate(disparity, points, focal, exclude_boxes=()):
+def hidden_by_animals(disparity, bboxes):
+    """Image mask of the pixels covered by the animals themselves, not their whole boxes."""
+    hidden = np.zeros(disparity.shape, dtype=bool)
+    for bbox in bboxes:
+        found = animal_mask(disparity, bbox, near_is_low=False)
+        if found:
+            x1, y1, mask = found
+            hidden[y1:y1 + mask.shape[0], x1:x1 + mask.shape[1]] |= mask
+    return hidden
+
+
+def calibrate(disparity, points, focal, hidden=None, frame_bottom=1.0):
     """Scale and shift from reference points visible in this image (Eq. 1).
 
     points: [(x_frac, y_frac, distance_m)], positions as fractions of width/height.
-    Points inside an animal's box are skipped (the animal hides them).
-    Returns (s, t, points_used), or None if fewer than 2 points can be used.
+    hidden: mask of the animals' pixels. A point on an animal is skipped (the animal
+    hides it); a point next to one is read from the visible pixels around it.
+    frame_bottom: top of a printed info strip, as a fraction of the height. The strip
+    is treated like an animal: it is not part of the scene.
+    Returns (s, t, distances of the points used), or None if fewer than 2 can be used.
     """
     h, w = disparity.shape
     radius = max(3.0, 0.01 * w)
-    measured, target = [], []
+    if frame_bottom < 1.0:
+        hidden = np.zeros(disparity.shape, dtype=bool) if hidden is None else hidden.copy()
+        hidden[int(frame_bottom * h):] = True
+    measured, target, used = [], [], []
     for xf, yf, dist in points:
         x, y = xf * w, yf * h
-        if dist <= 0 or any(b[0] <= x <= b[2] and b[1] <= y <= b[3] for b in exclude_boxes):
+        if dist <= 0 or (hidden is not None and hidden[min(int(y), h - 1), min(int(x), w - 1)]):
             continue
-        sample = patch_median(disparity, x, y, radius)
+        sample = patch_median(disparity, x, y, radius, hidden)
         if sample is None:
             continue
         z_true = dist / ray_factor(x, y, w, h, focal)   # Eq. 7: depth of the point
         measured.append(sample)
         target.append(1.0 / z_true)
+        used.append(dist)
     if len(measured) < 2:
         return None
     s, t = fit_scale_shift(measured, target)
     if s <= 0:   # nearer must stay nearer; a negative scale means the fit is unusable
         return None
-    return s, t, len(measured)
+    return s, t, used
 
 
-def estimate_distances(depth_map, output_kind, bboxes, fov_deg=None, points=None):
-    """Distance in metres for each box, and how it was obtained.
+def nearest_ground(depth_map, output_kind, fov_deg, points, frame_bottom=1.0):
+    """d_min: distance from the camera to the nearest visible ground, from a reference image.
 
-    output_kind: "metric" (model gives metres) or "disparity" (relative model);
-    both are calibrated the same way. Returns a list of (distance_m or None, method):
-    "calibrated", "no_reference_points" (none set for the station) or
-    "calibration_failed" (fewer than 2 usable points visible, or an unusable fit).
+    The rows just above the bottom of the scene are calibrated with the station's points,
+    and the median over their central half is returned (None if the calibration fails).
+    frame_bottom: where the scene ends, as a fraction of the height (the top of a printed
+    info strip, or 1.0 without one).
     """
-    if not points:
-        return [(None, "no_reference_points") for _ in bboxes]
     depth_map = np.asarray(depth_map, dtype=np.float64)
     h, w = depth_map.shape
     focal = focal_px(w, fov_deg)
     disparity = to_disparity(depth_map, output_kind)
-    fit = calibrate(disparity, points, focal, exclude_boxes=bboxes)
+    fit = calibrate(disparity, points, focal, frame_bottom=frame_bottom)
     if not fit:
-        return [(None, "calibration_failed") for _ in bboxes]
-
+        return None
     s, t, _ = fit
+    bottom = int(frame_bottom * h)
+    top = max(0, bottom - max(2, int(0.02 * h)))
+    if bottom <= top:
+        return None
+    rows = disparity[top:bottom, w // 4:3 * w // 4]
+    z = float(np.median(1.0 / np.clip(s * rows + t, MIN_DISPARITY, None)))
+    return round(z * ray_factor(w / 2.0, (top + bottom) / 2.0, w, h, focal), 2)
+
+
+def estimate_distances(depth_map, output_kind, bboxes, fov_deg=None, points=None, frame_bottom=1.0):
+    """Distance, angle and position for each box, as dicts with the keys below.
+
+    output_kind: "metric" (model gives metres) or "disparity" (relative model);
+    both are calibrated the same way.
+    distance_m: from the camera lens to the animal's body.
+    distance_method:
+      "calibrated"          within the range of the reference points used
+      "extrapolated"        nearer than the nearest, or farther than the farthest, of them
+      "below_d_min"         the box reaches the bottom of the scene (frame_bottom): the feet
+                            are out of frame, so the animal is nearer than the nearest
+                            visible ground. distance_m is still given, as an extrapolation.
+      "no_reference_points" none set for the station
+      "calibration_failed"  fewer than 2 usable points visible, or an unusable fit
+    angle_deg: horizontal angle from the camera axis to the animal, positive to the right.
+    x_m, y_m: the animal's position seen from above, x sideways (positive to the right)
+    and y forward along the camera axis. Angle and position need the field of view.
+    """
+    empty = {"distance_m": None, "angle_deg": None, "x_m": None, "y_m": None}
+    if not points:
+        return [dict(empty, distance_method="no_reference_points") for _ in bboxes]
+    depth_map = np.asarray(depth_map, dtype=np.float64)
+    h, w = depth_map.shape
+    focal = focal_px(w, fov_deg)
+    disparity = to_disparity(depth_map, output_kind)
+    fit = calibrate(disparity, points, focal, hidden_by_animals(disparity, bboxes), frame_bottom)
+    if not fit:
+        return [dict(empty, distance_method="calibration_failed") for _ in bboxes]
+
+    s, t, used = fit
     depth = 1.0 / np.clip(s * disparity + t, MIN_DISPARITY, None)   # Eq. 2-3
+    scene_bottom = (frame_bottom - 0.01) * h
     results = []
     for bbox in bboxes:
-        z, cx, cy = animal_depth(depth, bbox)
-        if z is None:
-            results.append((None, "calibrated"))
-            continue
-        results.append((round(z * ray_factor(cx, cy, w, h, focal), 2), "calibrated"))
+        result = dict(empty, distance_method="calibrated")
+        z, cx, cy = animal_depth(depth, bbox, disparity)
+        if z is not None:
+            distance = round(z * ray_factor(cx, cy, w, h, focal), 2)
+            result["distance_m"] = distance
+            if bbox[3] >= scene_bottom:
+                result["distance_method"] = "below_d_min"
+            elif not min(used) <= distance <= max(used):
+                result["distance_method"] = "extrapolated"
+            if focal:
+                u = cx - w / 2.0
+                result["angle_deg"] = round(math.degrees(math.atan2(u, focal)), 1)
+                result["x_m"] = round(z * u / focal, 2)
+                result["y_m"] = round(z, 2)
+        results.append(result)
     return results

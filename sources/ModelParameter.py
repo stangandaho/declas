@@ -26,6 +26,10 @@ try:
 except Exception:
     INSTALLED_EXTENSIONS = {}
 
+# Depth model ids saved by earlier versions -> current id. The metric model was retired
+# in v1.6.0 and the relative one took its short id, so "depth_anything_v2" needs no entry.
+RENAMED_DEPTH_MODELS = {"depth_anything_v2_relative": "depth_anything_v2"}
+
 
 DECLAS_ROOT = Path(__file__).resolve().parent.parent
 
@@ -414,7 +418,8 @@ class ModelParameter(QDialog):
    def populate_depth_models(self) -> None:
        self.depth_model_combo.clear()
        for ext_name, ext_info in INSTALLED_EXTENSIONS.items():
-           if ext_info.get("status") != "ready":
+           # A folder left by an earlier version under the old id is not listed twice
+           if ext_info.get("status") != "ready" or ext_name in RENAMED_DEPTH_MODELS:
                continue
            if ext_info.get("manifest", {}).get("task", "").lower() == "depth":
                display = ext_info["manifest"].get("display_name", ext_name)

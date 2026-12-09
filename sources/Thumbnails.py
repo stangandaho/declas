@@ -69,9 +69,14 @@ class ThumbnailWorker(QThread):
 
 
 class ThumbnailList(QListWidget):
-    """Grid of media thumbnails for one folder; the open media has a grey border."""
+    """Grid of media thumbnails for one folder; the open media has a grey border.
+
+    A click opens a media. Ctrl+click and Shift+click add thumbnails to the
+    selection without leaving the open media, for Batch change.
+    """
 
     media_selected = pyqtSignal(str)
+    selection_changed = pyqtSignal(list)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -79,7 +84,7 @@ class ThumbnailList(QListWidget):
         self.setResizeMode(QListView.Adjust)
         self.setMovement(QListView.Static)
         self.setUniformItemSizes(True)
-        self.setSelectionMode(QAbstractItemView.SingleSelection)
+        self.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.setFrameShape(QFrame.NoFrame)
         self.setStyleSheet(
             "QListWidget { outline: 0; background: transparent; border: none; padding: 0; }"
@@ -94,7 +99,10 @@ class ThumbnailList(QListWidget):
         self.items = {}      # normalised path -> item
         self.workers = []
 
+        self.open_path = None
         self.currentItemChanged.connect(self.on_current_changed)
+        self.itemClicked.connect(self.on_item_clicked)
+        self.itemSelectionChanged.connect(self.emit_selection)
         QApplication.instance().aboutToQuit.connect(self.stop_workers)
         self.fit_columns()
 
@@ -126,6 +134,7 @@ class ThumbnailList(QListWidget):
         self.blockSignals(True)
         self.clear()
         self.items = {}
+        self.open_path = None
         for path in paths:
             item = QListWidgetItem(self.placeholder, "")
             item.setData(Qt.UserRole, path)
@@ -133,6 +142,7 @@ class ThumbnailList(QListWidget):
             self.addItem(item)
             self.items[path] = item
         self.blockSignals(False)
+        self.emit_selection()
 
         if paths:
             worker = ThumbnailWorker(paths, THUMB_SIZE)
@@ -160,13 +170,36 @@ class ThumbnailList(QListWidget):
         if item is not None:
             self.setCurrentItem(item)
             self.scrollToItem(item)
+            self.open_path = item.data(Qt.UserRole)
         else:
             self.clearSelection()
         self.blockSignals(False)
+        self.emit_selection()
 
     def on_current_changed(self, current, previous):
-        if current is not None:
-            self.media_selected.emit(current.data(Qt.UserRole))
+        if current is None:
+            return
+        if QApplication.keyboardModifiers() & (Qt.ControlModifier | Qt.ShiftModifier):
+            return   # extending the selection: the open media stays open
+        self.open_media(current.data(Qt.UserRole))
+
+    def on_item_clicked(self, item):
+        # A plain click on the thumbnail that is already current (after Ctrl+click) opens it too
+        if not QApplication.keyboardModifiers() & (Qt.ControlModifier | Qt.ShiftModifier):
+            self.open_media(item.data(Qt.UserRole))
+
+    def open_media(self, path):
+        if path != self.open_path:
+            self.open_path = path
+            self.media_selected.emit(path)
+
+    def selected_paths(self):
+        """Selected media in the order they are shown."""
+        return [self.item(row).data(Qt.UserRole) for row in range(self.count())
+                if self.item(row).isSelected()]
+
+    def emit_selection(self):
+        self.selection_changed.emit(self.selected_paths())
 
     def stop_workers(self):
         for worker in list(self.workers):

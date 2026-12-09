@@ -307,32 +307,6 @@
       "sha256_adapter": ""
     },
     {
-      "name": "depth_anything_v2",
-      "display_name": "Depth Anything V2 (Metric Outdoor)",
-      "version": "2.0",
-      "author": "LiheYoung et al.",
-      "email": "",
-      "description": "Monocular metric depth estimation for outdoor scenes. Outputs per-pixel depth in metres (max 80 m). Weights (~97 MB) download automatically from HuggingFace on first use. Requires: pip install transformers>=4.46",
-      "license": "Apache-2.0",
-      "license_url": "https://github.com/DepthAnything/Depth-Anything-V2/blob/main/LICENSE",
-      "citation_url": "https://arxiv.org/abs/2406.09414",
-      "info_url": "https://github.com/DepthAnything/Depth-Anything-V2",
-      "region": "Global",
-      "task": "depth",
-      "framework": "transformers",
-      "model_arch": "depth_anything_v2",
-      "environment": "PyTorch",
-      "input_type": "depth",
-      "model_file": "",
-      "download_url": "",
-      "size_mb": 97,
-      "zip_url": "",
-      "adapter": "adapter.py",
-      "adapter_url": "",
-      "classes": [],
-      "sha256_adapter": ""
-    },
-    {
       "name": "cai_subsaharan_africa_v1",
       "display_name": "Sub-Saharan Africa Wildlife Detector v1",
       "version": "1.0.0",
@@ -486,8 +460,8 @@
       "sha256_adapter": ""
     },
     {
-      "name": "depth_anything_v2_relative",
-      "display_name": "Depth Anything V2 (relative, needs reference points)",
+      "name": "depth_anything_v2",
+      "display_name": "Depth Anything V2",
       "version": "1.0",
       "author": "Depth Anything V2",
       "description": "Relative monocular depth (Depth Anything V2 Small). Gives metric distances only at stations with reference points; the most accurate setup in Shahabaz et al. (2026).",

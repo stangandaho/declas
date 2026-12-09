@@ -2,10 +2,11 @@
 import numpy as np
 from model_extensions.base import ModelAdapter
 
-MODEL_ID = "depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf"
+# Relative model: outputs disparity (larger = nearer); needs reference points
+MODEL_ID = "depth-anything/Depth-Anything-V2-Small-hf"
 
 
-class DepthAnythingV2Adapter(ModelAdapter):
+class DepthAnythingV2RelativeAdapter(ModelAdapter):
     def __init__(self):
         super().__init__()
         self.processor = None
@@ -18,7 +19,7 @@ class DepthAnythingV2Adapter(ModelAdapter):
             from transformers import AutoImageProcessor, AutoModelForDepthEstimation
         except ImportError as e:
             raise RuntimeError(
-                "Metric Depth Anything V2 requires:\n\n"
+                "Depth Anything V2 requires:\n\n"
                 "    pip install torch torchvision transformers pillow numpy\n\n"
                 f"Original error: {e}"
             )

@@ -52,6 +52,7 @@ ICONS = {
     "view": "ph.eye", "edit": "ph.plus-circle", "apply": "ph.check", "add": "ph.plus",
     "minus": "ph.minus", "more": "ph.caret-double-right",
     "more_vertical": "ph.caret-double-down", "delete": "ph.trash", "csv": "ph.file-arrow-up",
+    "undo": "ph.arrow-u-up-left", "redo": "ph.arrow-u-up-right", "batch_change": "ph.copy-simple",
 }
 
 current_mode = "light"

@@ -5,15 +5,26 @@
 ### New Features
 - 27 new regional species models in the Extensions window: SpeciesNet, Sub-Saharan Drylands, African tropical forests (DeepForestVision v1), DeepFaune v1.2, v1.3 and v1.4, Hawaiʻi, Victoria, Top End savanna, Queensland Wet Tropics, Tasmania (large and small), Australia (AWC135), Central India, Gifu (Japan), Kyrgyzstan, Turkmenistan, Western USA, US Southwest borderlands, Midwest US drift fences, Peruvian Andes, Subarctic and low Arctic Canada, New Zealand invasives (two models), Namibia (Skeleton Coast), Colombian Amazon and small animal cameras
 - each model first finds the animals with MegaDetector v5, then names every animal it found
+- Batch change: select thumbnails with Ctrl+click or Shift+click, then copy the open image's corrections (species and counts, custom tags, hand-drawn boxes, temperature) to all of them in one step
+- Undo and Redo buttons in the toolbar (Ctrl+Z, Ctrl+Y) for species and count edits, drawn and deleted boxes, custom tags, temperature and batch changes
+- distance estimation also gives each animal's horizontal angle from the camera axis and its position seen from above (`angle_deg`, `x_m`, `y_m`; needs the field of view), to follow movement and speed (REM) or position (REST)
+- `distance_method` also reports `extrapolated` (the animal is nearer or farther than every reference point) and `below_d_min` (its feet are out of frame, so it is nearer than the nearest visible ground); the new `d_min_m` column gives that distance, measured on the station's reference image
 
 ### Improvements
 - Namibia, New Zealand and Colombian Amazon models now classify each animal instead of the whole photo
+- a reference point is skipped only when it falls on the animal itself, not anywhere in its box, so animals close to the camera now get a distance
+- an image whose distance cannot be calibrated shows `calibration_failed` in the report instead of an empty cell
+- Depth Anything V2 (relative) is now the only depth model, under the name Depth Anything V2. The Metric Outdoor model is retired: it was less accurate, and the reference-point calibration replaces its own scale. Saved settings switch automatically
 
 ### Bug Fixes
+- deleting a species from the Inference tab was not saved: the species came back in the report; deleting the last one now marks the image as Empty
+- renaming a species left the old name on its boxes and on the annotated image
 - an interrupted model download was kept as if complete, so the model failed to load; it is now discarded and can be downloaded again
 - the Snapshot Serengeti model failed on every image
 - the Colombian Amazon and AI4G Amazon models could not load; both are replaced by the new Colombian Amazon model
 - the Peruvian Amazon model is removed from the list, as it needs TensorFlow, which Declas does not include
+- sky or far background in an animal's box made the animal seem farther away (for example 9 m instead of 5 m)
+- a reference point clicked on the printed info strip read the strip instead of the ground
 
 ## v1.5.0
 
