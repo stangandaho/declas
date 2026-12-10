@@ -29,7 +29,7 @@ class IranV1Adapter(ModelAdapter):
         from PIL import Image as _PIL
         img = np.array(_PIL.open(image_path).convert("RGB"))
         results = self._model.predict(
-            source=img, conf=conf_thres,
+            source=np.ascontiguousarray(img[..., ::-1]), conf=conf_thres,  # Ultralytics reads arrays as BGR
             device=self._device, verbose=False,
         )
         detections = []

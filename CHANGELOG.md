@@ -3,10 +3,23 @@
 ## v1.6.0
 
 ### New Features
-- 27 new regional species models in the Extensions window: SpeciesNet, Sub-Saharan Drylands, African tropical forests (DeepForestVision v1), DeepFaune v1.2, v1.3 and v1.4, Hawaiʻi, Victoria, Top End savanna, Queensland Wet Tropics, Tasmania (large and small), Australia (AWC135), Central India, Gifu (Japan), Kyrgyzstan, Turkmenistan, Western USA, US Southwest borderlands, Midwest US drift fences, Peruvian Andes, Subarctic and low Arctic Canada, New Zealand invasives (two models), Namibia (Skeleton Coast), Colombian Amazon and small animal cameras
-- each model first finds the animals with MegaDetector v5, then names every animal it found
+- 33 new regional species models in the Extensions window: SpeciesNet, Sub-Saharan Drylands, African tropical forests (DeepForestVision v1), DeepFaune v1.2, v1.3 and v1.4, Hawaiʻi, Victoria, Top End savanna, Queensland Wet Tropics, Australia (WildObs National, 46 species), Tasmania (large and small), Australia (AWC135), Central India, Gifu (Japan), Kyrgyzstan, Turkmenistan, Western USA, US Southwest borderlands, Midwest US drift fences, Peruvian Andes, Subarctic and low Arctic Canada, New Zealand invasives (two models), Namibia (Skeleton Coast), Colombian Amazon and small animal cameras, DeepFaune New England (USA), DeepFaune-SSA v1.2 (sub-Saharan Africa), DeepFaune-UK v1.3, CameraTrapDetectoR v3 (North America) and TrapperAI (Europe)
+- most models first find the animals with MegaDetector v5, then name every animal found; CameraTrapDetectoR and TrapperAI find and name animals in one step
 - Batch change: select thumbnails with Ctrl+click or Shift+click, then copy the open image's corrections (species and counts, custom tags, hand-drawn boxes, temperature) to all of them in one step
 - Undo and Redo buttons in the toolbar (Ctrl+Z, Ctrl+Y) for species and count edits, drawn and deleted boxes, custom tags, temperature and batch changes
+- an Estimate distance button when you draw a box by hand: the new animal gets its distance in the report, like detected ones
+- Validate menu: measure how accurate the AI is on your own images. Review a random sample blind (the AI's answer hidden), then see precision and recall per label with 95% confidence intervals, a confusion matrix, count accuracy and the best confidence threshold, and compare other installed models on the same images
+- videos: the status bar shows the frame being processed, video frames keep their fraction of a second for speed, and distances are not given when the reference points were set on an image of another shape (a photo for video frames: reference_image_differs)
+- reference points can be set on a video: Choose image… accepts a video and takes an image near its end
+- speed of each animal for the random encounter model (REM): the table groups images into sequences, follows each animal from image to image and gives its path, duration and speed in m/s (columns sequence_id, individual, path_m, duration_s, speed_m_s)
+- the angle to each animal is given whenever the station's field of view is known, even when its distance is not (failed calibration, or no reference points)
+- Country of each station (Stations table): SpeciesNet keeps only the animals found in that country, moving up to the genus, family, order or class when the most likely species does not live there (no more moose or Steller's jay in Africa)
+- Fast detection option in Inference parameters: species models that first find the animals with MegaDetector 5 can use MegaDetector 6b instead, two to three times faster on a CPU
+- the status bar shows how many images a species model has processed ("image 37 of 137")
+- runs save each image's result as soon as it is done: if Declas is closed, crashes or loses power, running the folder again continues where it stopped
+- closing Declas during a run asks first, then stops the run completely (before, it went on hidden in the background)
+- Help menu: Documentation, Donate to Declas, Check Declas Version and About Declas
+- when Declas starts online and a newer version is on the website, it offers to open the download page
 - distance estimation also gives each animal's horizontal angle from the camera axis and its position seen from above (`angle_deg`, `x_m`, `y_m`; needs the field of view), to follow movement and speed (REM) or position (REST)
 - `distance_method` also reports `extrapolated` (the animal is nearer or farther than every reference point) and `below_d_min` (its feet are out of frame, so it is nearer than the nearest visible ground); the new `d_min_m` column gives that distance, measured on the station's reference image
 
@@ -17,14 +30,23 @@
 - Depth Anything V2 (relative) is now the only depth model, under the name Depth Anything V2. The Metric Outdoor model is retired: it was less accurate, and the reference-point calibration replaces its own scale. Saved settings switch automatically
 
 ### Bug Fixes
+- distance: when the reference points looked equally far to the depth model, the fit was arbitrary and gave impossible distances (0.01 m); such images now get no distance (calibration_failed)
+- temperature: a large change between two images hours apart (cool night, hot afternoon) was flagged as a misreading ("jump"); only images taken within an hour are compared now
 - deleting a species from the Inference tab was not saved: the species came back in the report; deleting the last one now marks the image as Empty
 - renaming a species left the old name on its boxes and on the annotated image
 - an interrupted model download was kept as if complete, so the model failed to load; it is now discarded and can be downloaded again
 - the Snapshot Serengeti model failed on every image
 - the Colombian Amazon and AI4G Amazon models could not load; both are replaced by the new Colombian Amazon model
 - the Peruvian Amazon model is removed from the list, as it needs TensorFlow, which Declas does not include
+- Extensions window: the download progress text was hidden by the filled bar (it is now above a thin bar), and the list of models ended in a long blank space
 - sky or far background in an animal's box made the animal seem farther away (for example 9 m instead of 5 m)
 - a reference point clicked on the printed info strip read the strip instead of the ground
+- MegaDetector 5a, 5b and 6b, the DeepFaune v1.1 detector, and the Iran, Namib Desert and New Zealand models received images with red and blue swapped; classifiers could name a different species on colour images
+- Split never sorted any image (it looked for a field that detections.json no longer has), and its error was hidden behind a success message
+- running detection or classification on a single image replaced the folder's detections.json, losing the results and corrections of every other image
+- in the table, a count corrected above the number of detected boxes lost the extra animals; each now gets its own row, without a distance
+- temperature: on cameras that print a strip at both edges (Reconyx), images read before the right strip was found are read again with it
+- temperature: a reading where a letter often mistaken for a digit touches the number ("N1°C" for 21 °C) is flagged `digit_misread`
 
 ## v1.5.0
 

@@ -310,6 +310,8 @@ QProgressBar {
     min-height: 14px;
 }
 QProgressBar::chunk { background-color: @accent; border-radius: 4px; }
+QProgressBar[thin="true"] { min-height: 6px; max-height: 6px; border-radius: 3px; }
+QProgressBar[thin="true"]::chunk { border-radius: 3px; }
 QSlider::groove:horizontal { height: 4px; background: @border_strong; border-radius: 2px; }
 QSlider::sub-page:horizontal { background: @accent; border-radius: 2px; }
 QSlider::handle:horizontal {

@@ -92,7 +92,8 @@ FRENCH = {
     "Images": "Images",
     "Videos": "Vidéos",
     "Error: {error}": "Erreur : {error}",
-    "Split applied ✅": "Séparation effectuée ✅",
+    "Split applied to {count} image(s) ✅": "Séparation effectuée pour {count} image(s) ✅",
+    "File not found: {path}": "Fichier introuvable : {path}",
     "Video processing is disabled. Enable it in Inference Parameters.":
         "Le traitement des vidéos est désactivé. Activez-le dans les paramètres d'inférence.",
     "Running…": "Exécution…",
@@ -133,6 +134,12 @@ FRENCH = {
         "Ce fichier de détection utilise un ancien format et ne peut pas être modifié.",
     "New bounding box": "Nouvelle boîte englobante",
     "Species:": "Espèce :",
+    "Estimate distance": "Estimer la distance",
+    "Add the box, then estimate its distance with the station's reference points":
+        "Ajouter la boîte, puis estimer sa distance avec les points de référence de la station",
+    "A distance estimation is already running.": "Une estimation de distance est déjà en cours.",
+    "Distance of the new box: {distance} m ({method})": "Distance de la nouvelle boîte : {distance} m ({method})",
+    "No distance for the new box: {method}": "Pas de distance pour la nouvelle boîte : {method}",
     "Box added: {species}": "Boîte ajoutée : {species}",
     "Box deleted: {species}": "Boîte supprimée : {species}",
 
@@ -245,7 +252,7 @@ FRENCH = {
     "Installed ✓": "Installé ✓",
     "Download": "Télécharger",
     " Downloading …": " Téléchargement …",
-    "{done:.1f} / {total:.1f} MB  (%p%)": "{done:.1f} / {total:.1f} Mo  (%p%)",
+    "{done:.1f} / {total:.1f} MB  ({percent}%)": "{done:.1f} / {total:.1f} Mo  ({percent} %)",
     "{done:.1f} MB …": "{done:.1f} Mo …",
     "Installed": "Installés",
     "Installed ({count})": "Installés ({count})",
@@ -298,6 +305,14 @@ FRENCH = {
         'Estimation de distance',
     'How distances are estimated':
         'Comment les distances sont estimées',
+    'Stations':
+        'Stations',
+    'Country':
+        'Pays',
+    'e.g. Benin':
+        'ex. Bénin',
+    'Species models with a country list (SpeciesNet) keep only the species found there':
+        "Les modèles d'espèces qui ont une liste de pays (SpeciesNet) ne gardent que les espèces présentes",
     'Stations: field of view and reference points':
         'Champ de vision et points de référence',
     'Reference points':
@@ -314,8 +329,8 @@ FRENCH = {
         "<p>Declas estime la distance de chaque animal à la caméra avec un modèle de profondeur monoculaire, selon la calibration par points de référence de Shahabaz et al. (2026).</p><p>Avec des points de référence (3 objets fixes ou plus à des distances mesurées, par station), chaque image est calibrée et les distances sont fiables : environ 12 % d'erreur médiane dans l'article. Sans eux, la sortie brute du modèle est utilisée et peut être très éloignée ; ces distances sont marquées <i>uncalibrated</i> dans le rapport.</p><p>Le champ de vision de la caméra permet de convertir la profondeur en vraie distance en ligne droite, y compris pour les animaux près des bords de l'image.</p>",
     "⚠️ No reference points for station '{station}': the relative depth model needs them, distances skipped.":
         '⚠️ Aucun point de référence pour la station « {station} » : le modèle de profondeur relative en a besoin, distances ignorées.',
-    'No field of view or reference points are set for any station.\n\nDistances will be the depth model\'s raw output and can be far off (marked "uncalibrated" in the report).\n\nTo improve accuracy, open Inference parameters → Stations: field of view and reference points.':
-        "Aucun champ de vision ni point de référence n'est défini pour les stations.\n\nLes distances seront la sortie brute du modèle de profondeur et peuvent être très éloignées (marquées « uncalibrated » dans le rapport).\n\nPour plus de précision, ouvrez Paramètres d'inférence → Stations : champ de vision et points de référence.",
+    'No field of view or reference points are set for any station.\n\nDistances will be the depth model\'s raw output and can be far off (marked "uncalibrated" in the report).\n\nTo improve accuracy, open Inference parameters → Stations.':
+        "Aucun champ de vision ni point de référence n'est défini pour les stations.\n\nLes distances seront la sortie brute du modèle de profondeur et peuvent être très éloignées (marquées « uncalibrated » dans le rapport).\n\nPour plus de précision, ouvrez Paramètres d'inférence → Stations.",
     'Choose an image of this station':
         'Choisissez une image de cette station',
     'Reference points: {station}':
@@ -366,8 +381,8 @@ FRENCH = {
         'Tableau construit. Enregistré sous :',
     "⚠️ No reference points for station '{station}': distances skipped.":
         '⚠️ Aucun point de référence pour la station « {station} » : distances ignorées.',
-    'No reference points are set for any station, so no distance can be estimated.\n\nOpen Inference parameters → Stations: field of view and reference points, and mark 3 or more objects at measured distances per station.':
-        "Aucun point de référence n'est défini pour les stations : aucune distance ne peut être estimée.\n\nOuvrez Paramètres d'inférence → Stations : champ de vision et points de référence, et marquez 3 objets ou plus à des distances mesurées pour chaque station.",
+    'No reference points are set for any station, so no distance can be estimated.\n\nOpen Inference parameters → Stations, and mark 3 or more objects at measured distances per station.':
+        "Aucun point de référence n'est défini pour les stations : aucune distance ne peut être estimée.\n\nOuvrez Paramètres d'inférence → Stations, et marquez 3 objets ou plus à des distances mesurées pour chaque station.",
     "<p>Declas estimates each animal's distance from the camera with a monocular depth model, following the reference-point calibration of Shahabaz et al. (2026).</p><p>Each station needs reference points: 3 or more static objects at measured distances. Every image is calibrated with them, giving about 12% median error in the paper. Stations without reference points get no distance, because the model's raw output can be far off.</p><p>Setting the camera's field of view converts depth into the true straight-line distance, including for animals near the edges of the image.</p>":
         "<p>Declas estime la distance de chaque animal à la caméra avec un modèle de profondeur monoculaire, selon la calibration par points de référence de Shahabaz et al. (2026).</p><p>Chaque station a besoin de points de référence : 3 objets fixes ou plus à des distances mesurées. Chaque image est calibrée avec eux, soit environ 12 % d'erreur médiane dans l'article. Les stations sans points de référence n'ont pas de distance, car la sortie brute du modèle peut être très éloignée.</p><p>Le champ de vision de la caméra permet de convertir la profondeur en vraie distance en ligne droite, y compris pour les animaux près des bords de l'image.</p>",
     "Enter each station's folder name and its camera's horizontal field of view in degrees (see the camera manual, often 40–60°). A single row applies to every station. Reference points (3 or more objects at measured distances) are required: each station's images are calibrated with them.":
@@ -389,22 +404,197 @@ FRENCH = {
     "Batch change ({n} images)": "Modification groupée ({n} images)",
     "Copy this image's corrections to the images selected with Ctrl+click or Shift+click":
         "Copier les corrections de cette image vers les images sélectionnées avec Ctrl+clic ou Maj+clic",
-    "Copy the corrections of {name} to {n} selected images.\nTheir current values for the checked items are replaced.":
-        "Copier les corrections de {name} vers {n} images sélectionnées.\nLeurs valeurs actuelles pour les éléments cochés sont remplacées.",
+    "Copy the corrections of {name} to {n} selected images.":
+        "Copier les corrections de {name} vers {n} images sélectionnées.",
     "Species and counts": "Espèces et effectifs",
     "Custom tags": "Étiquettes personnalisées",
     "Hand-drawn boxes ({n})": "Cadres dessinés à la main ({n})",
     "Useful for a fixed camera, where the animal stays in the same place":
         "Utile pour une caméra fixe, où l'animal reste au même endroit",
     "Temperature": "Température",
-    "You can undo this with Undo (Ctrl+Z).": "Vous pouvez l'annuler avec Annuler (Ctrl+Z).",
     "Batch change applied to {n} images. Undo with Ctrl+Z.":
         "Modification groupée appliquée à {n} images. Annulez avec Ctrl+Z.",
     "Batch change applied to 1 image. Undo with Ctrl+Z.":
         "Modification groupée appliquée à 1 image. Annulez avec Ctrl+Z.",
     "Batch change (1 image)": "Modification groupée (1 image)",
-    "Copy the corrections of {name} to the selected image.\nIts current values for the checked items are replaced.":
-        "Copier les corrections de {name} vers l'image sélectionnée.\nSes valeurs actuelles pour les éléments cochés sont remplacées.",
+    "Copy the corrections of {name} to the selected image.":
+        "Copier les corrections de {name} vers l'image sélectionnée.",
+
+    # Help menu and version check
+    "Help": "Aide",
+    "Documentation": "Documentation",
+    "Donate to Declas": "Faire un don à Declas",
+    "Check Declas Version": "Vérifier la version de Declas",
+    "About Declas": "À propos de Declas",
+    "New version available": "Nouvelle version disponible",
+    "Declas {latest} is available. You are using version {current}.":
+        "Declas {latest} est disponible. Vous utilisez la version {current}.",
+    "Install": "Installer",
+    "You are using the latest version of Declas ({current}).":
+        "Vous utilisez la dernière version de Declas ({current}).",
+    "The Declas website could not be reached. Check your internet connection and try again.":
+        "Le site de Declas est injoignable. Vérifiez votre connexion internet et réessayez.",
+    "<h3>Declas {version}</h3>"
+    "<p>Free, open-source software that detects animals and identifies species "
+    "in camera trap images and videos with AI, on your own computer.</p>"
+    "<p>Released under the MIT License.</p>"
+    "<p><a href='{site}'>Website</a> &nbsp;|&nbsp; <a href='{docs}'>Documentation</a>"
+    " &nbsp;|&nbsp; <a href='{cite}'>How to cite</a></p>":
+        "<h3>Declas {version}</h3>"
+        "<p>Logiciel libre qui détecte et identifie la faune dans les images et vidéos "
+        "de pièges photographiques grâce à l’IA, sur votre propre ordinateur.</p>"
+        "<p>Publié sous licence MIT.</p>"
+        "<p><a href='{site}'>Site web</a> &nbsp;|&nbsp; <a href='{docs}'>Documentation</a>"
+        " &nbsp;|&nbsp; <a href='{cite}'>Comment citer</a></p>",
+    'Fast detection':
+        'Détection rapide',
+    'A run is in progress. Stop it and close Declas? The next run continues where it stopped.':
+        "Un traitement est en cours. L'arrêter et fermer Declas ? Le prochain traitement reprendra là où il s'est arrêté.",
+    '{folder}: continuing, {done} of {total} images were already done':
+        '{folder} : reprise, {done} images sur {total} étaient déjà traitées',
+    'Find the animals with MegaDetector 6b instead of MegaDetector 5: faster, but may miss small or distant animals':
+        "Trouver les animaux avec MegaDetector 6b au lieu de MegaDetector 5 : plus rapide, mais peut manquer de petits animaux ou des animaux éloignés",
+    'Install MegaDetector 6b in Models › Extensions first':
+        "Installez d'abord MegaDetector 6b dans Modèles › Extensions",
+    "⚠️ Station '{station}': the reference points were set on an image of another shape (photo or video). Set them on one of these images.":
+        "⚠️ Station « {station} » : les points de référence ont été placés sur une image d'un autre format (photo ou vidéo). Placez-les sur une de ces images.",
+    'Images or videos':
+        'Images ou vidéos',
+    'No image could be read from this video.':
+        "Aucune image n'a pu être lue dans cette vidéo.",
+    '{video}: frame {done} of {total}':
+        '{video} : image {done} sur {total}',
+    '{folder}: image {done} of {total}':
+        '{folder} : image {done} sur {total}',
+    # Validate menu
+    'Validate':
+        'Valider',
+    'Continue reviewing':
+        'Continuer la vérification',
+    'Results':
+        'Résultats',
+    'Folder to validate':
+        'Dossier à valider',
+    'No analysed images in this folder. Run detection or classification first.':
+        "Aucune image analysée dans ce dossier. Lancez d'abord la détection ou la classification.",
+    'No validation set in this folder yet. Use Validate › New validation set.':
+        "Pas encore d'échantillon de validation dans ce dossier. Utilisez Valider › Nouvel échantillon de validation.",
+    'This folder already has a validation set. Start a new one? The current one is kept as a backup file.':
+        "Ce dossier a déjà un échantillon de validation. En commencer un nouveau ? L'actuel est conservé dans un fichier de sauvegarde.",
+    'New validation set':
+        'Nouvel échantillon de validation',
+    '{n} images give ±5% (95% confidence).':
+        '{n} images donnent ±5 % (confiance de 95 %).',
+    'Also review the least confident predictions':
+        'Vérifier aussi les prédictions les moins sûres',
+    'Also review images so each predicted label has at least 5':
+        'Vérifier aussi des images pour que chaque étiquette prédite en ait au moins 5',
+    "Hide the AI's answer while reviewing":
+        "Masquer la réponse de l'IA pendant la vérification",
+    'Random sample:':
+        'Échantillon aléatoire :',
+    'Extra images:':
+        'Images supplémentaires :',
+    'Reviewer:':
+        'Vérificateur :',
+    'Create and start reviewing':
+        'Créer et commencer la vérification',
+    'Remove this label':
+        'Retirer cette étiquette',
+    'Validation review':
+        'Vérification de validation',
+    'Add another label':
+        'Ajouter une étiquette',
+    'Empty':
+        'Vide',
+    'Unsure':
+        'Incertain',
+    'Skip':
+        'Passer',
+    'Back':
+        'Précédente',
+    'Save and next':
+        'Enregistrer et suivante',
+    'Image {i} of {n}':
+        'Image {i} sur {n}',
+    'AI: {labels}':
+        'IA : {labels}',
+    'Image not found:\n{path}':
+        'Image introuvable :\n{path}',
+    'Choose a label, or press Empty if there is no animal.':
+        "Choisissez une étiquette, ou appuyez sur Vide s'il n'y a pas d'animal.",
+    'All images are reviewed. The results open next.':
+        "Toutes les images sont vérifiées. Les résultats vont s'ouvrir.",
+    'Confidence threshold':
+        'Seuil de confiance',
+    'Precision':
+        'Précision',
+    'Recall':
+        'Rappel',
+    'Validation results':
+        'Résultats de la validation',
+    'Use recommended':
+        'Utiliser le seuil recommandé',
+    'Predictions of:':
+        'Prédictions de :',
+    'Recommended: {t}':
+        'Recommandé : {t}',
+    'Raising the threshold removes less confident predictions: precision usually rises and recall falls. The dashed line marks the recommended threshold (best F1), the solid line the one shown.':
+        'Relever le seuil retire les prédictions les moins sûres : la précision augmente en général et le rappel baisse. La ligne en tirets marque le seuil recommandé (meilleur F1), la ligne pleine celui affiché.',
+    'By label':
+        'Par étiquette',
+    'Confusion':
+        'Confusion',
+    'Counts':
+        'Effectifs',
+    'Threshold':
+        'Seuil',
+    'Run another installed model on the reviewed images and compare it with the same answers':
+        'Lancer un autre modèle installé sur les images vérifiées et le comparer aux mêmes réponses',
+    'The AI results saved in this folder':
+        "Les résultats de l'IA enregistrés dans ce dossier",
+    'Compared: {model}':
+        'Comparé : {model}',
+    'animal, person or vehicle':
+        'animal, personne ou véhicule',
+    'species':
+        'espèce',
+    'No reviewed image from the random sample yet.':
+        "Aucune image de l'échantillon aléatoire n'est encore vérifiée.",
+    'Based on <b>{n}</b> reviewed images of the random sample, compared at the level of <b>{level}</b>. {extra} extra images were reviewed but are not counted.<br>Overall precision <b>{p}</b> &nbsp;|&nbsp; recall <b>{r}</b> &nbsp;|&nbsp; F1 <b>{f}</b> &nbsp;|&nbsp; images entirely right <b>{exact}</b>':
+        "D'après <b>{n}</b> images vérifiées de l'échantillon aléatoire, comparées au niveau <b>{level}</b>. {extra} images supplémentaires ont été vérifiées mais ne sont pas comptées.<br>Précision globale <b>{p}</b> &nbsp;|&nbsp; rappel <b>{r}</b> &nbsp;|&nbsp; F1 <b>{f}</b> &nbsp;|&nbsp; images entièrement justes <b>{exact}</b>",
+    'Label':
+        'Étiquette',
+    'In the review':
+        'Dans la vérification',
+    'Predicted':
+        'Prédites',
+    'Precision (95% CI)':
+        'Précision (IC 95 %)',
+    'Recall (95% CI)':
+        'Rappel (IC 95 %)',
+    '(not in the model)':
+        '(absente du modèle)',
+    'AI: {label}':
+        'IA : {label}',
+    'Review: {label}':
+        'Vérif. : {label}',
+    'Rows: what the reviewer saw. Columns: what the AI said. Bold cells are right. {n} images with one label on each side are shown; {left} images with several labels are left out of this table (they still count in the other figures).':
+        "Lignes : ce que le vérificateur a vu. Colonnes : ce que l'IA a dit. Les cases en gras sont justes. {n} images avec une seule étiquette de chaque côté sont affichées ; {left} images à plusieurs étiquettes sont exclues de ce tableau (elles comptent dans les autres chiffres).",
+    'On the {n} images where the AI found exactly the right labels, it gave the right number of animals on {exact}. The mean difference was {mae} animals per image.':
+        "Sur les {n} images où l'IA a trouvé exactement les bonnes étiquettes, elle a donné le bon nombre d'animaux dans {exact} des cas. L'écart moyen était de {mae} animaux par image.",
+    'No image yet where the AI found exactly the right labels.':
+        "Pas encore d'image où l'IA a trouvé exactement les bonnes étiquettes.",
+    'Compare another model':
+        'Comparer un autre modèle',
+    'No other model is installed. Add one in Models › Extensions.':
+        "Aucun autre modèle n'est installé. Ajoutez-en un dans Modèles › Extensions.",
+    'Model to run on the reviewed images:':
+        'Modèle à lancer sur les images vérifiées :',
+    'Running {model} on {n} images':
+        '{model} en cours sur {n} images',
+    'The model could not run: {error}':
+        "Le modèle n'a pas pu s'exécuter : {error}",
 }
 
 

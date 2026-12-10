@@ -25,7 +25,7 @@ class MegaDetectorV5aAdapter(ModelAdapter):
 
         if self._use_ultralytics:
             results = self._model.predict(
-                source=img, conf=conf_thres,
+                source=np.ascontiguousarray(img[..., ::-1]), conf=conf_thres,   # Ultralytics reads arrays as BGR
                 device=self._device, verbose=False,
             )
             detections = []

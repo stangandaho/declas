@@ -3,12 +3,48 @@ from pathlib import Path
 from PyQt5.QtCore import Qt, QPointF, pyqtSignal
 from PyQt5.QtGui import QPixmap, QPainter, QPen, QColor, QFont
 from PyQt5.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QListWidget,
-                             QListWidgetItem, QFileDialog, QInputDialog, QDialogButtonBox, QSizePolicy)
+                             QListWidgetItem, QFileDialog, QInputDialog, QDialogButtonBox, QSizePolicy,
+                             QMessageBox)
 
 import theme
+from DepthCalibration import POINT_RADIUS
 from i18n import tr, translate_ui
 
 MARKER_COLOR = QColor(220, 38, 38)
+VIDEO_SUFFIXES = {".mp4", ".avi", ".mov", ".mkv"}
+VIDEO_PATTERNS = " ".join(f"*{s} *{s.upper()}" for s in sorted(VIDEO_SUFFIXES))
+
+
+def video_reference_frame(video_path):
+    """Save an image of the video to place reference points on; its path, or None.
+
+    Video frames are framed differently from photos (often 16:9 against 4:3), so a
+    station filmed in video needs its points on a video image. One of the last frames is
+    taken: a clip runs on after the trigger, so the animal has often left by then and the
+    ground is clear. It goes in the video's "frames" folder, which runs skip.
+    """
+    import cv2
+    import numpy as np
+    video = Path(video_path)
+    capture = cv2.VideoCapture(str(video))
+    total = int(capture.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+    frame = None
+    for position in (max(0, total - 5), total // 2, 0):     # some files cannot seek to the very end
+        capture.set(cv2.CAP_PROP_POS_FRAMES, position)
+        ok, image = capture.read()
+        if ok and image is not None and np.asarray(image).size:
+            frame = image
+            break
+    capture.release()
+    if frame is None:
+        return None
+    out = video.parent / "frames" / f"{video.stem}_reference.jpg"
+    out.parent.mkdir(exist_ok=True)
+    ok, data = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 95])
+    if not ok:
+        return None
+    data.tofile(str(out))          # works with accented folder names, unlike cv2.imwrite
+    return str(out)
 
 
 class PointCanvas(QLabel):
@@ -20,6 +56,7 @@ class PointCanvas(QLabel):
         super().__init__(parent)
         self.pixmap_full = None
         self.points = []
+        self.selected = -1          # the point chosen in the list, drawn larger
         self.setAlignment(Qt.AlignCenter)
         self.setMinimumSize(480, 320)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
@@ -63,16 +100,25 @@ class PointCanvas(QLabel):
         font = QFont(self.font())
         font.setBold(True)
         painter.setFont(font)
-        for n, (xf, yf, dist) in enumerate(self.points, start=1):
+        # The ring is the disc Declas reads around each click, at its real size
+        ring = max(3.0, POINT_RADIUS * w)
+        for n, (xf, yf, dist) in enumerate(self.points):
             centre = QPointF(x + xf * w, y + yf * h)
-            painter.setPen(QPen(Qt.white, 2))
-            painter.setBrush(MARKER_COLOR)
-            painter.drawEllipse(centre, 7, 7)
-            label = f"{n}  {dist:g} m"
+            chosen = n == self.selected
+            size = ring * 2.2 if chosen else ring
+            painter.setBrush(Qt.NoBrush)
+            painter.setPen(QPen(Qt.white, 4 if chosen else 3))
+            painter.drawEllipse(centre, size, size)
+            painter.setPen(QPen(MARKER_COLOR, 2.5 if chosen else 1.5))
+            painter.drawEllipse(centre, size, size)
+            label = f"{dist:g} m"
+            width = painter.fontMetrics().horizontalAdvance(label)
+            # Near the right edge the label goes on the left of the point
+            dx = size + 3 if centre.x() + size + 3 + width < self.width() else -(size + 3 + width)
             painter.setPen(Qt.black)
-            painter.drawText(centre + QPointF(11, 6), label)
-            painter.setPen(Qt.white)
-            painter.drawText(centre + QPointF(10, 5), label)
+            painter.drawText(centre + QPointF(dx + 1, 6), label)
+            painter.setPen(MARKER_COLOR if chosen else Qt.white)
+            painter.drawText(centre + QPointF(dx, 5), label)
 
 
 class ReferencePointsDialog(QDialog):
@@ -110,6 +156,7 @@ class ReferencePointsDialog(QDialog):
         side.addWidget(choose)
         self.point_list = QListWidget()
         self.point_list.setMinimumWidth(200)
+        self.point_list.currentRowChanged.connect(self.show_selected)
         side.addWidget(self.point_list, 1)
         remove = QPushButton(theme.icon("delete"), tr("Remove selected"))
         remove.setAutoDefault(False)
@@ -136,8 +183,16 @@ class ReferencePointsDialog(QDialog):
 
     def choose_image(self):
         start = str(Path(self.image_path).parent) if self.image_path else self.start_dir
-        path, _ = QFileDialog.getOpenFileName(self, tr("Choose an image of this station"), start,
-                                              tr("Images") + " (*.jpg *.jpeg *.png *.JPG *.JPEG *.PNG)")
+        if Path(start).name == "frames":
+            start = str(Path(start).parent)
+        path, _ = QFileDialog.getOpenFileName(
+            self, tr("Choose an image of this station"), start,
+            tr("Images or videos") + " (*.jpg *.jpeg *.png *.JPG *.JPEG *.PNG " + VIDEO_PATTERNS + ")")
+        if path and Path(path).suffix.lower() in VIDEO_SUFFIXES:
+            path = video_reference_frame(path)
+            if not path:
+                QMessageBox.warning(self, tr("Reference points"), tr("No image could be read from this video."))
+                return
         if path and self.canvas.set_image(path):
             self.image_path = path
 
@@ -155,10 +210,15 @@ class ReferencePointsDialog(QDialog):
             del self.canvas.points[row]
             self.refresh_list()
 
+    def show_selected(self, row):
+        self.canvas.selected = row
+        self.canvas.update()
+
     def refresh_list(self):
         self.point_list.clear()
-        for n, (xf, yf, dist) in enumerate(self.canvas.points, start=1):
-            self.point_list.addItem(QListWidgetItem(f"{n}.  {dist:g} m"))
+        for xf, yf, dist in self.canvas.points:
+            self.point_list.addItem(QListWidgetItem(f"{dist:g} m"))
+        self.canvas.selected = -1
         count = len(self.canvas.points)
         self.count_label.setText(
             tr("{count} point(s). At least 3 are needed for calibration.").format(count=count)

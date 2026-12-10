@@ -28,19 +28,23 @@ os.environ['YOLO_VERBOSE'] = 'False'
 from Classification import (extension_single_classification,
                             extension_batch_classification,
                             extension_video_classification,
-                            draw_and_save_annotated)
+                            draw_and_save_annotated, PROGRESS_MARK, PROGRESS_FILE)
 from ModelParameter import ModelParameter, RENAMED_DEPTH_MODELS
 from Bases import *
 from ErrorWarning import *
 from ExtensionDialog import ExtensionManagerDialog, PublishGuidelinesDialog
 from MagnifierOverlay import MagnifierOverlay, MagnifierFilter
-from BoxEditor import BoxEditOverlay
-from DepthCalibration import estimate_distances, nearest_ground
+from BoxEditor import BoxEditOverlay, NewBoxDialog
+from DepthCalibration import estimate_distances, nearest_ground, box_angle
 import StripOCR
 from TemperatureUI import TemperatureWorker, StripBoxDialog, ensure_ocr_models
 from Thumbnails import ThumbnailList
 from EditHistory import EditHistory
 import BatchEdit
+import HelpMenu
+import Speed
+import Validation
+from ValidationUI import NewSetDialog, ReviewWindow, ResultsWindow
 from i18n import tr, translate_ui
 import theme
 from TagsDialog import (TagsDialog, load_tag_definitions,
@@ -51,10 +55,36 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 # Scan installed model extensions at startup
 try:
-    from model_extensions.loader import scan_extensions, load_adapter
+    from model_extensions.loader import scan_extensions, load_adapter, fast_detector_weights
     INSTALLED_EXTENSIONS = scan_extensions()
 except Exception:
     INSTALLED_EXTENSIONS = {}
+
+
+def fast_detector(parameters):
+    """MegaDetector 6b weights when Fast detection is on and 6b is installed, else None."""
+    return fast_detector_weights(INSTALLED_EXTENSIONS) if parameters.get("fast_detection") else None
+
+
+def run_key(parameters, country=None):
+    """The settings a stopped run must share with the next one to continue where it stopped."""
+    return {"model": parameters.get("model_type"), "task": parameters.get("task"),
+            "conf": parameters.get("conf"), "fast_detection": bool(fast_detector(parameters)),
+            "country": country}
+
+
+def station_country(parameters, folder):
+    """Country code set for the folder's station in the Stations table, or None.
+
+    The station is the folder itself or its parent (project › station › species);
+    a single row applies to every station, as for the field of view.
+    """
+    table = {k.lower(): v for k, v in (parameters.get("station_country") or {}).items() if v}
+    folder = Path(folder)
+    for name in (folder.name, folder.parent.name):
+        if name.lower() in table:
+            return table[name.lower()]
+    return next(iter(table.values())) if len(table) == 1 else None
 
 IMAGE_EXT  = {".JPG", ".JPEG", ".jpg", ".jpeg", ".PNG", ".png"}
 VIDEO_EXT  = {".mp4", ".avi", ".mov", ".mkv", ".MP4", ".AVI", ".MOV", ".MKV"}
@@ -64,6 +94,7 @@ MEDIA_EXT  = {p.lstrip("*") for p in MEDIA_SUFFIX} # suffix comparison set
 
 IMG_PATH = []
 selected_file_path = None
+selected_folder = None     # set by Open folder
 SINGLE_DETECTION = {}
 DECLAS_ROOT = Path(__file__).resolve().parent.parent
 
@@ -372,6 +403,7 @@ class Declas(QMainWindow):
 
         # BOUNDING BOX EDITING
         self.last_box_species = ""
+        self.box_dist_worker = None
         self.box_overlay = BoxEditOverlay(self.image_display, magnifier=self.mag_filter,
                                           box_provider=self.image_boxes)
         self.box_overlay.box_drawn.connect(self.add_manual_box)
@@ -567,6 +599,38 @@ class Declas(QMainWindow):
         self.action_pub.setToolTip("Learn how to publish your own model extension")
         self.action_pub.triggered.connect(self.open_publish_guidelines)
         self.menuModels.addAction(self.action_pub)
+
+        # HELP: website pages, version check and About, after the Models menu
+        self.menuHelp = self.menubar.addMenu(tr("Help"))
+        self.help_actions = []    # (action, icon name) of the Help and Validate menus, re-tinted with the theme
+        for icon, text, slot in (
+                ("docs", "Documentation", lambda: HelpMenu.open_page("docs.html")),
+                ("donate", "Donate to Declas", lambda: HelpMenu.open_page("donate.html")),
+                (None, None, None),
+                ("check_version", "Check Declas Version", lambda: self.check_version(silent=False)),
+                ("about", "About Declas", lambda: HelpMenu.show_about(self))):
+            if icon is None:
+                self.menuHelp.addSeparator()
+                continue
+            action = QAction(themed_icon(icon, False), tr(text), self)
+            action.triggered.connect(slot)
+            self.menuHelp.addAction(action)
+            self.help_actions.append((action, icon))
+
+        # VALIDATE: how accurate the AI is on these images, before the Help menu
+        self.menuValidate = QMenu(tr("Validate"), self)
+        self.menubar.insertMenu(self.menuHelp.menuAction(), self.menuValidate)
+        for icon, text, slot in (
+                ("validate_new", "New validation set", self.new_validation_set),
+                ("validate_review", "Continue reviewing", self.continue_validation),
+                ("validate_results", "Results", lambda: self.validation_results())):
+            action = QAction(themed_icon(icon, False), tr(text), self)
+            action.triggered.connect(slot)
+            self.menuValidate.addAction(action)
+            self.help_actions.append((action, icon))
+        # At start-up, offer a newer version if the website has one (silent when offline)
+        self.version_check = None
+        QTimer.singleShot(3000, lambda: self.check_version(silent=True))
 
         # CUSTOM TAGS — settings menu entry
         self.action_tags = QAction(themed_icon("tags", False), "Tags", self)
@@ -906,6 +970,8 @@ class Declas(QMainWindow):
         self.action_pub.setIcon(themed_icon("publish", dark))
         self.action_tags.setIcon(themed_icon("tags", dark))
         self.action_general.setIcon(themed_icon("general_settings", dark))
+        for action, icon in getattr(self, "help_actions", []):
+            action.setIcon(themed_icon(icon, dark))
         # Menu/toolbar actions loaded from .ui file
         self.action_models_parameter.setIcon(themed_icon("inference", dark))
         self.action_import_dc_file.setIcon(themed_icon("upload", dark))
@@ -1012,7 +1078,9 @@ class Declas(QMainWindow):
         # Restore distance settings
         mp.fov_data = current_set.get("fov_table", {})
         mp.ref_points = current_set.get("reference_points", {})
+        mp.country_data = current_set.get("station_country", {})
         mp.extract_temperature.setChecked(current_set.get("extract_temperature", False))
+        mp.fast_detection.setChecked(current_set.get("fast_detection", False))
         if self.image_or_dir:
             media = Path(self.image_or_dir)
             mp.media_dir = str(media if media.is_dir() else media.parent)
@@ -1023,8 +1091,7 @@ class Declas(QMainWindow):
             idx = mp.depth_model_combo.findData(saved_depth)
             if idx >= 0:
                 mp.depth_model_combo.setCurrentIndex(idx)
-                mp.toggle_distance_controls(
-            Qt.Checked if current_set.get("estimate_distance") else Qt.Unchecked)
+        mp.toggle_distance_controls()
 
         mp.setWindowModality(Qt.ApplicationModal)
         if mp.exec_() == mp.Accepted:
@@ -1049,30 +1116,41 @@ class Declas(QMainWindow):
     
 
     def filter_detection(self):
-        if selected_folder:
-            detection_json = Path(selected_folder).rglob("detections.json")
-            for _ in detection_json:
-                Path(Path(_).parent, "has_target").mkdir(exist_ok=True)
-                Path(Path(_).parent, "no_target").mkdir(exist_ok=True)
-
-                try:
-                    dfile = load_json(fp = _)
-                    for d in dfile:
-                        
-                        if dfile[d]['count'] > 0:
-                            has_target_path = dfile[d]['Image path']
-                            has_target_des_path = Path(Path(has_target_path).parent, 
-                                                        "has_target", Path(has_target_path).name)
-                            shutil.copy(has_target_path, str(has_target_des_path))
-                        else:
-                            no_target_path = dfile[d]['Image path']
-                            no_target_des_path = Path(Path(no_target_path).parent,
-                                                        "no_target", Path(no_target_path).name)
-                            shutil.copy(no_target_path, str(no_target_des_path))
-                except Exception as e:
-                    self.statusbar.showMessage(tr("Error: {error}").format(error=e), 3000)
-
-        self.statusbar.showMessage(tr("Split applied ✅"), 1000)
+        """Copy each analysed image into has_target/ (something counted) or no_target/ beside it."""
+        if not selected_folder:
+            missed_folder()
+            return
+        copied, errors = 0, []
+        for json_path in Path(selected_folder).rglob("detections.json"):
+            if "frames" in json_path.parts:
+                continue
+            try:
+                data = load_json(fp=json_path)
+            except Exception as e:
+                errors.append(str(e))
+                continue
+            # An image is a target if any of its entries (one per species) counts something
+            images = {}
+            for entry in data.values():
+                if not isinstance(entry, dict) or not entry.get("media_path"):
+                    continue
+                path = Path(entry["media_path"])
+                if not path.exists():               # folder moved since detection
+                    path = json_path.parent / path.name
+                images[path] = images.get(path, False) or (entry.get("count") or 0) > 0
+            for path, has_target in images.items():
+                if not path.exists():
+                    errors.append(tr("File not found: {path}").format(path=path))
+                    continue
+                destination = path.parent / ("has_target" if has_target else "no_target")
+                destination.mkdir(exist_ok=True)
+                shutil.copy(str(path), str(destination / path.name))
+                copied += 1
+        if errors:
+            self.statusbar.showMessage(tr("Error: {error}").format(error=errors[0]), MESSAGE_DELAY)
+        else:
+            self.statusbar.showMessage(
+                tr("Split applied to {count} image(s) ✅").format(count=copied), MESSAGE_DELAY)
 
 
     def select_an_image(self):
@@ -1511,7 +1589,7 @@ class Declas(QMainWindow):
                         self.statusbar.showMessage(
                             tr("Extension '{name}' weights not downloaded.").format(name=mt), MESSAGE_DELAY)
                         return
-                    adapter = load_adapter(ext_info, device=parameters["device"])
+                    adapter = load_adapter(ext_info, device=parameters["device"], fast_detector=fast_detector(parameters))
                     if is_vid:
                         result_dict = extension_video_classification(
                             video_path=media_path,
@@ -1519,6 +1597,7 @@ class Declas(QMainWindow):
                             conf_thres=parameters["conf"],
                             vid_stride=vid_stride,
                             class_filter=parameters.get("class_of_interest"),
+                            country=station_country(parameters, Path(media_path).parent),
                         )
                         to_save = split_json_obj(json_obj=result_dict, classif=True) if result_dict else None
                     else:
@@ -1527,6 +1606,7 @@ class Declas(QMainWindow):
                             adapter=adapter,
                             conf_thres=parameters["conf"],
                             class_filter=parameters.get("class_of_interest"),
+                            country=station_country(parameters, Path(media_path).parent),
                         )
                         to_save = str(entry)
 
@@ -1540,7 +1620,7 @@ class Declas(QMainWindow):
                         self.statusbar.showMessage(
                             tr("Extension '{name}' weights not downloaded.").format(name=model_type), MESSAGE_DELAY)
                         return
-                    adapter = load_adapter(ext_info, device=parameters["device"])
+                    adapter = load_adapter(ext_info, device=parameters["device"], fast_detector=fast_detector(parameters))
                     if is_vid:
                         result_dict = extension_video_classification(
                             video_path=media_path,
@@ -1548,6 +1628,7 @@ class Declas(QMainWindow):
                             conf_thres=parameters["conf"],
                             vid_stride=vid_stride,
                             class_filter=parameters.get("class_of_interest"),
+                            country=station_country(parameters, Path(media_path).parent),
                         )
                         to_save = split_json_obj(json_obj=result_dict, classif=True) if result_dict else None
                     else:
@@ -1556,6 +1637,7 @@ class Declas(QMainWindow):
                             adapter=adapter,
                             conf_thres=parameters["conf"],
                             class_filter=parameters.get("class_of_interest"),
+                            country=station_country(parameters, Path(media_path).parent),
                         )
                         to_save = split_json_obj(json_obj=result_dict)
 
@@ -1672,10 +1754,9 @@ class Declas(QMainWindow):
         else:
             current = 0
 
-        species, ok = QInputDialog.getItem(self, tr("New bounding box"), tr("Species:"),
-                                           choices, current, True)
-        species = species.strip()
-        if not ok or not species:
+        dialog = NewBoxDialog(choices, current, bool(self.inference_param.get("estimate_distance")), self)
+        species = dialog.species() if dialog.exec_() == QDialog.Accepted else ""
+        if not species:
             self.box_overlay.refresh_boxes()
             return
         self.last_box_species = species
@@ -1704,6 +1785,34 @@ class Declas(QMainWindow):
         })
         entry["count"] = int(entry.get("count") or 0) + 1
         self.save_box_edit(image_path, json_path, data, tr("Box added: {species}").format(species=species))
+        if dialog.estimate:
+            self.estimate_box_distance(image_path, json_path)
+
+    def estimate_box_distance(self, image_path, json_path):
+        """Distances of this image's boxes, after one was drawn, with its station's reference points.
+        All its boxes are recomputed: the new animal may hide a reference point."""
+        if self.box_dist_worker and self.box_dist_worker.isRunning():
+            self.statusbar.showMessage(tr("A distance estimation is already running."), MESSAGE_DELAY)
+            return
+        self.box_dist_worker = DistanceWorker(json_path.parent, self.inference_param, only_media=image_path)
+        self.box_dist_worker.progress.connect(lambda msg: self.statusbar.showMessage(msg))
+        self.box_dist_worker.distance_done.connect(lambda _: self.show_box_distance(image_path, json_path))
+        self.box_dist_worker.error_occurred.connect(self.on_distance_error)
+        self.box_dist_worker.start()
+
+    def show_box_distance(self, image_path, json_path):
+        data = self.read_detections(json_path) or {}
+        boxes = [d for e in self.image_entries(data, image_path).values()
+                 for d in (e.get("detections") or []) if d.get("manual")]
+        new = boxes[-1] if boxes else {}
+        if new.get("distance_m") is not None:
+            message = tr("Distance of the new box: {distance} m ({method})").format(
+                distance=new["distance_m"], method=new.get("distance_method"))
+        else:
+            message = tr("No distance for the new box: {method}").format(method=new.get("distance_method"))
+        if self.current_media_path() == Path(image_path):
+            self.update_inference_result(str(image_path))
+        self.statusbar.showMessage(message, MESSAGE_DELAY)
 
     def delete_box(self, key, index):
         target = self.box_target()
@@ -1991,10 +2100,12 @@ class Declas(QMainWindow):
                     fp = Path(folder_path)
                     if main_subdir["run_on_main_dir"]:
                         existing = [(fp / "detections.json").exists()]
+                        unfinished = (fp / PROGRESS_FILE).exists()
                     else:
                         existing = [p.exists() for p in fp.rglob("detections.json")
                                     if "frames" not in p.parts]
-                    if any(existing):
+                        unfinished = any(True for _ in fp.rglob(PROGRESS_FILE))
+                    if any(existing) and not unfinished:      # a stopped run goes on first
                         self.last_detection_folder = folder_path
                         self.on_detection_done(tr("Detections found – running distance estimation…"))
                         return
@@ -2015,6 +2126,9 @@ class Declas(QMainWindow):
             missed_folder()
 
     def update_log(self, message):
+        if message.startswith(PROGRESS_MARK):
+            self.statusbar.showMessage(message[len(PROGRESS_MARK):])
+            return
         self.batch_detection_log.append(message)
 
     def on_detection_done(self, message):
@@ -2035,10 +2149,11 @@ class Declas(QMainWindow):
             QMessageBox.warning(
                 self, tr("Distance estimation"),
                 tr("No reference points are set for any station, so no distance can be "
-                   "estimated.\n\nOpen Inference parameters \u2192 Stations: field of view and "
-                   "reference points, and mark 3 or more objects at measured distances per station."))
-            self.run_temperature(folder, single_folder)
-            return
+                   "estimated.\n\nOpen Inference parameters \u2192 Stations, "
+                   "and mark 3 or more objects at measured distances per station."))
+            if not self.inference_param.get("fov_table"):     # angles need a field of view
+                self.run_temperature(folder, single_folder)
+                return
         self.dist_worker = DistanceWorker(folder, self.inference_param, single_folder=single_folder)
         self.dist_worker.progress.connect(lambda msg: self.statusbar.showMessage(msg))
         self.dist_worker.distance_done.connect(
@@ -2100,6 +2215,27 @@ class Declas(QMainWindow):
         self.stop_spinner()
         self.play_completion_sound()
 
+    def closeEvent(self, event):
+        """Closing during a run stops it; otherwise the run went on hidden in the background."""
+        running = [w for w in (getattr(self, name, None) for name in
+                               ("worker", "dist_worker", "temperature_worker", "box_dist_worker"))
+                   if w is not None and w.isRunning()]
+        if not running:
+            event.accept()
+            return
+        from PyQt5.QtWidgets import QMessageBox
+        answer = QMessageBox.question(self, "Declas", tr("A run is in progress. Stop it and close Declas? The next run continues where it stopped."))
+        if answer != QMessageBox.Yes:
+            event.ignore()
+            return
+        for w in running:
+            try:
+                w.manager.shutdown()        # the DetectionWorker's helper process
+            except Exception:
+                pass
+        self.app_settings.sync()
+        os._exit(0)
+
     def on_detection_error(self, message):
         self.statusbar.showMessage(message, MESSAGE_DELAY)
 
@@ -2149,6 +2285,85 @@ class Declas(QMainWindow):
         self.pub_dlg.show()
         self.pub_dlg.raise_()
         self.pub_dlg.activateWindow()
+
+    # ───────────────────────────
+    # VALIDATE
+    # ───────────────────────────
+    def validation_folder(self):
+        """The folder being worked on, or one the user picks."""
+        folder = globals().get("selected_folder") or ""
+        if not folder or not Path(folder).is_dir():
+            folder = QFileDialog.getExistingDirectory(self, tr("Folder to validate"))
+        return Path(folder) if folder else None
+
+    def new_validation_set(self):
+        from PyQt5.QtWidgets import QMessageBox
+        root = self.validation_folder()
+        if not root:
+            return
+        predictions = Validation.collect_predictions(root)
+        if not predictions:
+            QMessageBox.information(self, tr("Validate"), tr(
+                "No analysed images in this folder. Run detection or classification first."))
+            return
+        from datetime import datetime
+        old = Validation.set_path(root)
+        if old.exists():
+            if QMessageBox.question(self, tr("Validate"), tr(
+                    "This folder already has a validation set. Start a new one? The current one is "
+                    "kept as a backup file.")) != QMessageBox.Yes:
+                return
+            old.replace(old.with_name(f"validation_{datetime.now():%Y%m%d_%H%M%S}.json"))
+        low_available = any(p["confidence"] is not None for preds in predictions.values() for p in preds)
+        dialog = NewSetDialog(len(predictions), low_available, self)
+        if dialog.exec_() != QDialog.Accepted:
+            return
+        o = dialog.options()
+        model = self.inference_param.get("model_type", "")
+        manifest = INSTALLED_EXTENSIONS.get(model, {}).get("manifest", {})
+        vset = Validation.create_set(root, o["size"], low_confidence=o["low_confidence"],
+                                     rare_labels=o["rare_labels"],
+                                     model=manifest.get("display_name", model),
+                                     model_classes=manifest.get("classes", []),
+                                     blind=o["blind"], reviewer=o["reviewer"])
+        Validation.save_set(root, vset)
+        self.run_validation_review(root, vset)
+
+    def run_validation_review(self, root, vset):
+        review = ReviewWindow(root, vset, self)
+        review.exec_()
+        if review.finished_all:
+            self.validation_results(root)
+
+    def continue_validation(self):
+        root = self.validation_folder()
+        vset = Validation.load_set(root) if root else None
+        if root and not vset:
+            from PyQt5.QtWidgets import QMessageBox
+            QMessageBox.information(self, tr("Validate"), tr(
+                "No validation set in this folder yet. Use Validate › New validation set."))
+        elif vset:
+            self.run_validation_review(root, vset)
+
+    def validation_results(self, root=None):
+        root = root or self.validation_folder()
+        vset = Validation.load_set(root) if root else None
+        if root and not vset:
+            from PyQt5.QtWidgets import QMessageBox
+            QMessageBox.information(self, tr("Validate"), tr(
+                "No validation set in this folder yet. Use Validate › New validation set."))
+        elif vset:
+            ResultsWindow(root, vset, INSTALLED_EXTENSIONS, self.inference_param.get("device", "cpu"),
+                          self).exec_()
+
+    def check_version(self, silent):
+        """Compare this Declas with the version on the website, in the background."""
+        if self.version_check and self.version_check.isRunning():
+            return
+        self.version_check = HelpMenu.VersionCheck(self)
+        self.version_check.found.connect(
+            lambda latest: HelpMenu.show_version_result(self, latest, silent))
+        self.version_check.start()
 
     def reload_extensions(self):
         """Refresh the global extension registry after install / remove."""
@@ -2270,6 +2485,7 @@ class Declas(QMainWindow):
                                          "angle_deg", "x_m", "y_m")
                         has_distances = any(
                             isinstance(d.get("distance_m"), (int, float))
+                            or isinstance(d.get("angle_deg"), (int, float))
                             or d.get("distance_method") == "calibration_failed"
                             for d in det_list
                         )
@@ -2280,6 +2496,14 @@ class Declas(QMainWindow):
                                 r["count"] = 1
                                 for col in distance_cols:
                                     r[col] = det.get(col)
+                                base_rows.append(r)
+                            # A count corrected above the number of boxes: the animals
+                            # without a box get their own rows, with no distance
+                            extra = int(row.get("count") or 0) - len(det_list)
+                            for _ in range(max(0, extra)):
+                                r = dict(row, count=1)
+                                for col in distance_cols:
+                                    r[col] = None
                                 base_rows.append(r)
                         else:
                             for col in distance_cols:
@@ -2354,6 +2578,21 @@ class Declas(QMainWindow):
                 task_name = (inference_param.get("task", "detection") or "detection").lower()
                 csv_name = f"{task_name}_{stamp}.csv"
                 csv_path = Path(folder, csv_name)
+                # Video frames processed before v1.6.0 were saved without a date and time:
+                # take them from the video (start + frame position), as new runs do
+                frame_times = {}
+                for row in content_data:
+                    frame = None if row.get("date") else Speed.video_frame(row.get("media_path") or "")
+                    if frame:
+                        path = row["media_path"]
+                        if path not in frame_times:
+                            frame_times[path] = get_video_frame_datetime(path, str(frame[0]))
+                        when = frame_times[path]
+                        if when:
+                            row["date"], row["time"] = when.strftime("%Y:%m:%d"), when.strftime("%H:%M:%S")
+                            row["time_radian"] = round(time_to_radians(row["time"]), 3)
+                if any(row.get("x_m") is not None for row in content_data):
+                    Speed.add_speeds(content_data)      # sequences, individuals and speeds (REM)
                 table = pd.DataFrame(content_data)
                 # temperature_source stays in detections.json (EXIF readings take priority), not in the report
                 table = table.drop(columns=["temperature_source"], errors="ignore")
@@ -2433,14 +2672,17 @@ def process_directory(dp, log_queue):
                     if log_queue:
                         log_queue.put(tr("Extension '{name}' weights not downloaded.").format(name=mt))
                     return "Extension weights missing."
-                adapter = load_adapter(ext_info, device=parameters["device"])
+                adapter = load_adapter(ext_info, device=parameters["device"], fast_detector=fast_detector(parameters))
                 if image_files:
                     ext_suffix = image_files[0].suffix
                     extension_batch_classification(data_path=dp,
                                                    adapter=adapter,
                                                    conf_thres=parameters["conf"],
                                                    extension=ext_suffix,
-                                                   class_filter=parameters.get("class_of_interest"))
+                                                   class_filter=parameters.get("class_of_interest"),
+                                                   log_queue=log_queue,
+                                                   run_key=run_key(parameters, station_country(parameters, dp)),
+                                                   country=station_country(parameters, dp))
                 for vf in video_files:
                     if log_queue:
                         log_queue.put(tr("Processing video: {name}").format(name=vf.name))
@@ -2449,7 +2691,8 @@ def process_directory(dp, log_queue):
                                                    conf_thres=parameters["conf"],
                                                    vid_stride=vid_stride,
                                                    log_queue=log_queue,
-                                                   class_filter=parameters.get("class_of_interest"))
+                                                   class_filter=parameters.get("class_of_interest"),
+                                                   country=station_country(parameters, dp))
 
         elif parameters["task"] == "Classification":
             model_type = parameters["model_type"]
@@ -2461,7 +2704,7 @@ def process_directory(dp, log_queue):
                     if log_queue:
                         log_queue.put("❌ " + tr("Extension '{name}' weights not downloaded.").format(name=model_type))
                     return "Extension weights missing."
-                adapter = load_adapter(ext_info, device=parameters["device"])
+                adapter = load_adapter(ext_info, device=parameters["device"], fast_detector=fast_detector(parameters))
 
                 if image_files:
                     extension = image_files[0].suffix
@@ -2469,7 +2712,10 @@ def process_directory(dp, log_queue):
                                                    adapter=adapter,
                                                    conf_thres=parameters["conf"],
                                                    extension=extension,
-                                                   class_filter=parameters.get("class_of_interest"))
+                                                   class_filter=parameters.get("class_of_interest"),
+                                                   log_queue=log_queue,
+                                                   run_key=run_key(parameters, station_country(parameters, dp)),
+                                                   country=station_country(parameters, dp))
 
                 for vf in video_files:
                     if log_queue:
@@ -2479,7 +2725,8 @@ def process_directory(dp, log_queue):
                                                    conf_thres=parameters["conf"],
                                                    vid_stride=vid_stride,
                                                    log_queue=log_queue,
-                                                   class_filter=parameters.get("class_of_interest"))
+                                                   class_filter=parameters.get("class_of_interest"),
+                                                   country=station_country(parameters, dp))
 
 
         emoji = ['\U0001F38A', '\U0001F389', '\u2705', '\U0001F917']
@@ -2502,9 +2749,11 @@ class DistanceWorker(QThread):
     log_message = pyqtSignal(str)
     progress = pyqtSignal(str) # short status message for the status bar
 
-    def __init__(self, folder_path, inference_param, single_folder=False, parent=None):
+    def __init__(self, folder_path, inference_param, single_folder=False, parent=None, only_media=None):
         super().__init__(parent)
         self.folder_path = Path(folder_path)
+        # only_media: estimate this one image only (after a box is drawn on it)
+        self.only_media = Path(only_media).resolve() if only_media else None
         depth_model = inference_param.get("depth_model", "")
         self.depth_model_name = RENAMED_DEPTH_MODELS.get(depth_model, depth_model)
         self.fov_table = inference_param.get("fov_table", {})
@@ -2519,20 +2768,21 @@ class DistanceWorker(QThread):
             from model_extensions.loader import scan_extensions, load_adapter
 
             exts = scan_extensions()
-            if self.depth_model_name not in exts:
-                self.error_occurred.emit(
-                    tr("Depth model '{name}' not found. Install it via the Extension Manager.")
-                    .format(name=self.depth_model_name))
-                return
-
-            manifest = exts[self.depth_model_name].get("manifest", {})
-            hf_id = manifest.get("model_hf_id", "")
-            if hf_id:
-                self.download_model_with_progress(hf_id)
-            else:
-                self.progress.emit(tr("Distance estimation: loading depth model…"))
-            adapter = load_adapter(exts[self.depth_model_name], device=self.device)
-            output_kind = manifest.get("depth_output", "metric")   # "metric" or "disparity"
+            adapter, output_kind = None, "metric"
+            if self.ref_points:     # without reference points only angles are given: no depth model
+                if self.depth_model_name not in exts:
+                    self.error_occurred.emit(
+                        tr("Depth model '{name}' not found. Install it via the Extension Manager.")
+                        .format(name=self.depth_model_name))
+                    return
+                manifest = exts[self.depth_model_name].get("manifest", {})
+                hf_id = manifest.get("model_hf_id", "")
+                if hf_id:
+                    self.download_model_with_progress(hf_id)
+                else:
+                    self.progress.emit(tr("Distance estimation: loading depth model…"))
+                adapter = load_adapter(exts[self.depth_model_name], device=self.device)
+                output_kind = manifest.get("depth_output", "metric")   # "metric" or "disparity"
             self.progress.emit(tr("Distance estimation: running…"))
 
             root = self.folder_path
@@ -2602,6 +2852,8 @@ class DistanceWorker(QThread):
                     orig = resolve_image(entry, key)
                     if orig is None:
                         continue
+                    if self.only_media and Path(orig).resolve() != self.only_media:
+                        continue
                     work.append((orig, entry, det_list))
                     if orig not in seen:
                         seen[orig] = None
@@ -2632,6 +2884,35 @@ class DistanceWorker(QThread):
                 else:
                     fov_deg = None
 
+                points = next((v for k, v in self.ref_points.items()
+                               if k.lower() == station.lower()), None)
+                if isinstance(points, dict):
+                    points = points.get("points")
+                if not points:
+                    # No reference points: no distance, but the angle needs only the field
+                    # of view, so it is given without running the depth model.
+                    self.progress.emit(
+                        tr("⚠️ No reference points for station '{station}': "
+                           "distances skipped.").format(station=station))
+                    from PIL import Image as PILImage
+                    changed = False
+                    for orig, entry, det_list in work:
+                        try:
+                            with PILImage.open(orig) as im:
+                                width = im.size[0]
+                        except Exception:
+                            continue
+                        for det in det_list:
+                            if det.get("bbox") and len(det["bbox"]) >= 4:
+                                det.update(distance_m=None, distance_method="no_reference_points",
+                                           angle_deg=box_angle(det["bbox"], width, fov_deg),
+                                           x_m=None, y_m=None, d_min_m=None)
+                                changed = True
+                    if changed:
+                        with open(jsf, "w", encoding="utf-8") as f:
+                            json.dump(detections, f, indent=4)
+                    continue
+
                 depth_maps: dict = {}
                 done = 0
                 for i in range(0, n, BATCH):
@@ -2651,17 +2932,14 @@ class DistanceWorker(QThread):
                 if isinstance(points, dict):          # {"image": ..., "points": [[x, y, m], ...]}
                     ref_image = points.get("image")
                     points = points.get("points")
-                if not points:
-                    self.progress.emit(
-                        tr("⚠️ No reference points for station '{station}': "
-                           "distances skipped.").format(station=station))
 
                 # Where the scene ends above a printed info strip, and the nearest
                 # visible ground (d_min), both from the station's reference image
-                frame_bottom, d_min = 1.0, None
+                frame_bottom, d_min, ref_shape = 1.0, None, None
                 if points and ref_image and Path(ref_image).exists():
                     rgb = StripOCR.read_rgb(ref_image)
                     if rgb is not None:
+                        ref_shape = rgb.shape[:2]
                         strip = StripOCR.detect_strip(rgb.mean(axis=2).astype(np.uint8))
                         if strip and strip[1] > 0:    # a band at the bottom
                             frame_bottom = strip[1]
@@ -2669,12 +2947,29 @@ class DistanceWorker(QThread):
                     if ref_map is not None:
                         d_min = nearest_ground(ref_map, output_kind, fov_deg, points, frame_bottom)
 
-                changed = False
+                changed, warned = False, False
                 for orig, entry, det_list in work:
                     depth_map = depth_maps.get(orig)
                     if depth_map is None:
                         continue
                     boxed = [det for det in det_list if det.get("bbox") and len(det["bbox"]) >= 4]
+                    h, w = np.shape(depth_map)[:2]
+                    if ref_shape and abs(w / h - ref_shape[1] / ref_shape[0]) > 0.02:
+                        # Points set on an image of another shape (a photo, for video frames):
+                        # they fall elsewhere in this scene, so no distance; the angle stays.
+                        if not warned:
+                            self.progress.emit(
+                                tr("⚠️ Station '{station}': the reference points were set on an image "
+                                   "of another shape (photo or video). Set them on one of these images.")
+                                .format(station=station))
+                            warned = True
+                        results = [{"distance_m": None, "distance_method": "reference_image_differs",
+                                    "angle_deg": box_angle(det["bbox"], w, fov_deg), "x_m": None, "y_m": None}
+                                   for det in boxed]
+                        for det, result in zip(boxed, results):
+                            det.update(result, d_min_m=None)
+                            changed = True
+                        continue
                     results = estimate_distances(depth_map, output_kind,
                                                  [det["bbox"] for det in boxed], fov_deg, points,
                                                  frame_bottom)

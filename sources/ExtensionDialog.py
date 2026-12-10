@@ -97,11 +97,17 @@ class ExtensionManagerDialog(QDialog):
         self.build_installed_tab()
         self.build_available_tab()
 
-        # Download progress bar (hidden until a download starts)
+        # Download progress (hidden until a download starts): its text on a line of
+        # its own above a thin bar, so the filled part never covers it
+        self.progress_label = QLabel()
+        self.progress_label.setProperty("hint", True)
+        self.progress_label.setAlignment(Qt.AlignCenter)
         self.progress_bar = QProgressBar()
-        self.progress_bar.setMaximumHeight(18)
-        self.progress_bar.setVisible(False)
-        root.addWidget(self.progress_bar)
+        self.progress_bar.setProperty("thin", True)
+        self.progress_bar.setTextVisible(False)
+        for widget in (self.progress_label, self.progress_bar):
+            widget.setVisible(False)
+            root.addWidget(widget)
 
         # Log / progress area
         self.log = QTextEdit()
@@ -129,7 +135,7 @@ class ExtensionManagerDialog(QDialog):
         scroll.setWidgetResizable(True)
         self.cards_widget = QWidget()
         self.cards_layout = QVBoxLayout(self.cards_widget)
-        self.cards_layout.setAlignment(Qt.AlignTop)
+        self.cards_layout.addStretch(1)      # cards stay at the top when few match a search
         self.cards_layout.setSpacing(10)
         scroll.setWidget(self.cards_widget)
         layout.addWidget(scroll)
@@ -146,8 +152,8 @@ class ExtensionManagerDialog(QDialog):
         error = registry.get("error")
         models = registry.get("models", [])
 
-        # Clear old cards
-        while self.cards_layout.count():
+        # Clear old cards (the stretch at the end stays)
+        while self.cards_layout.count() > 1:
             item = self.cards_layout.takeAt(0)
             if item.widget():
                 item.widget().deleteLater()
@@ -161,7 +167,7 @@ class ExtensionManagerDialog(QDialog):
             for m in models:
                 card = self.make_card(m)
                 self.cards.append((card, search_text(m)))
-                self.cards_layout.addWidget(card)
+                self.cards_layout.insertWidget(self.cards_layout.count() - 1, card)
             self.apply_search()
 
     def apply_search(self, *args):
@@ -186,7 +192,9 @@ class ExtensionManagerDialog(QDialog):
     def make_card(self, m: dict) -> QFrame:
         frame = QFrame()
         frame.setProperty("card", True)
-        frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)
+        # Preferred, not Minimum: Minimum keeps the height a long wrapped class list would need
+        # in a narrow column, and the list ends in blank space as tall as all the cards
+        frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         layout = QVBoxLayout(frame)
         layout.setContentsMargins(14, 12, 14, 12)
         layout.setSpacing(6)
@@ -277,8 +285,9 @@ class ExtensionManagerDialog(QDialog):
         btn.setEnabled(False)
         btn.setText(tr(" Downloading …"))
         self.progress_bar.setValue(0)
-        self.progress_bar.setFormat("%p%")
+        self.progress_label.setText("0%")
         self.progress_bar.setVisible(True)
+        self.progress_label.setVisible(True)
         worker = DownloadWorker(manifest)
         worker.progress.connect(self.log.append)
         worker.bytes_progress.connect(self.on_bytes_progress)
@@ -294,15 +303,17 @@ class ExtensionManagerDialog(QDialog):
             self.progress_bar.setValue(downloaded)
             mb_done  = downloaded / 1_048_576
             mb_total = total / 1_048_576
-            self.progress_bar.setFormat(
-                tr("{done:.1f} / {total:.1f} MB  (%p%)").format(done=mb_done, total=mb_total))
+            self.progress_label.setText(
+                tr("{done:.1f} / {total:.1f} MB  ({percent}%)").format(
+                    done=mb_done, total=mb_total, percent=int(100 * downloaded / total)))
         else:
             self.progress_bar.setMaximum(0)
             mb_done = downloaded / 1_048_576
-            self.progress_bar.setFormat(tr("{done:.1f} MB …").format(done=mb_done))
+            self.progress_label.setText(tr("{done:.1f} MB …").format(done=mb_done))
 
     def on_download_done(self, ok: bool, btn: QPushButton, manifest: dict):
         self.progress_bar.setVisible(False)
+        self.progress_label.setVisible(False)
         if ok:
             btn.setText(tr("Installed ✓"))
             self.refresh_installed()

@@ -69,6 +69,15 @@ jobs:
           pip install --no-deps onnx==1.16.2 onnx2torch==1.5.15
         shell: bash
 
+      # The app reads its own version from sources/version.py (Help > About, update check)
+      - name: Write the release version into the app
+        if: github.ref_type == 'tag'
+        run: |
+          sed -i.bak "s/^VERSION = .*/VERSION = \"${GITHUB_REF_NAME#v}\"/" sources/version.py
+          rm sources/version.py.bak
+          cat sources/version.py
+        shell: bash
+
       - name: Build with PyInstaller
         run: pyinstaller Declas.spec
 

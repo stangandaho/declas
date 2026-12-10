@@ -445,8 +445,9 @@ def dect_or_clf_dict(image_path, image_id, count, source_video=None, category=No
         exif_data = {}
 
     # Fallback for video frames: compute per-frame datetime from FPS + frame index,
-    # and propagate GPS from the video container if available.
-    if not exif_data and source_video is not None and source_video != "__batch__":
+    # and propagate GPS from the video container if available. An extracted frame has no
+    # EXIF, but exif_table still returns its keys with empty values: test the date itself.
+    if not (exif_data or {}).get("date") and source_video is not None and source_video != "__batch__":
         try:
             frame_dt = get_video_frame_datetime(image_path, source_video)
             if frame_dt is None:
@@ -508,6 +509,7 @@ INFERENCE_DEFAULTS = {
     "depth_model": "",
     "fov_table": {},
     "reference_points": {},
+    "station_country": {},
     "extract_temperature": False,
 }
 

@@ -22,6 +22,8 @@ import numpy as np
 
 PAPER_DOI = "https://doi.org/10.1016/j.ecoinf.2026.103846"
 MIN_DISPARITY = 1e-6
+POINT_RADIUS = 0.005        # each reference point is read in a disc of 0.5% of the image width
+MIN_POINT_SPREAD = 0.02     # reference points whose model values differ by less than 2% cannot be fitted
 
 
 def focal_px(image_width, fov_deg):
@@ -159,7 +161,7 @@ def calibrate(disparity, points, focal, hidden=None, frame_bottom=1.0):
     Returns (s, t, distances of the points used), or None if fewer than 2 can be used.
     """
     h, w = disparity.shape
-    radius = max(3.0, 0.01 * w)
+    radius = max(3.0, POINT_RADIUS * w)
     if frame_bottom < 1.0:
         hidden = np.zeros(disparity.shape, dtype=bool) if hidden is None else hidden.copy()
         hidden[int(frame_bottom * h):] = True
@@ -177,6 +179,8 @@ def calibrate(disparity, points, focal, hidden=None, frame_bottom=1.0):
         used.append(dist)
     if len(measured) < 2:
         return None
+    if (max(measured) - min(measured)) < MIN_POINT_SPREAD * abs(float(np.median(measured))):
+        return None     # the points look equally far to the model: the fit would be arbitrary
     s, t = fit_scale_shift(measured, target)
     if s <= 0:   # nearer must stay nearer; a negative scale means the fit is unusable
         return None
@@ -208,6 +212,16 @@ def nearest_ground(depth_map, output_kind, fov_deg, points, frame_bottom=1.0):
     return round(z * ray_factor(w / 2.0, (top + bottom) / 2.0, w, h, focal), 2)
 
 
+def box_angle(bbox, width, fov_deg):
+    """Horizontal angle (degrees, positive to the right) from the camera axis to the box's
+    centre. It needs only the field of view, not the distance. None without a field of view."""
+    focal = focal_px(width, fov_deg)
+    if not focal:
+        return None
+    u = (bbox[0] + bbox[2]) / 2.0 - width / 2.0
+    return round(math.degrees(math.atan2(u, focal)), 1) + 0.0     # + 0.0: no -0.0 in the report
+
+
 def estimate_distances(depth_map, output_kind, bboxes, fov_deg=None, points=None, frame_bottom=1.0):
     """Distance, angle and position for each box, as dicts with the keys below.
 
@@ -224,18 +238,21 @@ def estimate_distances(depth_map, output_kind, bboxes, fov_deg=None, points=None
       "calibration_failed"  fewer than 2 usable points visible, or an unusable fit
     angle_deg: horizontal angle from the camera axis to the animal, positive to the right.
     x_m, y_m: the animal's position seen from above, x sideways (positive to the right)
-    and y forward along the camera axis. Angle and position need the field of view.
+    and y forward along the camera axis. Angle and position need the field of view;
+    the angle is given even when the distance is not (from the box's centre then).
     """
     empty = {"distance_m": None, "angle_deg": None, "x_m": None, "y_m": None}
-    if not points:
-        return [dict(empty, distance_method="no_reference_points") for _ in bboxes]
     depth_map = np.asarray(depth_map, dtype=np.float64)
     h, w = depth_map.shape
+    if not points:
+        return [dict(empty, distance_method="no_reference_points", angle_deg=box_angle(b, w, fov_deg))
+                for b in bboxes]
     focal = focal_px(w, fov_deg)
     disparity = to_disparity(depth_map, output_kind)
     fit = calibrate(disparity, points, focal, hidden_by_animals(disparity, bboxes), frame_bottom)
     if not fit:
-        return [dict(empty, distance_method="calibration_failed") for _ in bboxes]
+        return [dict(empty, distance_method="calibration_failed", angle_deg=box_angle(b, w, fov_deg))
+                for b in bboxes]
 
     s, t, used = fit
     depth = 1.0 / np.clip(s * disparity + t, MIN_DISPARITY, None)   # Eq. 2-3
@@ -253,8 +270,9 @@ def estimate_distances(depth_map, output_kind, bboxes, fov_deg=None, points=None
                 result["distance_method"] = "extrapolated"
             if focal:
                 u = cx - w / 2.0
-                result["angle_deg"] = round(math.degrees(math.atan2(u, focal)), 1)
-                result["x_m"] = round(z * u / focal, 2)
+                # + 0.0 turns a rounded -0.0 into 0.0 in the report
+                result["angle_deg"] = round(math.degrees(math.atan2(u, focal)), 1) + 0.0
+                result["x_m"] = round(z * u / focal, 2) + 0.0
                 result["y_m"] = round(z, 2)
         results.append(result)
     return results

@@ -144,11 +144,9 @@ class BatchChangeDialog(QDialog):
         layout.setSpacing(10)
 
         if count == 1:
-            text = tr("Copy the corrections of {name} to the selected image.\n"
-                      "Its current values for the checked items are replaced.")
+            text = tr("Copy the corrections of {name} to the selected image.")
         else:
-            text = tr("Copy the corrections of {name} to {n} selected images.\n"
-                      "Their current values for the checked items are replaced.")
+            text = tr("Copy the corrections of {name} to {n} selected images.")
         intro = QLabel(text.format(name=source_name, n=count))
         intro.setWordWrap(True)
         layout.addWidget(intro)
@@ -173,10 +171,6 @@ class BatchChangeDialog(QDialog):
 
         for box in (self.species, self.tags, self.boxes, self.temperature):
             layout.addWidget(box)
-
-        note = QLabel(tr("You can undo this with Undo (Ctrl+Z)."))
-        note.setProperty("muted", True)
-        layout.addWidget(note)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         buttons.button(QDialogButtonBox.Ok).setText(tr("Apply"))

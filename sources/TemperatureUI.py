@@ -2,6 +2,7 @@
 dialog to draw a camera's info strip when it cannot be found automatically."""
 
 import json
+from datetime import datetime
 from pathlib import Path
 
 from PyQt5.QtCore import Qt, QThread, QRect, QPoint, pyqtSignal
@@ -67,25 +68,46 @@ class TemperatureWorker(QThread):
             done, read, missing = 0, 0, []
             profiles = StripOCR.load_profiles()
             for jsf, data, media in work:
-                for path, keys in media.items():
-                    if self.cancelled:
-                        break
-                    first = data[keys[0]]
-                    result = StripOCR.extract_temperature(path, first.get("make"), first.get("model"),
-                                                          reader, profiles)
-                    if result.get("learned"):
-                        profiles = StripOCR.load_profiles()
-                    if result["ocr_flag"] == "no_strip":
-                        missing.append((StripOCR.camera_key(first.get("make"), first.get("model")), str(path)))
-                    if result["temperature_c"] is not None:
-                        read += 1
+                def store(keys, result):
                     for key in keys:
                         data[key]["temperature_c"] = result["temperature_c"]
                         data[key]["temperature_source"] = "ocr" if result["temperature_c"] is not None else None
                         data[key]["ocr_raw_text"] = result["ocr_raw_text"]
                         data[key]["ocr_flag"] = result["ocr_flag"]
+
+                retry = []      # unread before their camera's strip was learned
+                for path, keys in media.items():
+                    if self.cancelled:
+                        break
+                    first = data[keys[0]]
+                    camera = StripOCR.camera_key(first.get("make"), first.get("model"))
+                    had_profile = camera in profiles
+                    result = StripOCR.extract_temperature(path, first.get("make"), first.get("model"),
+                                                          reader, profiles)
+                    if result.get("learned"):
+                        profiles = StripOCR.load_profiles()
+                    if result["ocr_flag"] == "no_strip":
+                        missing.append((camera, str(path)))
+                    if result["temperature_c"] is not None:
+                        read += 1
+                    elif not had_profile:
+                        retry.append((path, keys, camera))
+                    store(keys, result)
                     done += 1
                     self.progress.emit(done, total)
+
+                # Night images, for example, can hide the strip's edge; once another image of
+                # the camera has shown where its strip is, read them again with that strip
+                for path, keys, camera in retry:
+                    if self.cancelled or camera not in profiles:
+                        continue
+                    first = data[keys[0]]
+                    result = StripOCR.extract_temperature(path, first.get("make"), first.get("model"),
+                                                          reader, profiles)
+                    if result["temperature_c"] is not None:
+                        read += 1
+                        missing = [m for m in missing if m[1] != str(path)]
+                        store(keys, result)
                 self.flag_jumps(data)
                 jsf.write_text(json.dumps(data, indent=4), encoding="utf-8")
                 if self.cancelled:
@@ -107,10 +129,14 @@ class TemperatureWorker(QThread):
             if isinstance(entry, dict) and entry.get("temperature_source") == "ocr":
                 camera = StripOCR.camera_key(entry.get("make"), entry.get("model"))
                 when = f"{entry.get('date') or ''} {entry.get('time') or ''} {entry.get('media_path', '')}"
-                by_camera.setdefault(camera, []).append((when, key, entry["temperature_c"]))
+                try:
+                    taken = datetime.strptime(f"{entry.get('date')} {entry.get('time')}", "%Y:%m:%d %H:%M:%S")
+                except (TypeError, ValueError):
+                    taken = None
+                by_camera.setdefault(camera, []).append((when, key, entry["temperature_c"], taken))
         for readings in by_camera.values():
-            jumps = StripOCR.flag_jumps([(when, value) for when, _, value in readings])
-            for when, key, _ in readings:
+            jumps = StripOCR.flag_jumps([(when, value, taken) for when, _, value, taken in readings])
+            for when, key, _, _ in readings:
                 if when in jumps and not data[key].get("ocr_flag"):
                     data[key]["ocr_flag"] = "jump"
 

@@ -3,7 +3,8 @@ from PyQt5.QtWidgets import (QDialog, QListWidgetItem, QListWidget,
                               QTableWidget, QTableWidgetItem, QHeaderView,
                               QPushButton, QDialogButtonBox, QFileDialog, QMessageBox,
                               QLabel, QLineEdit, QDoubleSpinBox, QSpinBox, QCheckBox,
-                              QComboBox, QGroupBox, QFrame, QWidget, QSizePolicy, QToolButton)
+                              QComboBox, QGroupBox, QFrame, QWidget, QSizePolicy, QToolButton,
+                              QCompleter)
 from PyQt5.QtCore import Qt, QSize, QLocale
 from PyQt5.QtGui import QIcon, QDoubleValidator
 from pathlib import Path
@@ -14,6 +15,7 @@ from i18n import tr, translate_ui
 from RowEditor import RowEditor
 from ReferencePoints import ReferencePointsDialog
 from DepthCalibration import PAPER_DOI
+from Countries import country_names, country_label, country_code
 import theme
 
 DECLAS_ROOT = Path(__file__).resolve().parent.parent
@@ -21,10 +23,12 @@ if str(DECLAS_ROOT) not in sys.path:
     sys.path.insert(0, str(DECLAS_ROOT))
 
 try:
-    from model_extensions.loader import scan_extensions
+    from model_extensions.loader import scan_extensions, fast_detector_weights, has_country_list
     INSTALLED_EXTENSIONS = scan_extensions()
 except Exception:
     INSTALLED_EXTENSIONS = {}
+    fast_detector_weights = lambda extensions=None: None
+    has_country_list = lambda extension_info: False
 
 # Depth model ids saved by earlier versions -> current id. The metric model was retired
 # in v1.6.0 and the relative one took its short id, so "depth_anything_v2" needs no entry.
@@ -37,11 +41,12 @@ DECLAS_ROOT = Path(__file__).resolve().parent.parent
 class FovDialog(QDialog):
     """Per station: horizontal field of view and reference points for distance calibration."""
 
-    def __init__(self, fov_data: dict, ref_points=None, media_dir="", parent=None):
+    def __init__(self, fov_data: dict, ref_points=None, media_dir="", countries=None, parent=None):
         super().__init__(parent)
         self.ref_points = dict(ref_points or {})
+        countries = dict(countries or {})
         self.media_dir = media_dir
-        self.setWindowTitle("Stations: field of view and reference points")
+        self.setWindowTitle("Stations")
         self.setWindowFlags(self.windowFlags() & ~Qt.WindowContextHelpButtonHint)
         self.setMinimumSize(680, 420)
         self.resize(780, 500)
@@ -58,7 +63,7 @@ class FovDialog(QDialog):
         intro.setWordWrap(True)
         layout.addWidget(intro)
 
-        self.rows = RowEditor([("Station", 3), ("FOV (°)", 1), ("Reference points", 2)],
+        self.rows = RowEditor([("Station", 3), ("FOV (°)", 1), ("Country", 3), ("Reference points", 2)],
                               self.make_row,
                               tr("No stations yet. Click “Add station”, or import a CSV file "
                                  "with one row per station (columns: station, fov)."))
@@ -82,13 +87,14 @@ class FovDialog(QDialog):
         btn_bar.addWidget(box)
         layout.addLayout(btn_bar)
 
-        for station in list(fov_data) + [k for k in self.ref_points if k not in fov_data]:
+        stations = list(fov_data) + [k for k in list(self.ref_points) + list(countries) if k not in fov_data]
+        for station in dict.fromkeys(stations):
             fov = fov_data.get(station, "")
-            self.add_row(str(station), str(fov) if fov != "" else "")
+            self.add_row(str(station), str(fov) if fov != "" else "", countries.get(station, ""))
         translate_ui(self)
         box.button(QDialogButtonBox.Ok).setDefault(True)
 
-    def make_row(self, station="", fov=""):
+    def make_row(self, station="", fov="", country=""):
         station_edit = QLineEdit(station)
         station_edit.setPlaceholderText(tr("Station folder name, e.g. CAM01"))
         fov_edit = QLineEdit(fov)
@@ -101,7 +107,20 @@ class FovDialog(QDialog):
         points_btn.ref_data = self.ref_points.get(station, {})
         self.show_point_count(points_btn)
         points_btn.clicked.connect(lambda: self.edit_points(station_edit, points_btn))
-        return [station_edit, fov_edit, points_btn]
+        country_box = QComboBox()
+        country_box.setEditable(True)
+        country_box.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        country_box.setMinimumContentsLength(10)       # long names must not squeeze the other columns
+        names =[""] + country_names()
+        country_box.addItems(names)
+        country_box.setCurrentText(country_label(country))
+        country_box.lineEdit().setPlaceholderText(tr("e.g. Benin"))
+        country_box.setToolTip(tr("Species models with a country list (SpeciesNet) keep only the species found there"))
+        completer = QCompleter(names, country_box)
+        completer.setCaseSensitivity(Qt.CaseInsensitive)
+        completer.setFilterMode(Qt.MatchContains)
+        country_box.setCompleter(completer)
+        return [station_edit, fov_edit, country_box, points_btn]
 
     def show_point_count(self, button):
         count = len(button.ref_data.get("points", []))
@@ -122,14 +141,14 @@ class FovDialog(QDialog):
 
     def get_reference_points(self) -> dict:
         data = {}
-        for station_edit, fov_edit, points_btn in self.rows.values():
+        for station_edit, fov_edit, country_box, points_btn in self.rows.values():
             station = station_edit.text().strip()
             if station and points_btn.ref_data.get("points"):
                 data[station] = points_btn.ref_data
         return data
 
-    def add_row(self, station: str = "", fov: str = "") -> None:
-        self.rows.add_row(station, fov)
+    def add_row(self, station: str = "", fov: str = "", country: str = "") -> None:
+        self.rows.add_row(station, fov, country)
 
     def upload_csv(self) -> None:
         path, _ = QFileDialog.getOpenFileName(self, tr("Open CSV"), "", tr("CSV files (*.csv *.txt)"))
@@ -151,6 +170,7 @@ class FovDialog(QDialog):
                                row.get("camera") or "").strip()
                     fov = (row.get("fov") or row.get("fov_degrees") or
                            row.get("field_of_view") or row.get("hfov") or "").strip()
+                    country = country_code(row.get("country") or "")
                     if not station:
                         vals = list(raw_row.values())
                         if vals:
@@ -158,7 +178,7 @@ class FovDialog(QDialog):
                         if len(vals) > 1:
                             fov = str(vals[1]).strip()
                     if station:
-                        self.add_row(station, fov)
+                        self.add_row(station, fov, country)
                         imported += 1
             if imported:
                 QMessageBox.information(self, tr("CSV imported"),
@@ -172,7 +192,7 @@ class FovDialog(QDialog):
 
     def get_fov_data(self) -> dict:
         data = {}
-        for station_edit, fov_edit, points_btn in self.rows.values():
+        for station_edit, fov_edit, country_box, points_btn in self.rows.values():
             station = station_edit.text().strip()
             fov_txt = fov_edit.text().strip().replace(",", ".")
             if station and fov_txt:
@@ -180,6 +200,14 @@ class FovDialog(QDialog):
                     data[station] = float(fov_txt)
                 except ValueError:
                     pass
+        return data
+
+    def get_countries(self) -> dict:
+        data = {}
+        for station_edit, fov_edit, country_box, points_btn in self.rows.values():
+            station, code = station_edit.text().strip(), country_code(country_box.currentText())
+            if station and code:
+                data[station] = code
         return data
 
 
@@ -196,6 +224,7 @@ class ModelParameter(QDialog):
 
       self.inference_param = None
       self.fov_data: dict = {}
+      self.country_data: dict = {}
       self.ref_points: dict = {}
       self.media_dir = ""
 
@@ -232,6 +261,7 @@ class ModelParameter(QDialog):
       self.model_type.currentIndexChanged.connect(
           lambda _: self.populate_classes(self.model_type.currentData())
       )
+      self.model_type.currentIndexChanged.connect(lambda _: self.toggle_distance_controls())
 
       # DISTANCE ESTIMATION
       self.populate_depth_models()
@@ -316,8 +346,16 @@ class ModelParameter(QDialog):
       opts_h.setSpacing(16)
       self.yolo_half = QCheckBox("Half-precision")
       self.run_on_main_dir = QCheckBox("Run on main directory")
+      self.fast_detection = QCheckBox("Fast detection")
+      if fast_detector_weights():
+          self.fast_detection.setToolTip("Find the animals with MegaDetector 6b instead of MegaDetector 5: "
+                                         "faster, but may miss small or distant animals")
+      else:
+          self.fast_detection.setEnabled(False)
+          self.fast_detection.setToolTip("Install MegaDetector 6b in Models › Extensions first")
       opts_h.addWidget(self.yolo_half)
       opts_h.addWidget(self.run_on_main_dir)
+      opts_h.addWidget(self.fast_detection)
       opts_h.addStretch()
       form.addRow(opts_w)
 
@@ -379,7 +417,7 @@ class ModelParameter(QDialog):
       depth_row_h.addWidget(self.depth_model_combo, 1)
       dist_v.addWidget(depth_row_w)
 
-      self.fov_btn = QPushButton("Field of view and reference points")
+      self.fov_btn = QPushButton("Stations")
       self.fov_btn.setAutoDefault(False)
       dist_v.addWidget(self.fov_btn)
       outer.addWidget(self.dist_group)
@@ -427,17 +465,20 @@ class ModelParameter(QDialog):
        if self.depth_model_combo.count() == 0:
            self.depth_model_combo.addItem(tr("No depth models installed"))
 
-   def toggle_distance_controls(self, state) -> None:
-       visible = (state == Qt.Checked)
+   def toggle_distance_controls(self, state=None) -> None:
+       visible = self.estimate_distance.isChecked()
        self.depth_model_label.setVisible(visible)
        self.depth_model_combo.setVisible(visible)
-       self.fov_btn.setVisible(visible)
+       # The Stations table also holds each station's country, used by models with a country list
+       ext = INSTALLED_EXTENSIONS.get(self.model_type.currentData() or "", {})
+       self.fov_btn.setVisible(visible or (bool(ext) and has_country_list(ext)))
 
    def open_fov_dialog(self) -> None:
-       dlg = FovDialog(self.fov_data, self.ref_points, self.media_dir, parent=self)
+       dlg = FovDialog(self.fov_data, self.ref_points, self.media_dir, self.country_data, parent=self)
        if dlg.exec_() == QDialog.Accepted:
            self.fov_data = dlg.get_fov_data()
            self.ref_points = dlg.get_reference_points()
+           self.country_data = dlg.get_countries()
 
    def show_distance_help(self) -> None:
        box = QMessageBox(self)
@@ -537,7 +578,9 @@ class ModelParameter(QDialog):
           "depth_model": depth_model,
           "fov_table": self.fov_data,
           "reference_points": self.ref_points,
+          "station_country": self.country_data,
           "extract_temperature": self.extract_temperature.isChecked(),
+          "fast_detection": self.fast_detection.isEnabled() and self.fast_detection.isChecked(),
       }
 
       self.accept()

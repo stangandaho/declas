@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
   <style>.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}.katex{font-size:1.08em}</style>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Documentation Declas : L’IA pour pièges photographiques, pas à pas","description":"Guide pas à pas de Declas : installation, modèles d’IA comme MegaDetector, détection et identification de la faune sur images et vidéos, export CSV.","url":"https://stangandaho.github.io/declas/fr/docs.html","image":"https://stangandaho.github.io/declas/assets/img/og-image-fr.jpg","inLanguage":"fr","dateModified":"2026-12-06","author":{"@type":"Person","name":"Stanislas Gandaho","url":"https://github.com/stangandaho"},"about":{"@id":"https://stangandaho.github.io/declas/#software"}}</script>
-  <script type="application/ld+json" data-faq>{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Declas affiche « Aucun modèle installé. Ajoutez-en un ! »","acceptedAnswer":{"@type":"Answer","text":"Installez un modèle dans Modèles › Extensions › Disponibles, puis sélectionnez-le dans Paramètres › Paramètres d’inférence et cliquez sur Enregistrer."}},{"@type":"Question","name":"« Les poids de l’extension « … » ne sont pas téléchargés. »","acceptedAnswer":{"@type":"Answer","text":"Le modèle est listé mais son fichier de poids manque, généralement parce qu’un téléchargement a été interrompu. Supprimez-le dans l’onglet Installés puis téléchargez-le à nouveau."}},{"@type":"Question","name":"« Aucun sous-dossier valide trouvé » lors du traitement d’un dossier","acceptedAnswer":{"@type":"Answer","text":"Vous êtes en mode projet (Exécuter sur le dossier principal décoché) mais avez sélectionné un dossier qui contient des images. Cochez Exécuter sur le dossier principal, ou sélectionnez le dossier parent qui contient les dossiers des stations. Voir Organiser vos données."}},{"@type":"Question","name":"Les vidéos sont ignorées","acceptedAnswer":{"@type":"Answer","text":"Cochez Traiter les vidéos dans les paramètres d’inférence. Quand l’option est désactivée, la barre d’état indique « Le traitement des vidéos est désactivé »."}},{"@type":"Question","name":"Trop d’animaux manqués, ou trop de fausses détections","acceptedAnswer":{"@type":"Answer","text":"Ajustez le Seuil de confiance : baissez-le pour détecter plus d’animaux, augmentez-le pour réduire les faux positifs. Vous pouvez aussi corriger des images une à une avec les outils de boîtes."}},{"@type":"Question","name":"Le traitement est lent","acceptedAnswer":{"@type":"Answer","text":"Utilisez une carte graphique CUDA si vous en avez une (Périphérique : cuda), augmentez l’Intervalle d’images pour les vidéos, décochez Traiter les vidéos si vous n’en avez pas besoin, ou choisissez un modèle plus léger (MegaDetector 6b pèse 50 Mo contre 281 Mo pour la 5a)."}},{"@type":"Question","name":"Le bouton « Afficher » n’affiche rien","acceptedAnswer":{"@type":"Answer","text":"Lancez d’abord la détection ou la classification sur cette image. Afficher montre la copie annotée du dossier detections."}},{"@type":"Question","name":"« Aucune information GPS trouvée » avec Afficher sur la carte","acceptedAnswer":{"@type":"Answer","text":"L’image ne contient pas de coordonnées GPS. Beaucoup de pièges photographiques ne les enregistrent pas ; vous pourrez joindre les coordonnées des stations au CSV lors de l’analyse."}},{"@type":"Question","name":"Declas a-t-il besoin d’internet ?","acceptedAnswer":{"@type":"Answer","text":"Seulement pour télécharger les modèles (et le modèle de profondeur la première fois que l’estimation de distance est utilisée). Le traitement lui-même se fait entièrement hors ligne."}},{"@type":"Question","name":"La colonne de distance est vide","acceptedAnswer":{"@type":"Answer","text":"Regardez la colonne distance_method. no_reference_points signifie que la station n’a pas de points de référence ; calibration_failed signifie que moins de 2 d’entre eux étaient visibles sur cette image, par exemple cachés par des animaux. Voir Estimation de distance."}},{"@type":"Question","name":"La température est vide ou signalée","acceptedAnswer":{"@type":"Answer","text":"Regardez ocr_raw_text et ocr_flag. Si le bandeau d’information est introuvable, relancez et tracez son rectangle quand Declas le demande. Vous pouvez toujours corriger une valeur dans l’onglet Inférence. Voir Extraction de la température."}},{"@type":"Question","name":"Des boutons de la barre d’outils manquent","acceptedAnswer":{"@type":"Answer","text":"Quand la fenêtre est étroite, les boutons masqués sont accessibles avec le bouton » au bout de la barre."}},{"@type":"Question","name":"Où trouver plus d’aide ?","acceptedAnswer":{"@type":"Answer","text":"Cherchez ou ouvrez un ticket sur GitHub, ou utilisez le formulaire de contact. Indiquer votre version de Declas, votre système d’exploitation et le fichier journal aide beaucoup. Sous Windows, le journal se trouve dans %TEMP%\\declas_running_verbose.log ; sous macOS et Linux, c’est declas_running_verbose.log dans votre dossier temporaire."}}]}</script>
+  <script type="application/ld+json" data-faq>{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Declas affiche « Aucun modèle installé. Ajoutez-en un ! »","acceptedAnswer":{"@type":"Answer","text":"Installez un modèle dans Modèles › Extensions › Disponibles, puis sélectionnez-le dans Paramètres › Paramètres d’inférence et cliquez sur Enregistrer."}},{"@type":"Question","name":"« Les poids de l’extension « … » ne sont pas téléchargés. »","acceptedAnswer":{"@type":"Answer","text":"Le modèle est listé mais son fichier de poids manque, généralement parce qu’un téléchargement a été interrompu. Supprimez-le dans l’onglet Installés puis téléchargez-le à nouveau."}},{"@type":"Question","name":"« Aucun sous-dossier valide trouvé » lors du traitement d’un dossier","acceptedAnswer":{"@type":"Answer","text":"Vous êtes en mode projet (Exécuter sur le dossier principal décoché) mais avez sélectionné un dossier qui contient des images. Cochez Exécuter sur le dossier principal, ou sélectionnez le dossier parent qui contient les dossiers des stations. Voir Organiser vos données."}},{"@type":"Question","name":"Les vidéos sont ignorées","acceptedAnswer":{"@type":"Answer","text":"Cochez Traiter les vidéos dans les paramètres d’inférence. Quand l’option est désactivée, la barre d’état indique « Le traitement des vidéos est désactivé »."}},{"@type":"Question","name":"Trop d’animaux manqués, ou trop de fausses détections","acceptedAnswer":{"@type":"Answer","text":"Ajustez le Seuil de confiance : baissez-le pour détecter plus d’animaux, augmentez-le pour réduire les faux positifs. Vous pouvez aussi corriger des images une à une avec les outils de boîtes."}},{"@type":"Question","name":"Le traitement est lent","acceptedAnswer":{"@type":"Answer","text":"Utilisez une carte graphique CUDA si vous en avez une (Périphérique : cuda), augmentez l’Intervalle d’images pour les vidéos, décochez Traiter les vidéos si vous n’en avez pas besoin, choisissez un modèle plus léger (MegaDetector 6b pèse 50 Mo contre 281 Mo pour la 5a) ou, avec un modèle d’espèces, cochez Détection rapide."}},{"@type":"Question","name":"Le bouton « Afficher » n’affiche rien","acceptedAnswer":{"@type":"Answer","text":"Lancez d’abord la détection ou la classification sur cette image. Afficher montre la copie annotée du dossier detections."}},{"@type":"Question","name":"« Aucune information GPS trouvée » avec Afficher sur la carte","acceptedAnswer":{"@type":"Answer","text":"L’image ne contient pas de coordonnées GPS. Beaucoup de pièges photographiques ne les enregistrent pas ; vous pourrez joindre les coordonnées des stations au CSV lors de l’analyse."}},{"@type":"Question","name":"Declas a-t-il besoin d’internet ?","acceptedAnswer":{"@type":"Answer","text":"Seulement pour télécharger les modèles (et le modèle de profondeur la première fois que l’estimation de distance est utilisée). Le traitement lui-même se fait entièrement hors ligne."}},{"@type":"Question","name":"La colonne de distance est vide","acceptedAnswer":{"@type":"Answer","text":"Regardez la colonne distance_method. no_reference_points signifie que la station n’a pas de points de référence ; calibration_failed signifie que moins de 2 d’entre eux étaient visibles sur cette image, par exemple cachés par des animaux. Voir Estimation de distance."}},{"@type":"Question","name":"La température est vide ou signalée","acceptedAnswer":{"@type":"Answer","text":"Regardez ocr_raw_text et ocr_flag. Si le bandeau d’information est introuvable, relancez et tracez son rectangle quand Declas le demande. Vous pouvez toujours corriger une valeur dans l’onglet Inférence. Voir Extraction de la température."}},{"@type":"Question","name":"Des boutons de la barre d’outils manquent","acceptedAnswer":{"@type":"Answer","text":"Quand la fenêtre est étroite, les boutons masqués sont accessibles avec le bouton » au bout de la barre."}},{"@type":"Question","name":"Où trouver plus d’aide ?","acceptedAnswer":{"@type":"Answer","text":"Cherchez ou ouvrez un ticket sur GitHub, ou utilisez le formulaire de contact. Indiquer votre version de Declas, votre système d’exploitation et le fichier journal aide beaucoup. Sous Windows, le journal se trouve dans %TEMP%\\declas_running_verbose.log ; sous macOS et Linux, c’est declas_running_verbose.log dans votre dossier temporaire."}}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Aller au contenu</a>
@@ -71,14 +71,14 @@
       <div class="docs-layout">
         <aside class="toc" aria-label="Table des matières">
           <p class="toc-title">Sur cette page</p>
-          <ol><li><a href="#overview">1. Ce que fait Declas</a></li><li><a href="#quick-start">2. Démarrage rapide (5 minutes)</a></li><li><a href="#install">3. Installation</a><ol><li><a href="#install-windows">Windows</a></li><li><a href="#install-macos">macOS</a></li><li><a href="#install-linux">Linux</a></li><li><a href="#install-first-launch">Premier lancement</a></li></ol></li><li><a href="#interface">4. Découvrir l’interface</a><ol><li><a href="#toolbar">Boutons de la barre d’outils</a></li><li><a href="#menus">Menus</a></li></ol></li><li><a href="#organise">5. Organiser vos données</a><ol><li><a href="#single-folder">Mode A : un dossier de médias (« Exécuter sur le dossier principal » coché)</a></li><li><a href="#project-mode">Mode B : projet › station › espèce (« Exécuter sur le dossier principal » décoché)</a></li></ol></li><li><a href="#models">6. Extensions de modèles</a><ol><li><a href="#install-model">Installer un modèle</a></li><li><a href="#model-list">Modèles disponibles</a></li></ol></li><li><a href="#parameters">7. Paramètres d’inférence</a></li><li><a href="#run-single">8. Exécuter sur une seule image ou vidéo</a></li><li><a href="#run-batch">9. Exécuter sur des dossiers (traitement par lot)</a></li><li><a href="#review">10. Vérifier les résultats</a><ol><li><a href="#inference-tab">L’onglet Inférence</a></li><li><a href="#view-annotated">Voir les boîtes</a></li><li><a href="#edit-results">Corriger les espèces et les nombres</a></li></ol></li><li><a href="#boxes">11. Dessiner et supprimer des boîtes englobantes</a></li><li><a href="#tags">12. Étiquettes personnalisées</a><ol><li><a href="#define-tags">Définir vos étiquettes</a></li><li><a href="#fill-tags">Renseigner les étiquettes</a></li></ol></li><li><a href="#metadata-map">13. Métadonnées et carte</a></li><li><a href="#videos">14. Travailler avec des vidéos</a></li><li><a href="#distance">15. Estimation de distance</a><ol><li><a href="#distance-setup">Configuration</a></li><li><a href="#fov">Stations et champ de vision</a></li><li><a href="#reference-points">Choisir les points de référence</a></li><li><a href="#how-distance">Comment la distance est calculée</a></li></ol></li><li><a href="#temperature">16. Extraction de la température</a></li><li><a href="#split">17. Séparer les images vides</a></li><li><a href="#table">18. Construire le tableau (export CSV)</a><ol><li><a href="#csv-columns">Description des colonnes</a></li></ol></li><li><a href="#outputs">19. Fichiers créés par Declas</a><ol><li><a href="#json-format">Le format de detections.json</a></li><li><a href="#clear-reports">Repartir de zéro</a></li></ol></li><li><a href="#import">20. Importer un résultat existant</a></li><li><a href="#settings">21. Réglages</a></li><li><a href="#publish">22. Publier votre propre modèle</a><ol><li><a href="#publish-layout">1. Créer le dossier de l’extension</a></li><li><a href="#publish-manifest">2. Le décrire dans manifest.json</a></li><li><a href="#publish-adapter">3. Écrire adapter.py</a></li><li><a href="#publish-submit">4. Héberger les poids et soumettre</a></li></ol></li><li><a href="#faq">23. Dépannage et FAQ</a></li></ol>
+          <ol><li><a href="#overview">1. Ce que fait Declas</a></li><li><a href="#quick-start">2. Démarrage rapide (5 minutes)</a></li><li><a href="#install">3. Installation</a><ol><li><a href="#install-windows">Windows</a></li><li><a href="#install-macos">macOS</a></li><li><a href="#install-linux">Linux</a></li><li><a href="#install-first-launch">Premier lancement</a></li></ol></li><li><a href="#interface">4. Découvrir l’interface</a><ol><li><a href="#toolbar">Boutons de la barre d’outils</a></li><li><a href="#menus">Menus</a></li></ol></li><li><a href="#organise">5. Organiser vos données</a><ol><li><a href="#single-folder">Mode A : un dossier de médias (« Exécuter sur le dossier principal » coché)</a></li><li><a href="#project-mode">Mode B : projet › station › espèce (« Exécuter sur le dossier principal » décoché)</a></li></ol></li><li><a href="#models">6. Extensions de modèles</a><ol><li><a href="#install-model">Installer un modèle</a></li><li><a href="#model-list">Modèles disponibles</a></li></ol></li><li><a href="#parameters">7. Paramètres d’inférence</a></li><li><a href="#run-single">8. Exécuter sur une seule image ou vidéo</a></li><li><a href="#run-batch">9. Exécuter sur des dossiers (traitement par lot)</a></li><li><a href="#review">10. Vérifier les résultats</a><ol><li><a href="#inference-tab">L’onglet Inférence</a></li><li><a href="#view-annotated">Voir les boîtes</a></li><li><a href="#edit-results">Corriger les espèces et les nombres</a></li></ol></li><li><a href="#boxes">11. Dessiner et supprimer des boîtes englobantes</a></li><li><a href="#tags">12. Étiquettes personnalisées</a><ol><li><a href="#define-tags">Définir vos étiquettes</a></li><li><a href="#fill-tags">Renseigner les étiquettes</a></li></ol></li><li><a href="#metadata-map">13. Métadonnées et carte</a></li><li><a href="#videos">14. Travailler avec des vidéos</a></li><li><a href="#distance">15. Estimation de distance</a><ol><li><a href="#distance-setup">Configuration</a></li><li><a href="#fov">Stations et champ de vision</a></li><li><a href="#station-country">Pays de chaque station</a></li><li><a href="#reference-points">Choisir les points de référence</a></li><li><a href="#how-distance">Comment la distance est calculée</a></li><li><a href="#speed">Vitesse de chaque animal</a></li><li><a href="#speed-video">Utiliser la vidéo pour la vitesse</a></li></ol></li><li><a href="#temperature">16. Extraction de la température</a></li><li><a href="#split">17. Séparer les images vides</a></li><li><a href="#validate">18. Valider l’IA sur vos images</a><ol><li><a href="#validate-steps">Mesurer la précision</a></li><li><a href="#validate-results">Lire les résultats</a></li></ol></li><li><a href="#table">19. Construire le tableau (export CSV)</a><ol><li><a href="#csv-columns">Description des colonnes</a></li></ol></li><li><a href="#outputs">20. Fichiers créés par Declas</a><ol><li><a href="#json-format">Le format de detections.json</a></li><li><a href="#clear-reports">Repartir de zéro</a></li></ol></li><li><a href="#import">21. Importer un résultat existant</a></li><li><a href="#settings">22. Réglages</a></li><li><a href="#publish">23. Publier votre propre modèle</a><ol><li><a href="#publish-layout">1. Créer le dossier de l’extension</a></li><li><a href="#publish-manifest">2. Le décrire dans manifest.json</a></li><li><a href="#publish-adapter">3. Écrire adapter.py</a></li><li><a href="#publish-submit">4. Héberger les poids et soumettre</a></li></ol></li><li><a href="#faq">24. Dépannage et FAQ</a></li></ol>
         </aside>
 
         <div>
           <div class="toc-mobile">
             <details>
               <summary><span>Sommaire : <span class="muted" data-current>Présentation</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary>
-              <div class="toc-inner"><ol><li><a href="#overview">1. Ce que fait Declas</a></li><li><a href="#quick-start">2. Démarrage rapide (5 minutes)</a></li><li><a href="#install">3. Installation</a><ol><li><a href="#install-windows">Windows</a></li><li><a href="#install-macos">macOS</a></li><li><a href="#install-linux">Linux</a></li><li><a href="#install-first-launch">Premier lancement</a></li></ol></li><li><a href="#interface">4. Découvrir l’interface</a><ol><li><a href="#toolbar">Boutons de la barre d’outils</a></li><li><a href="#menus">Menus</a></li></ol></li><li><a href="#organise">5. Organiser vos données</a><ol><li><a href="#single-folder">Mode A : un dossier de médias (« Exécuter sur le dossier principal » coché)</a></li><li><a href="#project-mode">Mode B : projet › station › espèce (« Exécuter sur le dossier principal » décoché)</a></li></ol></li><li><a href="#models">6. Extensions de modèles</a><ol><li><a href="#install-model">Installer un modèle</a></li><li><a href="#model-list">Modèles disponibles</a></li></ol></li><li><a href="#parameters">7. Paramètres d’inférence</a></li><li><a href="#run-single">8. Exécuter sur une seule image ou vidéo</a></li><li><a href="#run-batch">9. Exécuter sur des dossiers (traitement par lot)</a></li><li><a href="#review">10. Vérifier les résultats</a><ol><li><a href="#inference-tab">L’onglet Inférence</a></li><li><a href="#view-annotated">Voir les boîtes</a></li><li><a href="#edit-results">Corriger les espèces et les nombres</a></li></ol></li><li><a href="#boxes">11. Dessiner et supprimer des boîtes englobantes</a></li><li><a href="#tags">12. Étiquettes personnalisées</a><ol><li><a href="#define-tags">Définir vos étiquettes</a></li><li><a href="#fill-tags">Renseigner les étiquettes</a></li></ol></li><li><a href="#metadata-map">13. Métadonnées et carte</a></li><li><a href="#videos">14. Travailler avec des vidéos</a></li><li><a href="#distance">15. Estimation de distance</a><ol><li><a href="#distance-setup">Configuration</a></li><li><a href="#fov">Stations et champ de vision</a></li><li><a href="#reference-points">Choisir les points de référence</a></li><li><a href="#how-distance">Comment la distance est calculée</a></li></ol></li><li><a href="#temperature">16. Extraction de la température</a></li><li><a href="#split">17. Séparer les images vides</a></li><li><a href="#table">18. Construire le tableau (export CSV)</a><ol><li><a href="#csv-columns">Description des colonnes</a></li></ol></li><li><a href="#outputs">19. Fichiers créés par Declas</a><ol><li><a href="#json-format">Le format de detections.json</a></li><li><a href="#clear-reports">Repartir de zéro</a></li></ol></li><li><a href="#import">20. Importer un résultat existant</a></li><li><a href="#settings">21. Réglages</a></li><li><a href="#publish">22. Publier votre propre modèle</a><ol><li><a href="#publish-layout">1. Créer le dossier de l’extension</a></li><li><a href="#publish-manifest">2. Le décrire dans manifest.json</a></li><li><a href="#publish-adapter">3. Écrire adapter.py</a></li><li><a href="#publish-submit">4. Héberger les poids et soumettre</a></li></ol></li><li><a href="#faq">23. Dépannage et FAQ</a></li></ol></div>
+              <div class="toc-inner"><ol><li><a href="#overview">1. Ce que fait Declas</a></li><li><a href="#quick-start">2. Démarrage rapide (5 minutes)</a></li><li><a href="#install">3. Installation</a><ol><li><a href="#install-windows">Windows</a></li><li><a href="#install-macos">macOS</a></li><li><a href="#install-linux">Linux</a></li><li><a href="#install-first-launch">Premier lancement</a></li></ol></li><li><a href="#interface">4. Découvrir l’interface</a><ol><li><a href="#toolbar">Boutons de la barre d’outils</a></li><li><a href="#menus">Menus</a></li></ol></li><li><a href="#organise">5. Organiser vos données</a><ol><li><a href="#single-folder">Mode A : un dossier de médias (« Exécuter sur le dossier principal » coché)</a></li><li><a href="#project-mode">Mode B : projet › station › espèce (« Exécuter sur le dossier principal » décoché)</a></li></ol></li><li><a href="#models">6. Extensions de modèles</a><ol><li><a href="#install-model">Installer un modèle</a></li><li><a href="#model-list">Modèles disponibles</a></li></ol></li><li><a href="#parameters">7. Paramètres d’inférence</a></li><li><a href="#run-single">8. Exécuter sur une seule image ou vidéo</a></li><li><a href="#run-batch">9. Exécuter sur des dossiers (traitement par lot)</a></li><li><a href="#review">10. Vérifier les résultats</a><ol><li><a href="#inference-tab">L’onglet Inférence</a></li><li><a href="#view-annotated">Voir les boîtes</a></li><li><a href="#edit-results">Corriger les espèces et les nombres</a></li></ol></li><li><a href="#boxes">11. Dessiner et supprimer des boîtes englobantes</a></li><li><a href="#tags">12. Étiquettes personnalisées</a><ol><li><a href="#define-tags">Définir vos étiquettes</a></li><li><a href="#fill-tags">Renseigner les étiquettes</a></li></ol></li><li><a href="#metadata-map">13. Métadonnées et carte</a></li><li><a href="#videos">14. Travailler avec des vidéos</a></li><li><a href="#distance">15. Estimation de distance</a><ol><li><a href="#distance-setup">Configuration</a></li><li><a href="#fov">Stations et champ de vision</a></li><li><a href="#station-country">Pays de chaque station</a></li><li><a href="#reference-points">Choisir les points de référence</a></li><li><a href="#how-distance">Comment la distance est calculée</a></li><li><a href="#speed">Vitesse de chaque animal</a></li><li><a href="#speed-video">Utiliser la vidéo pour la vitesse</a></li></ol></li><li><a href="#temperature">16. Extraction de la température</a></li><li><a href="#split">17. Séparer les images vides</a></li><li><a href="#validate">18. Valider l’IA sur vos images</a><ol><li><a href="#validate-steps">Mesurer la précision</a></li><li><a href="#validate-results">Lire les résultats</a></li></ol></li><li><a href="#table">19. Construire le tableau (export CSV)</a><ol><li><a href="#csv-columns">Description des colonnes</a></li></ol></li><li><a href="#outputs">20. Fichiers créés par Declas</a><ol><li><a href="#json-format">Le format de detections.json</a></li><li><a href="#clear-reports">Repartir de zéro</a></li></ol></li><li><a href="#import">21. Importer un résultat existant</a></li><li><a href="#settings">22. Réglages</a></li><li><a href="#publish">23. Publier votre propre modèle</a><ol><li><a href="#publish-layout">1. Créer le dossier de l’extension</a></li><li><a href="#publish-manifest">2. Le décrire dans manifest.json</a></li><li><a href="#publish-adapter">3. Écrire adapter.py</a></li><li><a href="#publish-submit">4. Héberger les poids et soumettre</a></li></ol></li><li><a href="#faq">24. Dépannage et FAQ</a></li></ol></div>
             </details>
           </div>
 
@@ -86,166 +86,137 @@
 
 <section>
 <h2 id="overview">1. Ce que fait Declas</h2>
-<p>Declas est une application de bureau qui détecte les animaux et identifie les espèces dans les images et vidéos de pièges photographiques. Elle fonctionne entièrement sur votre ordinateur : une fois un modèle téléchargé, aucune connexion internet n’est nécessaire et aucune image n’est envoyée en ligne.</p>
-<p>Une session type se déroule ainsi :</p>
+<p>Declas détecte les animaux et identifie les espèces sur les images et vidéos de pièges photographiques. Il fonctionne sur votre ordinateur : une fois le modèle téléchargé, aucune connexion n’est nécessaire et aucune image ne quitte votre ordinateur.</p>
 <ol>
-  <li>Vous installez une ou plusieurs extensions de modèles d’IA (un détecteur comme MegaDetector, ou un classificateur d’espèces régional).</li>
-  <li>Vous indiquez à Declas un dossier de médias, ou tout un projet avec un dossier par station.</li>
-  <li>Declas exécute le modèle et écrit un fichier <code>detections.json</code> dans chaque dossier, ainsi que des copies annotées des images.</li>
-  <li>Vous vérifiez les résultats, corrigez les noms d’espèces et les nombres, dessinez les boîtes oubliées par le modèle et ajoutez vos propres étiquettes.</li>
-  <li>Vous construisez le tableau : un CSV avec une ligne par espèce et par image, comprenant la date, l’heure, le GPS, vos étiquettes et, si les options sont activées, la température et la distance jusqu’à chaque animal.</li>
+  <li>Installez un modèle d’IA (un détecteur comme MegaDetector, ou un modèle d’espèces de votre région).</li>
+  <li>Lancez-le sur un dossier ou sur tout un projet.</li>
+  <li>Vérifiez et corrigez les résultats.</li>
+  <li>Construisez le tableau : un CSV avec espèces, nombres, date, heure et, si activés, température, distance et vitesse.</li>
 </ol>
 <figure class="shot"><img src="../assets/img/screens/fr/results-inference.webp" width="1560" height="855" loading="lazy" alt="Fenêtre principale de Declas avec une image de trois cobes défassa et l’onglet Inférence indiquant KobusEllipsiprymnus, nombre 3"><figcaption>La fenêtre principale après le traitement d’un dossier de station : miniatures à gauche, image au centre, résultats à droite.</figcaption></figure>
-<div class="callout note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><p>Declas lit les images .jpg, .jpeg et .png et les vidéos .mp4, .avi, .mov et .mkv.</p></div>
+<p>Declas lit les images .jpg, .jpeg et .png, et les vidéos .mp4, .avi, .mov et .mkv.</p>
 </section>
 
 <section>
 <h2 id="quick-start">2. Démarrage rapide (5 minutes)</h2>
-<p>Si vous voulez simplement voir Declas fonctionner sur vos propres images, suivez ces étapes. Chacune renvoie à la section détaillée.</p>
 <ol class="step-list">
-  <li>Installez Declas pour votre système et ouvrez-le. <a href="#install">Installation</a></li>
-  <li>Ouvrez <span class="ui">Modèles › Extensions</span>, allez dans l’onglet <span class="ui">Disponibles</span> et cliquez sur <span class="ui">Télécharger</span> pour <em>MegaDetector 6b</em> (50 Mo), ou pour un modèle d’espèces adapté à votre région. <a href="#models">Extensions de modèles</a></li>
-  <li>Ouvrez <span class="ui">Paramètres › Paramètres d’inférence</span>. Réglez <span class="ui">Tâche</span> sur <em>Détection</em> (MegaDetector) ou <em>Classification</em> (modèle d’espèces), choisissez le modèle, cochez <span class="ui">Exécuter sur le dossier principal</span> puis cliquez sur <span class="ui">Enregistrer</span>. <a href="#parameters">Paramètres d’inférence</a></li>
-  <li>Cliquez sur <img class="ui-icon" src="../assets/img/icons/folder.png" alt=""> <span class="ui">Sélectionner un dossier</span> et choisissez un dossier contenant des images.</li>
-  <li>Cliquez sur <img class="ui-icon" src="../assets/img/icons/batch.png" alt=""> <span class="ui">Exécuter sur le(s) dossier(s)</span>. Attendez le message <em>Terminé avec succès</em> dans la barre d’état.</li>
-  <li>Cliquez sur une miniature, puis sur <span class="ui">Afficher</span> dans l’onglet Inférence pour voir les boîtes. <a href="#review">Vérifier les résultats</a></li>
-  <li>Cliquez sur <img class="ui-icon" src="../assets/img/icons/table.png" alt=""> <span class="ui">Construire le tableau</span>. Le CSV est enregistré dans le dossier sélectionné. <a href="#table">Construire le tableau</a></li>
+  <li>Installez Declas et ouvrez-le. <a href="#install">Installation</a></li>
+  <li><span class="ui">Modèles › Extensions › Disponibles</span> : téléchargez <em>MegaDetector 6b</em> ou un modèle d’espèces de votre région. <a href="#models">Modèles</a></li>
+  <li><span class="ui">Paramètres › Paramètres d’inférence</span> : choisissez la <span class="ui">Tâche</span> et le modèle, cochez <span class="ui">Exécuter sur le dossier principal</span>, cliquez sur <span class="ui">Enregistrer</span>. <a href="#parameters">Paramètres</a></li>
+  <li><img class="ui-icon" src="../assets/img/icons/folder.png" alt=""> <span class="ui">Sélectionner un dossier</span> : choisissez un dossier d’images.</li>
+  <li><img class="ui-icon" src="../assets/img/icons/batch.png" alt=""> <span class="ui">Exécuter sur le(s) dossier(s)</span>. Attendez <em>Terminé avec succès</em>.</li>
+  <li>Cliquez sur une miniature, puis sur <span class="ui">Afficher</span> pour voir les boîtes. <a href="#review">Vérifier</a></li>
+  <li><img class="ui-icon" src="../assets/img/icons/table.png" alt=""> <span class="ui">Construire le tableau</span> : le CSV est enregistré dans le dossier. <a href="#table">Tableau</a></li>
 </ol>
 </section>
 
 <section>
 <h2 id="install">3. Installation</h2>
-<p>Declas propose des installateurs pour Windows, macOS et Linux. Utilisez le bouton <a href="#download" data-open-download>Télécharger</a> dans le menu en haut de la page.</p>
+<p>Téléchargez l’installateur avec le bouton <a href="#download" data-open-download>Télécharger</a> en haut de la page.</p>
 <div class="table-wrap"><table>
-  <thead><tr><th>Système</th><th>Fichier</th><th>Remarques</th></tr></thead>
+  <thead><tr><th>Système</th><th>Fichier</th></tr></thead>
   <tbody>
-    <tr><td>Windows (64 bits)</td><td><code>Declas_<span data-latest-version>1.4.0</span>.exe</code></td><td>Assistant d’installation</td></tr>
-    <tr><td>macOS, Apple Silicon (M1 et plus récents)</td><td><code>Declas-macOS-arm64_<span data-latest-version>1.4.0</span>.dmg</code></td><td>Glisser dans Applications</td></tr>
-    <tr><td>macOS, Intel</td><td><code>Declas-macOS-Intel_<span data-latest-version>1.4.0</span>.dmg</code></td><td>Glisser dans Applications</td></tr>
-    <tr><td>Linux (x86-64)</td><td><code>Declas-Linux_<span data-latest-version>1.4.0</span>.tar.gz</code></td><td>Extraire et lancer</td></tr>
+    <tr><td>Windows (64 bits)</td><td><code>Declas_<span data-latest-version>1.4.0</span>.exe</code></td></tr>
+    <tr><td>macOS, Apple Silicon (M1 et plus)</td><td><code>Declas-macOS-arm64_<span data-latest-version>1.4.0</span>.dmg</code></td></tr>
+    <tr><td>macOS, Intel</td><td><code>Declas-macOS-Intel_<span data-latest-version>1.4.0</span>.dmg</code></td></tr>
+    <tr><td>Linux (x86-64)</td><td><code>Declas-Linux_<span data-latest-version>1.4.0</span>.tar.gz</code></td></tr>
   </tbody>
 </table></div>
-<p>Tout ordinateur 64 bits récent peut faire tourner Declas. Les modèles les plus lourds (par exemple DeepFaune Classification, 1,2 Go) demandent plus de mémoire. Une carte graphique NVIDIA (CUDA) accélère nettement le traitement, mais n’est pas obligatoire.</p>
+<p>Tout ordinateur 64 bits récent convient. Une carte graphique NVIDIA (CUDA) accélère le traitement, sans être nécessaire.</p>
 
 <h3 id="install-windows">Windows</h3>
-<ol class="step-list">
-  <li>Téléchargez <code>Declas_&lt;version&gt;.exe</code>.</li>
-  <li>Double-cliquez dessus et suivez l’assistant d’installation.</li>
-  <li>Lancez Declas depuis le menu Démarrer ou le raccourci du bureau.</li>
-</ol>
-<div class="callout warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 21h20z"/><path d="M12 10v4M12 17h.01"/></svg><p>L’installateur n’est pas signé numériquement : Windows SmartScreen peut afficher <em>« Windows a protégé votre ordinateur »</em>. Cliquez sur <span class="ui">Informations complémentaires</span>, puis sur <span class="ui">Exécuter quand même</span>. Cette étape n’est nécessaire qu’une fois.</p></div>
+<p>Lancez le <code>.exe</code> et suivez l’assistant. Si Windows affiche <em>« Windows a protégé votre ordinateur »</em>, cliquez sur <span class="ui">Informations complémentaires</span>, puis sur <span class="ui">Exécuter quand même</span> (une seule fois).</p>
 
 <h3 id="install-macos">macOS</h3>
-<ol class="step-list">
-  <li>Téléchargez le <code>.dmg</code> correspondant à votre Mac : <em>arm64</em> pour Apple Silicon (M1, M2, M3, M4…) ou <em>Intel</em> pour les Mac plus anciens. Vous hésitez ? Ouvrez <span class="ui"> › À propos de ce Mac</span> : « Puce : Apple M… » signifie Apple Silicon.</li>
-  <li>Ouvrez le <code>.dmg</code> et faites glisser <strong>Declas</strong> dans le dossier <strong>Applications</strong>.</li>
-  <li>Lancez Declas depuis Applications.</li>
-</ol>
-<div class="callout warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 21h20z"/><path d="M12 10v4M12 17h.01"/></svg><div><p>L’application n’est pas notariée : Gatekeeper peut bloquer le premier lancement. Faites un clic droit (ou Contrôle-clic) sur l’application, choisissez <span class="ui">Ouvrir</span>, puis confirmez.</p><p>Si macOS indique que l’application est <em>« endommagée »</em>, ouvrez le Terminal et exécutez :</p><pre><code class="language-bash">xattr -cr /Applications/Declas.app</code></pre></div></div>
+<p>Ouvrez le <code>.dmg</code> de votre Mac (<em>arm64</em> pour les puces Apple M, <em>Intel</em> sinon) et glissez Declas dans Applications. Si le premier lancement est bloqué, faites un clic droit sur l’application et choisissez <span class="ui">Ouvrir</span>. Si macOS dit que l’application est <em>« endommagée »</em>, lancez dans le Terminal :</p>
+<pre><code class="language-bash">xattr -cr /Applications/Declas.app</code></pre>
 
 <h3 id="install-linux">Linux</h3>
-<ol class="step-list">
-  <li>Téléchargez <code>Declas-Linux_&lt;version&gt;.tar.gz</code>.</li>
-  <li>Extrayez l’archive et lancez le programme :
 <pre><code class="language-bash">tar -xzf Declas-Linux_<span data-latest-version>1.4.0</span>.tar.gz
 cd Declas
 chmod +x Declas
-./Declas</code></pre></li>
-</ol>
-<p>Si une erreur signale une bibliothèque manquante comme <code>libGL.so.1</code>, installez-la avec votre gestionnaire de paquets, par exemple <code>sudo apt-get install libgl1</code> sous Debian ou Ubuntu.</p>
+./Declas</code></pre>
+<p>S’il manque une bibliothèque comme <code>libGL.so.1</code>, installez-la (par exemple <code>sudo apt-get install libgl1</code>).</p>
 
 <h3 id="install-first-launch">Premier lancement</h3>
-<p>À la première ouverture, la fenêtre est vide et aucun modèle n’est encore installé. C’est normal : rendez-vous dans <a href="#models">Extensions de modèles</a> pour en télécharger un.</p>
-<figure class="shot"><img src="../assets/img/screens/fr/main-empty.webp" width="1560" height="855" loading="lazy" alt="La fenêtre de Declas vide au premier lancement"><figcaption>Declas au premier lancement : les menus en haut, la barre d’outils en dessous, et des panneaux vides.</figcaption></figure>
+<p>Aucun modèle n’est installé au départ : téléchargez-en un dans <a href="#models">Modèles › Extensions</a>.</p>
 </section>
 
 <section>
 <h2 id="interface">4. Découvrir l’interface</h2>
 <figure class="shot"><img src="../assets/img/screens/fr/view-annotated.webp" width="1560" height="855" loading="lazy" alt="La fenêtre de Declas avec l’arborescence des dossiers, les miniatures, la visionneuse, les onglets de résultats et le journal"><figcaption>La fenêtre principale : un dossier de station traité est ouvert.</figcaption></figure>
 <ul>
-  <li><strong>Barre de menus</strong> : <span class="ui">Fichier</span>, <span class="ui">Paramètres</span> et <span class="ui">Modèles</span>.</li>
-  <li><strong>Barres d’outils</strong> : chaque action en un clic (voir le tableau ci-dessous). Les deux boutons d’exécution ont leur propre barre. Vous pouvez faire glisser chaque barre vers un autre bord de la fenêtre ; si la fenêtre est trop étroite, les boutons masqués sont accessibles avec le bouton <span class="ui">»</span>.</li>
-  <li><strong>Arborescence des dossiers</strong> (en haut à gauche) : les sous-dossiers du dossier sélectionné. Cliquez sur un dossier pour afficher ses médias.</li>
-  <li><strong>Miniatures</strong> (à gauche) : toutes les images et vidéos du dossier courant, par ordre de nom. Le fichier ouvert est mis en évidence. Cliquez sur une miniature pour l’ouvrir.</li>
-  <li><strong>Visionneuse</strong> (au centre) : l’image ou la vidéo, avec les boutons <span class="ui">Précédent</span>, <span class="ui">Lecture/Pause</span> et <span class="ui">Suivant</span> en dessous. Pour les vidéos, une barre de lecture et des boutons de saut ◀◀ / ▶▶ apparaissent.</li>
-  <li><strong>Panneau latéral</strong> (à droite), avec quatre onglets : <span class="ui">Métadonnées</span>, <span class="ui">Carte</span>, <span class="ui">Inférence</span> et <span class="ui">Étiquettes personnalisées</span>.</li>
-  <li><strong>Journal</strong> (en bas à droite) : les messages des traitements par lot, dossier par dossier.</li>
-  <li><strong>Barre d’état</strong> (en bas) : de courts messages comme <em>Exécution…</em>, <em>Terminé ✅</em> ou <em>Terminé avec succès</em>, avec un indicateur animé pendant le traitement.</li>
+  <li>À gauche, l’arborescence des dossiers et les miniatures. Cliquez sur une miniature pour l’ouvrir.</li>
+  <li>Au centre, l’image ou la vidéo, avec Précédent, Lecture/Pause et Suivant.</li>
+  <li>À droite, les onglets <span class="ui">Métadonnées</span>, <span class="ui">Carte</span>, <span class="ui">Inférence</span> et <span class="ui">Étiquettes personnalisées</span>, et le journal des traitements.</li>
+  <li>En bas, la barre d’état indique la progression, par exemple <em>image 37 sur 137</em>.</li>
 </ul>
 
 <h3 id="toolbar">Boutons de la barre d’outils</h3>
 <div class="table-wrap"><table>
   <thead><tr><th>Bouton</th><th>Nom</th><th>Action</th></tr></thead>
   <tbody>
-    <tr><td><img class="ui-icon" src="../assets/img/icons/folder.png" alt=""></td><td>Sélectionner un dossier</td><td>Choisir le dossier (ou le projet) à traiter.</td></tr>
-    <tr><td><img class="ui-icon" src="../assets/img/icons/image.png" alt=""></td><td>Sélectionner un média</td><td>Ouvrir une seule image ou vidéo. Son dossier s’affiche dans la barre latérale.</td></tr>
-    <tr><td><img class="ui-icon" src="../assets/img/icons/globe.png" alt=""></td><td>Afficher sur la carte</td><td>Placer l’image courante sur la carte, si elle contient des coordonnées GPS.</td></tr>
-    <tr><td><img class="ui-icon" src="../assets/img/icons/run.png" alt=""></td><td>Exécuter sur le média affiché</td><td>Lancer le modèle choisi sur l’image ou la vidéo affichée.</td></tr>
-    <tr><td><img class="ui-icon" src="../assets/img/icons/batch.png" alt=""></td><td>Exécuter sur le(s) dossier(s)</td><td>Lancer le modèle sur tout le dossier ou projet sélectionné.</td></tr>
-    <tr><td><img class="ui-icon" src="../assets/img/icons/table.png" alt=""></td><td>Construire le tableau</td><td>Réunir tous les résultats et étiquettes dans un fichier CSV.</td></tr>
-    <tr><td><img class="ui-icon" src="../assets/img/icons/remove.png" alt=""></td><td>Effacer tous les rapports</td><td>Supprimer tous les fichiers <code>detections.json</code> et <code>.csv</code> du dossier courant, après confirmation.</td></tr>
-    <tr><td><img class="ui-icon" src="../assets/img/icons/split.png" alt=""></td><td>Séparer les médias avec / sans cible</td><td>Copier les images dans les dossiers <code>has_target</code> et <code>no_target</code>.</td></tr>
-    <tr><td><img class="ui-icon" src="../assets/img/icons/zoom.png" alt=""></td><td>Loupe</td><td>Activer une loupe qui suit la souris sur l’image.</td></tr>
-    <tr><td><img class="ui-icon" src="../assets/img/icons/draw_box.png" alt=""></td><td>Dessiner une boîte englobante</td><td>Faire glisser sur l’image pour encadrer un animal manqué.</td></tr>
-    <tr><td><img class="ui-icon" src="../assets/img/icons/erase_box.png" alt=""></td><td>Supprimer une boîte englobante</td><td>Survoler une boîte puis cliquer pour la supprimer.</td></tr>
+    <tr><td><img class="ui-icon" src="../assets/img/icons/folder.png" alt=""></td><td>Sélectionner un dossier</td><td>Choisir le dossier ou le projet.</td></tr>
+    <tr><td><img class="ui-icon" src="../assets/img/icons/image.png" alt=""></td><td>Sélectionner un média</td><td>Ouvrir une image ou une vidéo.</td></tr>
+    <tr><td><img class="ui-icon" src="../assets/img/icons/globe.png" alt=""></td><td>Afficher sur la carte</td><td>Placer l’image sur la carte (GPS nécessaire).</td></tr>
+    <tr><td><img class="ui-icon" src="../assets/img/icons/run.png" alt=""></td><td>Exécuter sur le média affiché</td><td>Lancer le modèle sur l’image ou la vidéo ouverte.</td></tr>
+    <tr><td><img class="ui-icon" src="../assets/img/icons/batch.png" alt=""></td><td>Exécuter sur le(s) dossier(s)</td><td>Lancer le modèle sur tout le dossier ou le projet.</td></tr>
+    <tr><td><img class="ui-icon" src="../assets/img/icons/table.png" alt=""></td><td>Construire le tableau</td><td>Réunir tous les résultats dans un CSV.</td></tr>
+    <tr><td><img class="ui-icon" src="../assets/img/icons/remove.png" alt=""></td><td>Effacer tous les rapports</td><td>Supprimer tous les <code>detections.json</code> et <code>.csv</code> du dossier (avec confirmation).</td></tr>
+    <tr><td><img class="ui-icon" src="../assets/img/icons/split.png" alt=""></td><td>Séparer les médias avec / sans cible</td><td>Copier les images dans <code>has_target</code> et <code>no_target</code>.</td></tr>
+    <tr><td><img class="ui-icon" src="../assets/img/icons/zoom.png" alt=""></td><td>Loupe</td><td>Loupe sous la souris.</td></tr>
+    <tr><td><img class="ui-icon" src="../assets/img/icons/draw_box.png" alt=""></td><td>Dessiner une boîte englobante</td><td>Encadrer un animal manqué.</td></tr>
+    <tr><td><img class="ui-icon" src="../assets/img/icons/erase_box.png" alt=""></td><td>Supprimer une boîte englobante</td><td>Cliquer sur une boîte pour la supprimer.</td></tr>
   </tbody>
 </table></div>
+<p>Quand la fenêtre est étroite, les boutons masqués sont sous <span class="ui">»</span>.</p>
 
 <h3 id="menus">Menus</h3>
 <div class="table-wrap"><table>
   <thead><tr><th>Menu</th><th>Élément</th><th>Rôle</th></tr></thead>
   <tbody>
-    <tr><td>Fichier</td><td>Importer</td><td>Charger un <code>detections.json</code> existant pour construire un tableau à partir de celui-ci. <a href="#import">En savoir plus</a></td></tr>
-    <tr><td>Fichier</td><td>Quitter</td><td>Fermer Declas.</td></tr>
-    <tr><td>Paramètres</td><td>Apparence</td><td>Thème Clair, Sombre ou Système.</td></tr>
-    <tr><td>Paramètres</td><td>Paramètres d’inférence</td><td>Tâche, modèle, seuils, options vidéo et distance. <a href="#parameters">En savoir plus</a></td></tr>
-    <tr><td>Paramètres</td><td>Étiquettes</td><td>Définir vos propres champs de données. <a href="#tags">En savoir plus</a></td></tr>
-    <tr><td>Paramètres</td><td>Général</td><td>Son de notification, langue et thème. <a href="#settings">En savoir plus</a></td></tr>
-    <tr><td>Modèles</td><td>Extensions</td><td>Parcourir, télécharger et supprimer des modèles d’IA. <a href="#models">En savoir plus</a></td></tr>
-    <tr><td>Modèles</td><td>Publier</td><td>Comment publier votre propre modèle pour Declas. <a href="#publish">En savoir plus</a></td></tr>
+    <tr><td>Fichier</td><td>Importer</td><td>Charger un <code>detections.json</code> pour en construire le tableau.</td></tr>
+    <tr><td>Paramètres</td><td>Paramètres d’inférence</td><td>Tâche, modèle, seuils, vidéo, distance, température. <a href="#parameters">Voir</a></td></tr>
+    <tr><td>Paramètres</td><td>Étiquettes</td><td>Vos propres champs. <a href="#tags">Voir</a></td></tr>
+    <tr><td>Paramètres</td><td>Général, Apparence</td><td>Son, langue, thème. <a href="#settings">Voir</a></td></tr>
+    <tr><td>Modèles</td><td>Extensions</td><td>Télécharger et supprimer des modèles. <a href="#models">Voir</a></td></tr>
+    <tr><td>Modèles</td><td>Publier</td><td>Ajouter votre propre modèle. <a href="#publish">Voir</a></td></tr>
+    <tr><td>Valider</td><td>Nouvel échantillon de validation, Continuer la vérification, Résultats</td><td>Mesurer la précision de l’IA sur vos images. <a href="#validate">Voir</a></td></tr>
+    <tr><td>Aide</td><td>Documentation, Faire un don, Vérifier la version, À propos</td><td>Declas cherche une nouvelle version au démarrage s’il est en ligne.</td></tr>
   </tbody>
 </table></div>
 </section>
 
 <section>
 <h2 id="organise">5. Organiser vos données</h2>
-<p>Declas accepte deux organisations de dossiers. Le choix se fait avec l’option <span class="ui">Exécuter sur le dossier principal</span> dans les <a href="#parameters">paramètres d’inférence</a>. Elle détermine la façon dont les dossiers sont traités et dont le tableau final est rempli.</p>
+<p>L’option <span class="ui">Exécuter sur le dossier principal</span> (<a href="#parameters">Paramètres d’inférence</a>) fixe l’organisation.</p>
 
 <h3 id="single-folder">Mode A : un dossier de médias (« Exécuter sur le dossier principal » coché)</h3>
-<p>Utilisez ce mode quand vos images ne sont pas encore triées, ce qui est le cas habituel en sortie de carte SD. Declas ne traite que les médias situés directement dans le dossier sélectionné.</p>
-<pre class="tree">Survey_2024/
+<p>Images telles que sorties de la carte SD. Sélectionnez le dossier de la station ; Declas traite les médias qu’il contient directement.</p>
+<pre class="tree">Inventaire_2024/
 └── SD30/                <span class="c">← sélectionnez ce dossier</span>
     ├── 10220130.JPG
-    ├── 10260398.JPG
-    ├── 10280600.JPG
     └── …</pre>
-<p>Traitez chaque station en sélectionnant son dossier l’un après l’autre. La colonne <code>species</code> du tableau provient du modèle.</p>
 
 <h3 id="project-mode">Mode B : projet › station › espèce (« Exécuter sur le dossier principal » décoché)</h3>
-<p>Utilisez ce mode quand vos images sont déjà triées en dossiers d’espèces à l’intérieur de chaque station, par exemple après un premier tri manuel. Sélectionnez le dossier du projet : Declas parcourt chaque station et traite, en parallèle, tous les sous-dossiers contenant des médias.</p>
+<p>Images déjà triées par espèce. Sélectionnez le dossier du projet : toutes les stations sont traitées. Le tableau prend <code>station</code> et <code>species</code> dans les noms de dossiers ; le modèle compte les animaux et trouve leurs boîtes.</p>
 <figure class="shot narrow"><img src="../assets/img/structure.webp" width="1000" height="562" loading="lazy" alt="Dossier de projet contenant Station A et Station B, chacune avec un dossier par espèce"><figcaption>Mode projet : un dossier par station, puis un dossier par espèce.</figcaption></figure>
-<p>Dans ce mode, la colonne <code>station</code> du tableau reprend le nom du dossier de station et la colonne <code>species</code> le nom du dossier d’espèce. Le modèle sert à compter les individus et à localiser leurs boîtes.</p>
-<div class="callout warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 21h20z"/><path d="M12 10v4M12 17h.01"/></svg><p>Si vous sélectionnez un dossier contenant directement des images alors que l’option est décochée, Declas affiche <em>« Aucun sous-dossier valide trouvé »</em>. Cochez <span class="ui">Exécuter sur le dossier principal</span>, ou sélectionnez le dossier parent qui contient les dossiers des stations.</p></div>
-<p>Les dossiers nommés <code>detections</code> et <code>frames</code> sont créés par Declas et sont toujours ignorés.</p>
+<p>Sélectionner un dossier d’images dans ce mode donne <em>« Aucun sous-dossier valide trouvé »</em> : cochez <span class="ui">Exécuter sur le dossier principal</span> ou sélectionnez le dossier parent. Les dossiers <code>detections</code> et <code>frames</code> sont toujours ignorés.</p>
 </section>
 
 <section>
 <h2 id="models">6. Extensions de modèles</h2>
-<p>Declas n’est pas livré avec un modèle figé. Les modèles s’installent sous forme d’extensions : de petits paquets contenant un fichier de description et le code pour les exécuter. Leurs poids sont téléchargés une seule fois et conservés sur votre ordinateur.</p>
+<p>Les modèles s’installent comme extensions et restent sur votre ordinateur.</p>
 
 <h3 id="install-model">Installer un modèle</h3>
 <ol class="step-list">
-  <li>Ouvrez <span class="ui">Modèles › Extensions</span>. La fenêtre reste ouverte pendant que vous continuez à travailler dans Declas.</li>
-  <li>Ouvrez l’onglet <span class="ui">Disponibles</span>. Chaque fiche indique la région du modèle, sa taille, son framework, son auteur, sa licence, sa citation et les classes qu’il reconnaît.</li>
-  <li>Utilisez le champ de recherche pour filtrer par nom, région, auteur, tâche ou espèce, par exemple <em>leopard</em> ou <em>Europe</em>.</li>
-  <li>Cliquez sur <span class="ui">Télécharger</span>. Une barre de progression suit le téléchargement ; le bouton devient <span class="ui">Installé ✓</span> une fois terminé.</li>
+  <li>Ouvrez <span class="ui">Modèles › Extensions › Disponibles</span>. Cherchez par nom, région ou espèce.</li>
+  <li>Cliquez sur <span class="ui">Télécharger</span>. Pour supprimer un modèle, utilisez l’onglet <span class="ui">Installés</span>.</li>
 </ol>
 <figure class="shot narrow"><img src="../assets/img/screens/fr/extensions-available.webp" width="1025" height="700" loading="lazy" alt="La fenêtre des extensions, onglet Disponibles, avec MegaDetector 6b installé et MegaDetector 5a"><figcaption>Modèles › Extensions › Disponibles : tous les modèles du registre en ligne sont listés ici.</figcaption></figure>
-<figure class="shot narrow"><img src="../assets/img/screens/fr/extensions-installed.webp" width="1025" height="700" loading="lazy" alt="L’onglet Installés listant quatre extensions installées"><figcaption>Onglet Installés : sélectionnez un modèle et cliquez sur Supprimer la sélection pour le retirer. Les modèles intégrés ne peuvent pas être supprimés.</figcaption></figure>
-<div class="callout tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><p><strong>Quel modèle choisir ?</strong> S’il existe un modèle d’espèces pour votre région, utilisez-le avec <em>Tâche : Classification</em> : il repère et nomme les animaux en une seule passe. Sinon, utilisez <em>MegaDetector 6b</em> avec <em>Tâche : Détection</em> pour séparer animaux, personnes et véhicules des images vides, puis triez les espèces vous-même.</p></div>
+<p>Utilisez un modèle d’espèces de votre région, avec <em>Tâche : Classification</em>. À défaut, <em>MegaDetector 6b</em> avec <em>Tâche : Détection</em> sépare animaux, personnes et véhicules des images vides.</p>
 
 <h3 id="model-list">Modèles disponibles</h3>
-<p>Cette liste est lue en direct depuis le registre utilisé par Declas : elle correspond toujours à ce que vous voyez dans <span class="ui">Modèles › Extensions</span>.</p>
 <div class="table-wrap"><table id="model-table">
   <thead><tr><th>Modèle</th><th>Tâche</th><th>Région</th><th>Classes</th><th>Taille</th><th>Licence</th></tr></thead>
   <tbody>
@@ -267,388 +238,299 @@ chmod +x Declas
   </tbody>
 </table></div>
 <nav class="pager" id="model-pager" aria-label="Pages de la liste des modèles" hidden></nav>
-<p>Les modèles sont créés par leurs auteurs, cités sur chaque fiche. Plusieurs sont sous licence <strong>usage non commercial uniquement</strong> (CC BY-NC) : vérifiez la licence avant toute utilisation commerciale des résultats, et citez le modèle dans vos publications grâce au lien <span class="ui">Citation</span>.</p>
+<p>Plusieurs modèles sont réservés à un usage non commercial (CC BY-NC). Citez le modèle utilisé (lien <span class="ui">Citation</span> sur sa fiche).</p>
 </section>
 
 <section>
 <h2 id="parameters">7. Paramètres d’inférence</h2>
-<p>Ouvrez <span class="ui">Paramètres › Paramètres d’inférence</span> pour choisir ce que Declas exécute et comment. Cliquez sur <span class="ui">Enregistrer</span> pour conserver vos réglages ; ils sont retrouvés à la prochaine ouverture de Declas.</p>
+<p><span class="ui">Paramètres › Paramètres d’inférence</span>, puis <span class="ui">Enregistrer</span>. Les réglages sont conservés.</p>
 <figure class="shot narrow"><img src="../assets/img/screens/fr/inference-parameters.webp" width="780" height="890" loading="lazy" alt="La boîte de dialogue des paramètres d’inférence"><figcaption>Paramètres › Paramètres d’inférence</figcaption></figure>
 <div class="table-wrap"><table>
-  <thead><tr><th>Réglage</th><th>Signification</th><th>Conseil</th></tr></thead>
+  <thead><tr><th>Réglage</th><th>Usage</th></tr></thead>
   <tbody>
-    <tr><td class="ui">Tâche</td><td><em>Détection</em> repère les animaux, les personnes et les véhicules. <em>Classification</em> nomme aussi les espèces.</td><td>Doit correspondre au type de modèle choisi.</td></tr>
-    <tr><td class="ui">Modèle</td><td>L’extension installée à utiliser. Seuls les modèles dont les poids sont téléchargés apparaissent.</td><td>Si la liste indique <em>Aucun modèle installé</em>, voir <a href="#models">Extensions de modèles</a>.</td></tr>
-    <tr><td class="ui">Taille d’image</td><td>Deux nombres, largeur et hauteur, par exemple <code>1920 1440</code>.</td><td>Gardez la valeur par défaut sauf indication contraire de l’auteur du modèle.</td></tr>
-    <tr><td class="ui">Seuil de confiance</td><td>Les détections dont le score est inférieur à cette valeur sont ignorées (de 0 à 1).</td><td>0,55 est un bon point de départ. Baissez-le (0,3 à 0,4) si des animaux sont manqués ; augmentez-le en cas de fausses détections.</td></tr>
-    <tr><td class="ui">Détections maximum</td><td>Le nombre maximal d’objets conservés par image.</td><td>300 suffit largement pour la faune.</td></tr>
-    <tr><td class="ui">Classes d’intérêt</td><td>Cochez les classes ou espèces à conserver. Celles qui sont décochées sont retirées des résultats.</td><td>Décochez <em>person</em> et <em>vehicle</em> pour ne garder que les animaux.</td></tr>
-    <tr><td class="ui">Traiter les vidéos</td><td>Si coché, les vidéos sont analysées en même temps que les images.</td><td>Décochez pour ignorer les vidéos et gagner du temps.</td></tr>
-    <tr><td class="ui">Intervalle d’images</td><td>Pour les vidéos, analyse une image toutes les <em>n</em> images.</td><td>À 30 images par seconde, un intervalle de 30 correspond à une image par seconde. Plus petit, c’est plus complet mais plus lent.</td></tr>
-    <tr><td class="ui">Demi-précision</td><td>Exécute le modèle en précision 16 bits.</td><td>Utile uniquement avec une carte graphique CUDA. Laissez décoché sur processeur.</td></tr>
-    <tr><td class="ui">Exécuter sur le dossier principal</td><td>Coché : traite uniquement le dossier sélectionné. Décoché : organisation projet › station › espèce.</td><td>Voir <a href="#organise">Organiser vos données</a>.</td></tr>
-    <tr><td class="ui">Extraire la température</td><td>Lit la température imprimée sur chaque image après la détection.</td><td>Voir <a href="#temperature">Extraction de la température</a>.</td></tr>
-    <tr><td class="ui">Périphérique</td><td><em>cpu</em>, ou <em>cuda</em> lorsqu’une carte NVIDIA est détectée.</td><td>Choisissez <em>cuda</em> s’il apparaît.</td></tr>
-    <tr><td class="ui">Estimation de distance</td><td>Cochez <span class="ui">Estimer</span>, choisissez le <span class="ui">Modèle de profondeur</span>, puis définissez le champ de vision et les points de référence de chaque station. Le bouton <span class="ui">?</span> explique la méthode.</td><td>Voir <a href="#distance">Estimation de distance</a>.</td></tr>
+    <tr><td class="ui">Tâche</td><td><em>Détection</em> (animal, personne, véhicule) ou <em>Classification</em> (espèces). Doit correspondre au modèle.</td></tr>
+    <tr><td class="ui">Modèle</td><td>Un modèle installé.</td></tr>
+    <tr><td class="ui">Seuil de confiance</td><td>Les détections en dessous sont ignorées. Commencez à 0,55 ; baissez-le si des animaux sont manqués, montez-le pour moins de fausses détections.</td></tr>
+    <tr><td class="ui">Classes d’intérêt</td><td>Décochez les classes à écarter (par exemple personne, véhicule).</td></tr>
+    <tr><td class="ui">Traiter les vidéos, Intervalle d’images</td><td>Analyser les vidéos, une image toutes les <em>n</em> (30 = une par seconde à 30 images/s).</td></tr>
+    <tr><td class="ui">Exécuter sur le dossier principal</td><td>Organisation des dossiers. <a href="#organise">Voir</a></td></tr>
+    <tr><td class="ui">Détection rapide</td><td>Les modèles d’espèces trouvent les animaux avec MegaDetector 6b au lieu de 5 : deux à trois fois plus rapide sur processeur, peut manquer de petits animaux ou des animaux éloignés. Nécessite MegaDetector 6b installé.</td></tr>
+    <tr><td class="ui">Extraire la température</td><td>Lire la température imprimée sur chaque image. <a href="#temperature">Voir</a></td></tr>
+    <tr><td class="ui">Périphérique</td><td>Choisissez <em>cuda</em> s’il apparaît (carte NVIDIA).</td></tr>
+    <tr><td class="ui">Estimation de distance</td><td>Cochez <span class="ui">Estimer</span>, puis remplissez <span class="ui">Stations</span>. <a href="#distance">Voir</a></td></tr>
+    <tr><td class="ui">Taille d’image, Détections maximum, Demi-précision</td><td>Gardez les valeurs par défaut.</td></tr>
   </tbody>
 </table></div>
 </section>
 
 <section>
 <h2 id="run-single">8. Exécuter sur une seule image ou vidéo</h2>
-<p>Pratique pour essayer un modèle ou un seuil avant de traiter tout un inventaire.</p>
-<ol class="step-list">
-  <li>Ouvrez un fichier avec <img class="ui-icon" src="../assets/img/icons/image.png" alt=""> <span class="ui">Sélectionner un média</span>, ou cliquez sur une miniature après avoir sélectionné un dossier.</li>
-  <li>Cliquez sur <img class="ui-icon" src="../assets/img/icons/run.png" alt=""> <span class="ui">Exécuter sur le média affiché</span>. La barre d’état affiche <em>Exécution…</em>, puis <em>Terminé ✅</em>.</li>
-  <li>Le résultat apparaît dans l’onglet <span class="ui">Inférence</span>. Cliquez sur <span class="ui">Afficher</span> pour voir les boîtes.</li>
-</ol>
-<p>Le résultat est enregistré dans le <code>detections.json</code> de ce dossier : vous pourrez construire un tableau à partir de celui-ci plus tard.</p>
+<p>Ouvrez un fichier (<img class="ui-icon" src="../assets/img/icons/image.png" alt=""> <span class="ui">Sélectionner un média</span> ou une miniature), puis <img class="ui-icon" src="../assets/img/icons/run.png" alt=""> <span class="ui">Exécuter sur le média affiché</span>. Le résultat apparaît dans l’onglet <span class="ui">Inférence</span> et est enregistré dans le <code>detections.json</code> du dossier.</p>
 </section>
 
 <section>
 <h2 id="run-batch">9. Exécuter sur des dossiers (traitement par lot)</h2>
-<ol class="step-list">
-  <li>Vérifiez vos réglages dans <span class="ui">Paramètres › Paramètres d’inférence</span>, en particulier <span class="ui">Exécuter sur le dossier principal</span>.</li>
-  <li>Cliquez sur <img class="ui-icon" src="../assets/img/icons/folder.png" alt=""> <span class="ui">Sélectionner un dossier</span> et choisissez un dossier de station (mode A) ou un dossier de projet (mode B).</li>
-  <li>Cliquez sur <img class="ui-icon" src="../assets/img/icons/batch.png" alt=""> <span class="ui">Exécuter sur le(s) dossier(s)</span>.</li>
-</ol>
-<p>Le traitement se déroule en arrière-plan : vous pouvez continuer à naviguer. Le journal affiche chaque dossier au début (<em>🔄 Traitement : SD30</em>, ou <em>🔄 Station : …</em> en mode projet) et à la fin du traitement, et la barre d’état indique <em>Terminé avec succès</em> quand tout est fini. Un son de notification retentit si vous l’avez activé dans les <a href="#settings">paramètres généraux</a>.</p>
-<figure class="shot"><img src="../assets/img/screens/fr/batch-log.webp" width="1560" height="855" loading="lazy" alt="Le journal affichant Traitement : SD28 et le message Terminé avec succès dans la barre d’état"><figcaption>Traitement par lot : le journal (en bas à droite) liste chaque dossier traité ; la barre d’état confirme la fin du traitement.</figcaption></figure>
-<div class="callout tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><p>Relancer un dossier remplace son <code>detections.json</code>. Si vous avez corrigé des résultats à la main, sauvegardez ce fichier avant de relancer.</p></div>
+<p>Sélectionnez le dossier ou le projet (<img class="ui-icon" src="../assets/img/icons/folder.png" alt="">), puis <img class="ui-icon" src="../assets/img/icons/batch.png" alt=""> <span class="ui">Exécuter sur le(s) dossier(s)</span>. La barre d’état indique l’image en cours ; vous pouvez continuer à travailler.</p>
+<ul>
+  <li>Le résultat de chaque image est enregistré dès qu’elle est traitée. Si le traitement s’arrête (Declas fermé, plantage, coupure de courant), relancez le dossier avec les mêmes réglages : il reprend là où il s’est arrêté.</li>
+  <li>Relancer un dossier terminé remplace son <code>detections.json</code>. Sauvegardez-le d’abord si vous avez corrigé des résultats à la main.</li>
+</ul>
 </section>
 
 <section>
 <h2 id="review">10. Vérifier les résultats</h2>
 
 <h3 id="inference-tab">L’onglet Inférence</h3>
-<p>Cliquez sur une miniature et ouvrez l’onglet <span class="ui">Inférence</span>. Declas affiche une fiche par espèce trouvée sur l’image, avec le nom de l’espèce et le nombre d’individus.</p>
+<p>Cliquez sur une miniature : l’onglet <span class="ui">Inférence</span> affiche une fiche par espèce, avec son nombre, et la température si elle a été lue. Les images sans détection sont notées <em>Empty</em>.</p>
 <figure class="shot"><img src="../assets/img/screens/fr/multi-species.webp" width="1560" height="805" loading="lazy" alt="Onglet Inférence avec deux fiches : KobusEllipsiprymnus nombre 3 et SylvicapraGrimmia nombre 1"><figcaption>Deux espèces sur une même image : chacune a sa propre fiche.</figcaption></figure>
-<p>Quand l’extraction de la température est activée, un champ <span class="ui">Température (°C)</span> au-dessus des fiches affiche la valeur lue sur l’image ; vous pouvez la corriger directement (voir <a href="#temperature">Extraction de la température</a>).</p>
-<p>Les images où rien n’a été trouvé sont enregistrées avec l’espèce <em>Empty</em> et un nombre de 0, pour qu’elles figurent quand même dans votre tableau.</p>
 
 <h3 id="view-annotated">Voir les boîtes</h3>
-<p>Cliquez sur <span class="ui">Afficher</span> pour voir la copie annotée de l’image, avec une boîte et un score de confiance pour chaque détection. Ces copies sont enregistrées dans le sous-dossier <code>detections</code> : vos images originales ne sont jamais modifiées.</p>
-<div class="gallery">
-  <figure class="shot"><img src="../assets/img/screens/fr/hyenas.webp" width="1560" height="805" loading="lazy" alt="Trois hyènes tachetées encadrées sur une image infrarouge de nuit"><figcaption>CrocutaCrocuta × 3 : de nuit</figcaption></figure>
-  <figure class="shot"><img src="../assets/img/screens/fr/leopard.webp" width="1560" height="805" loading="lazy" alt="Un léopard encadré dans les hautes herbes"><figcaption>PantheraPardus × 1 : confiance 0,60</figcaption></figure>
-</div>
-<p>Utilisez la <img class="ui-icon" src="../assets/img/icons/zoom.png" alt=""> <span class="ui">Loupe</span> pour agrandir les animaux petits ou éloignés : activez-la, puis survolez l’image.</p>
+<p><span class="ui">Afficher</span> montre l’image avec ses boîtes et leurs scores. Ces copies sont dans le dossier <code>detections</code> ; vos originaux ne sont jamais modifiés. <img class="ui-icon" src="../assets/img/icons/zoom.png" alt=""> <span class="ui">Loupe</span> agrandit les petits animaux.</p>
 
 <h3 id="edit-results">Corriger les espèces et les nombres</h3>
-<ol class="step-list">
-  <li>Saisissez un nouveau nom dans le champ <span class="ui">Espèce</span>, ou modifiez le <span class="ui">Nombre</span>.</li>
-  <li>Cliquez sur <span class="ui">Ajouter une espèce</span> pour ajouter une fiche pour une espèce que le modèle n’a pas signalée.</li>
-  <li>Cliquez sur le bouton <span class="ui">–</span> d’une fiche pour supprimer cette entrée.</li>
-</ol>
-<p>Les modifications sont enregistrées automatiquement dans <code>detections.json</code> au fil de la saisie. Elles seront prises en compte à la prochaine construction du tableau.</p>
+<p>Modifiez l’<span class="ui">Espèce</span> ou le <span class="ui">Nombre</span>, ajoutez une fiche avec <span class="ui">Ajouter une espèce</span>, ou supprimez-en une avec son bouton de suppression. Les modifications sont enregistrées aussitôt. Annuler et Rétablir sont dans la barre d’outils (Ctrl+Z, Ctrl+Y).</p>
 </section>
 
 <section>
 <h2 id="boxes">11. Dessiner et supprimer des boîtes englobantes</h2>
-<p>Quand le modèle manque un animal, ou encadre quelque chose qui n’en est pas un, corrigez-le directement sur l’image.</p>
-<p>Vous pouvez aussi utiliser ces outils pour annoter vos images entièrement à la main, sans lancer aucun modèle d’IA : ouvrez une image, dessinez une boîte autour de chaque animal et saisissez son espèce. C’est utile pour les espèces qu’aucun modèle ne reconnaît encore, ou pour étiqueter des images afin d’entraîner un modèle. La liste d’espèces proposée n’est qu’une suggestion : vous pouvez saisir n’importe quel nom. Les boîtes se dessinent uniquement sur les images, pas sur les vidéos.</p>
-<h4>Ajouter une boîte</h4>
-<ol class="step-list">
-  <li>Cliquez sur <img class="ui-icon" src="../assets/img/icons/draw_box.png" alt=""> <span class="ui">Dessiner une boîte englobante</span>.</li>
-  <li>Tracez un rectangle autour de l’animal.</li>
-  <li>Choisissez ou saisissez l’espèce dans la boîte de dialogue <span class="ui">Nouvelle boîte englobante</span>. Les espèces déjà présentes sur l’image sont proposées en premier, suivies des classes du modèle.</li>
-</ol>
-<h4>Supprimer une boîte erronée</h4>
-<ol class="step-list">
-  <li>Cliquez sur <img class="ui-icon" src="../assets/img/icons/erase_box.png" alt=""> <span class="ui">Supprimer une boîte englobante</span>.</li>
-  <li>Survolez la boîte (elle se met en évidence) puis cliquez dessus.</li>
-</ol>
-<p>Chaque boîte ajoutée ou supprimée met à jour le nombre d’individus et est enregistrée dans <code>detections.json</code> : elle est donc prise en compte dans le rapport. Les fichiers créés par de très anciennes versions de Declas ne peuvent pas être modifiés ainsi.</p>
+<ul>
+  <li>Pour ajouter une boîte, cliquez sur <img class="ui-icon" src="../assets/img/icons/draw_box.png" alt=""> <span class="ui">Dessiner une boîte englobante</span>, encadrez l’animal, choisissez ou saisissez son espèce. Avec l’estimation de distance active, <span class="ui">Estimer la distance</span> la mesure aussi.</li>
+  <li>Pour supprimer une boîte, cliquez sur <img class="ui-icon" src="../assets/img/icons/erase_box.png" alt=""> <span class="ui">Supprimer une boîte englobante</span>, puis cliquez sur la boîte.</li>
+</ul>
+<p>Les nombres se mettent à jour et la modification va dans le rapport. Vous pouvez aussi annoter des images entièrement à la main, sans modèle. Les boîtes se dessinent sur les images, pas sur les vidéos.</p>
 </section>
 
 <section>
 <h2 id="tags">12. Étiquettes personnalisées</h2>
-<p>Les étiquettes permettent de noter vos propres observations pour chaque image ou vidéo : sexe, classe d’âge, comportement, distance mesurée à la main… Elles deviennent des colonnes du tableau final.</p>
+<p>Notez vos propres champs (sexe, âge, comportement…). Chaque étiquette devient une colonne du tableau.</p>
 <h3 id="define-tags">Définir vos étiquettes</h3>
-<ol class="step-list">
-  <li>Ouvrez <span class="ui">Paramètres › Étiquettes</span>.</li>
-  <li>Cliquez sur <span class="ui">Ajouter une étiquette</span>, saisissez le <span class="ui">Nom de l’étiquette</span>, choisissez le <span class="ui">Type de données</span> (<em>Texte</em>, <em>Nombre décimal</em>, <em>Nombre entier</em>, <em>Date</em> ou <em>Oui / Non</em>) et, si besoin, listez des <span class="ui">Valeurs prédéfinies</span>, séparées par des virgules, pour choisir dans une liste.</li>
-  <li>Cliquez sur <span class="ui">Enregistrer</span>.</li>
-</ol>
+<p><span class="ui">Paramètres › Étiquettes</span> › <span class="ui">Ajouter une étiquette</span> : un nom, un type (texte, nombre, date, oui/non) et, pour une liste, des valeurs séparées par des virgules. Cliquez sur <span class="ui">Enregistrer</span>.</p>
 <figure class="shot narrow"><img src="../assets/img/screens/fr/tags-dialog.webp" width="950" height="575" loading="lazy" alt="Boîte de dialogue des étiquettes avec sex de type text, valeurs male et female, et distance_m de type float"><figcaption>Paramètres › Étiquettes : deux étiquettes, <code>sex</code> (male, female) et <code>distance_m</code>.</figcaption></figure>
 <h3 id="fill-tags">Renseigner les étiquettes</h3>
-<p>Ouvrez une image et allez dans l’onglet <span class="ui">Étiquettes personnalisées</span>. Chaque étiquette a son champ ; celles qui ont des valeurs prédéfinies affichent une liste déroulante. Cliquez sur <span class="ui">Ajouter une entrée</span> pour décrire plusieurs individus sur la même image (Entrée 1, Entrée 2…). Les valeurs sont enregistrées automatiquement.</p>
-<figure class="shot"><img src="../assets/img/screens/fr/custom-tags.webp" width="1560" height="805" loading="lazy" alt="Onglet Étiquettes personnalisées avec Entrée 1 : sex male, distance_m vide"><figcaption>Onglet Étiquettes personnalisées : les valeurs d’une image.</figcaption></figure>
-<p>Dans le tableau, une étiquette texte avec des valeurs prédéfinies devient une colonne 0/1 par valeur (par exemple <code>sex_male</code>, <code>sex_female</code>), ce qui facilite l’analyse. Les autres étiquettes gardent une seule colonne avec la valeur saisie. Chaque entrée supplémentaire ajoute une ligne.</p>
-<div class="callout note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><p>Une étiquette nommée <code>distance_m</code> est traitée à part lorsque l’estimation automatique de distance est activée : les valeurs saisies à la main sont ajoutées comme lignes supplémentaires pour les individus non détectés par le modèle, au lieu de remplacer les distances estimées.</p></div>
+<p>Dans l’onglet <span class="ui">Étiquettes personnalisées</span>, remplissez les champs ; <span class="ui">Ajouter une entrée</span> décrit un autre individu de la même image. Une étiquette avec une liste de valeurs donne une colonne 0/1 par valeur (<code>sex_male</code>, <code>sex_female</code>).</p>
 </section>
 
 <section>
 <h2 id="metadata-map">13. Métadonnées et carte</h2>
-<p>L’onglet <span class="ui">Métadonnées</span> liste tout ce que contient le fichier image : position GPS, marque de l’appareil, micrologiciel, date et heure de la prise de vue, exposition, etc.</p>
-<figure class="shot"><img src="../assets/img/screens/fr/metadata.webp" width="1560" height="855" loading="lazy" alt="Onglet Métadonnées affichant les informations GPS (floutées), la marque BUSHNELL et DateTimeOriginal 2020:10:31 12:07:00"><figcaption>Onglet Métadonnées : les coordonnées GPS sont floutées ici pour protéger le site d’inventaire.</figcaption></figure>
-<p>Si l’image contient des coordonnées GPS, cliquez sur <img class="ui-icon" src="../assets/img/icons/globe.png" alt=""> <span class="ui">Afficher sur la carte</span> pour la placer sur une carte interactive dans l’onglet <span class="ui">Carte</span>. En l’absence de données GPS, Declas vous l’indique.</p>
-<p>La date, l’heure et le GPS sont aussi repris dans le tableau. La colonne <code>time_radian</code> donne l’heure de la journée sous forme d’angle entre 0 et 2π, prête pour l’analyse des rythmes d’activité.</p>
-<div class="callout warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 21h20z"/><path d="M12 10v4M12 17h.01"/></svg><p>Avant de partager publiquement des résultats ou des captures d’écran, pensez à retirer ou arrondir les coordonnées des espèces sensibles. Des localisations exactes peuvent aider les braconniers.</p></div>
+<p>L’onglet <span class="ui">Métadonnées</span> montre ce que contient le fichier (GPS, caméra, date et heure). <img class="ui-icon" src="../assets/img/icons/globe.png" alt=""> <span class="ui">Afficher sur la carte</span> place l’image dans l’onglet <span class="ui">Carte</span>. Date, heure et GPS vont dans le tableau ; <code>time_radian</code> donne l’heure du jour sous forme d’angle (0 à 2π) pour l’analyse d’activité.</p>
+<div class="callout warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 21h20z"/><path d="M12 10v4M12 17h.01"/></svg><p>Arrondissez ou retirez les coordonnées des espèces sensibles avant de partager des résultats.</p></div>
 </section>
 
 <section>
 <h2 id="videos">14. Travailler avec des vidéos</h2>
 <ul>
-  <li>Cliquez sur la miniature d’une vidéo pour la lire dans la visionneuse. Utilisez la barre de lecture, ◀◀ / ▶▶ et Lecture/Pause.</li>
-  <li>Quand <span class="ui">Traiter les vidéos</span> est coché, Declas extrait une image toutes les <span class="ui">Intervalle d’images</span> images dans un sous-dossier <code>frames</code> (nommées <code>&lt;vidéo&gt;_f000120.jpg</code>, etc.), exécute le modèle sur chacune et fusionne les résultats dans le <code>detections.json</code> du dossier.</li>
-  <li>Chaque image extraite reçoit sa propre date et heure, calculées à partir de l’heure de début de la vidéo et de la position de l’image. Le GPS est repris du fichier vidéo lorsqu’il en contient.</li>
-  <li>Dans le tableau, les lignes issues de vidéos ont <code>media_type</code> égal à <em>video</em>.</li>
+  <li>Avec <span class="ui">Traiter les vidéos</span> coché, Declas extrait une image toutes les <span class="ui">Intervalle d’images</span> images dans <code>frames/</code> et traite chacune comme une photo. La barre d’état indique l’image en cours.</li>
+  <li>Chaque image extraite reçoit sa propre heure, calculée depuis le début de la vidéo. Dans le tableau, <code>media_type</code> vaut <em>video</em>.</li>
+  <li>Le temps de traitement dépend du nombre d’images : un clip de 60 secondes à l’intervalle 30 donne 61 images.</li>
 </ul>
-<p>Les étiquettes saisies pour une vidéo s’appliquent à ses images lors de la construction du tableau.</p>
 </section>
 
 <section>
 <h2 id="distance">15. Estimation de distance</h2>
-<p>Declas peut estimer la distance entre la caméra et chaque animal détecté, pour l’échantillonnage par distance et l’estimation de densité. Il suit la calibration par points de référence de Shahabaz et al. (2026), qui rapporte une erreur médiane d’environ 12 %.</p>
-<div class="callout note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><p><strong>Chaque station a besoin de points de référence :</strong> 3 endroits fixes au sol ou plus (la base d’un repère, une pierre, le pied d’un tronc) dont vous avez mesuré la distance à la caméra, par exemple avec un mètre ou un télémètre lors de la pose. Les stations sans points de référence n’ont pas de distance.</p></div>
+<p>Declas estime la distance de chaque animal à la caméra, pour l’échantillonnage par distance (CTDS) et le modèle de rencontre aléatoire (REM). Il suit la calibration par points de référence de Shahabaz et al. (2026) : environ 12 % d’erreur médiane dans leur étude.</p>
+<div class="callout note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><p>Chaque station a besoin de 3 points de référence ou plus : des objets fixes qui restent visibles (tronc, piquet laissé en place, rocher), avec la distance mesurée entre l’objectif et l’endroit cliqué. Sans eux, la station reçoit des angles mais pas de distances.</p></div>
+
 <h3 id="distance-setup">Configuration</h3>
 <ol class="step-list">
-  <li>Ouvrez <span class="ui">Paramètres › Paramètres d’inférence</span> et cochez <span class="ui">Estimer</span> sous <span class="ui">Estimation de distance</span>. Le bouton <span class="ui">?</span> résume la méthode.</li>
-  <li>Le <span class="ui">Modèle de profondeur</span> est <em>Depth Anything V2</em>, la configuration la plus précise de l’article. Ses poids (environ 100 Mo) se téléchargent la première fois, ce qui demande une connexion internet une seule fois.</li>
-  <li>Cliquez sur <span class="ui">Champ de vision et points de référence</span>, puis sur <span class="ui">Ajouter une station</span> pour chaque station.</li>
-  <li>Saisissez le nom du dossier de la station et le champ de vision horizontal de sa caméra, en degrés.</li>
-  <li>Cliquez sur <span class="ui">Définir les points…</span>, puis sur <span class="ui">Choisir une image…</span> et prenez une image de cette station.</li>
-  <li>Cliquez sur chaque point de référence là où il touche le sol et saisissez sa distance mesurée en mètres. Ajoutez au moins 3 points, du plus proche au plus lointain ; voir <a href="#reference-points">Choisir les points de référence</a>.</li>
-  <li>Cliquez sur <span class="ui">OK</span>, puis sur <span class="ui">Enregistrer</span>, et lancez la détection comme d’habitude.</li>
+  <li>Dans <span class="ui">Paramètres d’inférence</span>, cochez <span class="ui">Estimer</span>. Le modèle de profondeur (environ 100 Mo) se télécharge la première fois.</li>
+  <li>Cliquez sur <span class="ui">Stations</span>, puis <span class="ui">Ajouter une station</span> : le nom du dossier de la station et le champ de vision horizontal de la caméra en degrés (<span class="ui">FOV</span>, dans le manuel de la caméra).</li>
+  <li>Cliquez sur <span class="ui">Définir les points</span>, <span class="ui">Choisir une image</span> (une image ou une vidéo de la station), puis cliquez sur chaque objet de référence et saisissez sa distance en mètres.</li>
+  <li>Cliquez sur <span class="ui">OK</span>, <span class="ui">Enregistrer</span>, et lancez le dossier. S’il a déjà des résultats, Declas passe directement aux distances.</li>
 </ol>
 <figure class="shot narrow"><img src="../assets/img/screens/fr/fov-dialog.webp" width="975" height="625" loading="lazy" alt="Boîte de dialogue des stations avec trois stations, leur champ de vision et un bouton Définir les points pour chacune"><figcaption>Champ de vision et points de référence : une ligne par station.</figcaption></figure>
 <figure class="shot"><img src="../assets/img/screens/fr/reference-points.webp" width="1125" height="800" loading="lazy" alt="Fenêtre des points de référence affichant une image de la station SD30, prête pour placer les points"><figcaption>Points de référence de la station SD30 : cliquez sur un objet mesuré, puis saisissez sa distance. Il faut au moins 3 points.</figcaption></figure>
-<p>L’estimation de distance démarre automatiquement après la détection. Si un dossier possède déjà un <code>detections.json</code>, Declas saute la détection et passe directement à l’estimation de distance.</p>
 
 <h3 id="fov">Stations et champ de vision</h3>
 <ul>
-  <li>Le nom de la station doit correspondre au nom du dossier : le dossier sélectionné en mode A, ou le dossier de station en mode B (sans tenir compte des majuscules). Une seule ligne s’applique à toutes les stations.</li>
-  <li>Le champ de vision transforme la profondeur en vraie distance en ligne droite, y compris pour les animaux près des bords de l’image. Vous le trouverez dans le manuel de la caméra (souvent entre 40° et 60°). Sans lui, la profondeur calibrée sert de distance.</li>
-  <li>Pour remplir de nombreuses stations d’un coup, cliquez sur <span class="ui">Importer un CSV</span> avec une ligne par station et les colonnes <code>station</code> et <code>fov</code>, puis définissez les points de chaque station.</li>
+  <li>Le nom de la station doit être celui du dossier (mode A) ou du dossier de la station (mode B). Une seule ligne s’applique à toutes les stations.</li>
+  <li>Pour beaucoup de stations, utilisez <span class="ui">Importer un CSV</span> avec les colonnes <code>station</code>, <code>fov</code> et, au besoin, <code>country</code>.</li>
+  <li>Si la caméra a bougé, replacez les points.</li>
 </ul>
-<pre data-lang="CSV"><code class="language-plaintext">station,fov
-SD25,52
-SD28,52
-SD30,48</code></pre>
-<p>Les points de référence sont des positions dans l’image : ils restent valables pour toutes les images de la station tant que la caméra n’a pas bougé. Si elle a bougé, définissez-les à nouveau.</p>
+
+<h3 id="station-country">Pays de chaque station (SpeciesNet)</h3>
+<p>Choisissez le <span class="ui">Pays</span> de la station dans le tableau des stations : SpeciesNet ne garde alors que les animaux présents dans ce pays. Quand l’espèce la plus probable n’y vit pas, la réponse remonte à son genre, sa famille, son ordre ou sa classe. Le bouton <span class="ui">Stations</span> apparaît dès que SpeciesNet est choisi. Quelques espèces sauvages sont autorisées partout dans la liste de SpeciesNet (grizzly, dindon sauvage) : vérifiez-les à la relecture.</p>
 
 <h3 id="reference-points">Choisir les points de référence</h3>
-<p>Declas relit chaque point de référence dans toutes les images de la station, à la même position dans l’image. Un point ne fonctionne donc que si ce que vous cliquez reste à la même distance dans toutes les images.</p>
+<p>Declas relit chaque point sur toutes les images, au même endroit. Un point ne fonctionne que si ce qui s’y trouve ne change pas.</p>
 <ul>
-  <li><strong>Cliquez là où l’objet touche le sol.</strong> Le sol reste en place à cet endroit, donc un repère peut être retiré après la photo de référence. Un repère tenu au-dessus du sol, non : une fois retiré, le même endroit montre le fond derrière lui.</li>
-  <li><strong>Évitez les objets fins.</strong> Declas lit la profondeur dans un petit disque autour de chaque clic, environ 1 % de la largeur de l’image. Sur un piquet ou une branche fine, le disque tombe surtout sur le fond derrière ; la base d’un repère ou une pierre donne une lecture fiable.</li>
-  <li><strong>Saisissez la distance entre l’objectif de la caméra et le point cliqué.</strong> Un mètre posé au sol donne la distance horizontale, mais l’objectif est au-dessus du sol. Pour les points proches, saisissez √(distance au sol² + hauteur de la caméra²) : avec la caméra à 0,8 m, un point à 1 m au sol est à 1,28 m de l’objectif. Au-delà d’environ 5 m, la différence est négligeable.</li>
-  <li><strong>Répartissez les points du plus proche au plus lointain, et sur toute l’image.</strong> Cela compte plus que leur nombre. Les animaux plus proches ou plus lointains que tous les points reçoivent quand même une distance, marquée <code>extrapolated</code>.</li>
-  <li><strong>Marquez le sol visible le plus proche.</strong> Un point près du bas de l’image étend la calibration aux animaux proches de la caméra. Pour voir le sol plus près de la caméra, inclinez-la légèrement vers le bas lors de la pose.</li>
-  <li><strong>Évitez la bande d’informations imprimée</strong> (date, heure, température). Elle ne fait pas partie de la scène, et un point placé dessus n’est pas utilisé.</li>
-  <li><strong>Préférez des endroits où les animaux passent rarement.</strong> Un point couvert par un animal est ignoré pour cette image ; les points à côté de l’animal restent utilisés.</li>
+  <li>Choisissez des objets fixes qui restent visibles : troncs, piquets laissés en place, rochers. Un point n’a pas besoin d’être au sol. Évitez le sol que l’herbe couvrira, les repères retirés, les branches, le feuillage et les piquets fins.</li>
+  <li>Mesurez depuis l’objectif jusqu’à l’endroit cliqué. Pour les points à moins de 5 m environ, prenez √(distance horizontale² + différence de hauteur²) : à 1 m et 0,8 m plus bas, cela donne 1,28 m.</li>
+  <li>Répartissez les points du proche au lointain (par exemple 2, 5, 8, 12 m), dont un près de la caméra.</li>
+  <li>Cliquez au milieu de l’objet. Le cercle montre la zone lue (0,5 % de la largeur de l’image).</li>
+  <li>Évitez la bande d’informations imprimée et les endroits où les animaux passent souvent.</li>
 </ul>
 
 <h3 id="how-distance">Comment la distance est calculée</h3>
-<p>Un modèle de profondeur seul ne donne qu’une profondeur <em>relative</em> : il indique quelles parties de l’image sont plus proches que d’autres, mais pas de combien de mètres. Declas convertit cette profondeur relative en mètres à l’aide des points de référence de la station, selon Shahabaz et al. (2026). La méthode compte cinq étapes.</p>
-<p>Dans toute la suite, une image mesure \(W\) pixels de large et \(H\) pixels de haut, et \(\varphi\) est le champ de vision horizontal de la caméra. Un pixel situé à la colonne \(x\) et à la ligne \(y\) est repéré par rapport au centre de l’image par \(u = x - W/2\) (horizontalement) et \(v = y - H/2\) (verticalement).</p>
-
-<h4>1. Focale</h4>
-<p>La focale \(f\), exprimée en pixels, relie une position dans l’image à une direction dans la scène :</p>
-\[ f = \frac{W/2}{\tan(\varphi/2)} \]
-
-<h4>2. De la profondeur à la distance</h4>
-<p>La profondeur \(Z\) d’un point se mesure le long de l’axe de la caméra. La distance en ligne droite \(d\) entre l’objectif et ce point est plus grande dès que le point s’écarte du centre de l’image :</p>
-\[ d = Z \, k(u, v), \qquad k(u, v) = \sqrt{1 + \frac{u^2 + v^2}{f^2}} \]
-<p>Sans champ de vision, Declas prend \(k = 1\) et utilise la profondeur comme distance.</p>
-
-<h4>3. Calibration avec les points de référence</h4>
-<p>Le modèle de profondeur renvoie une disparité relative \(D\) pour chaque pixel. La disparité est l’inverse de la profondeur, mais seulement à une échelle \(s\) et un décalage \(t\) près, inconnus et variables d’une image à l’autre :</p>
-\[ \frac{1}{Z} = s \, D + t \]
-<p>Chaque point de référence \(i\) visible dans l’image fournit une équation. Sa disparité \(D_i\) est la médiane de \(D\) dans un petit disque autour du point, de rayon égal à 1 % de la largeur de l’image ; les pixels couverts par un animal ou par la bande d’informations imprimée sont exclus. Sa distance mesurée \(d_i\) donne l’inverse de sa profondeur grâce à l’étape 2, \(1/Z_i = k_i / d_i\). L’échelle et le décalage sont alors les valeurs qui s’ajustent le mieux à l’ensemble des points, au sens des moindres carrés :</p>
-\[ (\hat{s}, \hat{t}) = \operatorname*{arg\,min}_{s,\,t} \; \sum_i \left( s \, D_i + t - \frac{k_i}{d_i} \right)^2 \]
-<p>Avec deux inconnues, il faut au moins deux points ; davantage de points, répartis du plus proche au plus lointain, rendent l’ajustement plus stable. Chaque pixel de l’image a alors une profondeur en mètres, \(Z = 1 / (\hat{s} D + \hat{t})\).</p>
-
-<h4>4. Distance de l’animal</h4>
-<p>Dans chaque boîte de détection, Declas sépare l’animal du fond situé derrière lui grâce au seuil d’Otsu appliqué à la disparité, l’animal étant la partie la plus proche. La profondeur de l’animal \(Z_a\) est la médiane des profondeurs sur ses pixels, et \((u_a, v_a)\) est le centre de ces pixels. Sa distance à l’objectif, donnée dans <code>distance_m</code>, vaut</p>
-\[ d_a = Z_a \, k(u_a, v_a) \]
-
-<h4>5. Angle et position</h4>
-<p>La même géométrie donne l’angle horizontal \(\theta\) de l’animal par rapport à l’axe de la caméra, et sa position \((x, y)\) vue de dessus :</p>
-\[ \theta = \arctan\frac{u_a}{f}, \qquad x = Z_a \, \frac{u_a}{f}, \qquad y = Z_a \]
-<p>L’angle, donné dans <code>angle_deg</code>, est négatif à gauche de l’axe et positif à droite, selon la convention du champ Camtrap DP <code>individualPositionAngle</code>. La position est donnée dans <code>x_m</code> (sur le côté) et <code>y_m</code> (vers l’avant, le long de l’axe), de sorte que \(\tan\theta = x / y\).</p>
-
-<div class="callout tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><p><strong>Exemple.</strong> Une image de 2048 × 1440 pixels prise avec un champ de vision de 40° a une focale \(f = 1024 / \tan 20^\circ \approx 2813\) px. Un animal centré au pixel (1536, 900) se trouve à \(u_a = 512\) et \(v_a = 180\), d’où \(k \approx 1{,}018\). Si sa profondeur calibrée est \(Z_a = 5{,}00\) m, sa distance à l’objectif est de 5,09 m, son angle vaut \(\arctan(512/2813) \approx +10{,}3^\circ\) (à droite), et sa position est \(x = 0{,}91\) m, \(y = 5{,}00\) m.</p></div>
-
-<p>Chaque individu reçoit une valeur <code>distance_m</code>, et la colonne <code>distance_method</code> indique comment elle a été obtenue :</p>
+<p>Le modèle de profondeur ne donne qu’une profondeur relative ; les points de référence la convertissent en mètres, sur chaque image. L’image fait \(W\) pixels de large, \(\varphi\) est le champ de vision, et un pixel est situé à \(u = x - W/2\), \(v = y - H/2\) du centre.</p>
+<p>La focale \(f\) convertit la profondeur \(Z\) en distance \(d\) depuis l’objectif :</p>
+\[ f = \frac{W/2}{\tan(\varphi/2)}, \qquad d = Z \, k, \qquad k = \sqrt{1 + \frac{u^2 + v^2}{f^2}} \]
+<p>La disparité \(D\) du modèle est liée à la profondeur \(Z\) par une échelle \(s\) et un décalage \(t\) inconnus, qui changent d’une image à l’autre. Ils sont ajustés sur les points de référence \(i\) visibles dans l’image (moindres carrés) :</p>
+\[ \frac{1}{Z} = s \, D + t, \qquad (\hat{s}, \hat{t}) = \operatorname*{arg\,min}_{s,\,t} \sum_i \left( s \, D_i + t - \frac{k_i}{d_i} \right)^2 \]
+<p>Dans la boîte, l’animal est séparé du fond (seuil d’Otsu) ; \(Z_a\) est la profondeur médiane de ses pixels, centrés en \((u_a, v_a)\) :</p>
+\[ d_a = Z_a \, k(u_a, v_a), \qquad \theta = \arctan\frac{u_a}{f}, \qquad x = Z_a \frac{u_a}{f}, \qquad y = Z_a \]
+<p>\(d_a\) est <code>distance_m</code> ; \(\theta\) est <code>angle_deg</code> (négatif à gauche, comme <code>individualPositionAngle</code> de Camtrap DP) ; \(x, y\) sont <code>x_m</code>, <code>y_m</code>. L’angle ne demande que le champ de vision : il est donné même sans distance.</p>
 <div class="table-wrap"><table>
   <thead><tr><th>distance_method</th><th>Signification</th></tr></thead>
   <tbody>
-    <tr><td><code>calibrated</code></td><td>Distance calculée avec les points de référence de la station, dans l’intervalle de leurs distances.</td></tr>
-    <tr><td><code>extrapolated</code></td><td>L’animal est plus proche ou plus lointain que tous les points utilisés : la distance est moins sûre.</td></tr>
-    <tr><td><code>below_d_min</code></td><td>La boîte de l’animal atteint le bas de l’image : ses pattes sont hors cadre et il est plus proche que le sol visible le plus proche (<code>d_min_m</code>). Une distance est quand même donnée, par extrapolation.</td></tr>
-    <tr><td><code>no_reference_points</code></td><td>Aucun point de référence pour cette station : pas de distance.</td></tr>
-    <tr><td><code>calibration_failed</code></td><td>Moins de 2 points utilisables sur cette image, ou ajustement non fiable : pas de distance.</td></tr>
+    <tr><td><code>calibrated</code></td><td>Dans l’intervalle des points de référence.</td></tr>
+    <tr><td><code>extrapolated</code></td><td>Plus proche ou plus loin que tous les points : moins sûr.</td></tr>
+    <tr><td><code>below_d_min</code></td><td>La boîte touche le bas de l’image (pattes hors champ) : extrapolé.</td></tr>
+    <tr><td><code>no_reference_points</code></td><td>Pas de points pour la station : pas de distance.</td></tr>
+    <tr><td><code>calibration_failed</code></td><td>Moins de 2 points utilisables sur l’image, ou ajustement non fiable : pas de distance.</td></tr>
+    <tr><td><code>reference_image_differs</code></td><td>Points placés sur une image d’un autre format (une photo pour une vidéo) : pas de distance. Placez-les sur la vidéo.</td></tr>
   </tbody>
 </table></div>
-<p>Dans le tableau, une image avec des distances, ou dont la calibration a échoué, donne une ligne par individu (nombre = 1), chacune avec sa propre distance.</p>
-<div class="callout note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><p>Méthode : Shahabaz, A., Toczydłowska, J., Gula, R., Theuerkauf, J., Sarkar, S. (2026). From relative to metric: Calibrating AI-based monocular depth learning models for distance sampling in wildlife monitoring applications. <em>Ecological Informatics</em> 96, 103846. <a href="https://doi.org/10.1016/j.ecoinf.2026.103846" target="_blank" rel="noopener">https://doi.org/10.1016/j.ecoinf.2026.103846</a></p></div>
-<figure class="shot narrow"><img src="../assets/img/screens/fr/distance-help.webp" width="625" height="393" loading="lazy" alt="Fenêtre d’aide expliquant l’estimation des distances, avec la référence de l’article"><figcaption>Le bouton ? : la méthode en bref, avec la référence.</figcaption></figure>
+<p>Dans le tableau, chaque animal qui a une distance ou un angle a sa propre ligne.</p>
+
+<h3 id="speed">Vitesse de chaque animal</h3>
+<p>À la construction du tableau, les images d’une même station et d’une même espèce espacées de moins de 60 s forment une séquence (<code>sequence_id</code>). Chaque animal est suivi d’image en image par sa position la plus proche (<code>individual</code>), et sa vitesse est la longueur de son trajet divisée par le temps entre sa première et sa dernière position :</p>
+\[ v = \frac{\sum_i \sqrt{(x_{i+1}-x_i)^2 + (y_{i+1}-y_i)^2}}{t_{\text{dernière}} - t_{\text{première}}} \]
+<p>Il faut des positions sur au moins deux images prises à des secondes différentes. L’heure des photos est à la seconde près : les séquences longues donnent de meilleures vitesses.</p>
+
+<h3 id="speed-video">Utiliser la vidéo pour la vitesse</h3>
+<p>La vidéo est meilleure pour la vitesse : l’heure de chaque image est connue à une fraction de seconde près, et un passage donne de nombreuses positions.</p>
+<ul>
+  <li>Réglez l’<span class="ui">Intervalle d’images</span> sur la moitié de la cadence (15 à 30 images/s) : deux positions par seconde.</li>
+  <li>Placez les points de référence sur une vidéo de la station, pas sur une photo : le cadrage diffère.</li>
+  <li>Le champ de vision en mode vidéo peut différer du mode photo.</li>
+</ul>
 </section>
 
 <section>
 <h2 id="temperature">16. Extraction de la température</h2>
-<p>La plupart des pièges photographiques impriment la température sur le bandeau d’information de chaque image, sans l’enregistrer dans le fichier. Declas peut la lire : chaque ligne de votre tableau reçoit alors la température au moment du déclenchement.</p>
-<ol class="step-list">
-  <li>Ouvrez <span class="ui">Paramètres › Paramètres d’inférence</span>, cochez <span class="ui">Extraire la température</span> et cliquez sur <span class="ui">Enregistrer</span>.</li>
-  <li>Lancez la détection sur une image ou un dossier. La température est lue ensuite. La première fois, Declas propose de télécharger ses modèles de lecture de texte (environ 16 Mo, une seule fois).</li>
-  <li>Vérifiez le résultat dans l’onglet <span class="ui">Inférence</span> : le champ <span class="ui">Température (°C)</span> affiche la valeur lue sur l’image. Corrigez-la si besoin ; vos corrections sont conservées si la température est relue.</li>
-</ol>
-<figure class="shot"><img src="../assets/img/screens/fr/results-inference.webp" width="1560" height="855" loading="lazy" alt="Onglet Inférence affichant Température 38 au-dessus de la fiche espèce, pour une image dont le bandeau indique 101°F 38°C"><figcaption>Température lue sur le bandeau d’information : « 101°F 38°C » donne 38 °C.</figcaption></figure>
+<p>Cochez <span class="ui">Extraire la température</span> dans les paramètres d’inférence. Après la détection, Declas lit la température imprimée sur chaque image (°C ou °F, convertis en °C) ; la première fois, il télécharge son lecteur de texte (environ 16 Mo). La valeur apparaît dans l’onglet <span class="ui">Inférence</span>, où vous pouvez la corriger.</p>
 <ul>
-  <li>Les degrés Celsius, Fahrenheit ou les deux sont reconnus ; les Fahrenheit sont convertis en °C.</li>
-  <li>Si le fichier image contient déjà une température (EXIF), cette valeur est utilisée en priorité.</li>
-  <li>Pour une vidéo, la température est lue sur la première image.</li>
-  <li>Si Declas ne trouve pas le bandeau d’information sur les images d’un modèle de caméra, il vous demande de tracer une fois un rectangle autour. Ce rectangle sert ensuite pour toutes les images de ce modèle de caméra.</li>
+  <li>Une température enregistrée dans le fichier (EXIF) est utilisée en priorité. Pour une vidéo, la première image est lue.</li>
+  <li>Si la bande d’informations n’est pas trouvée pour un modèle de caméra, Declas vous demande de la dessiner une fois.</li>
 </ul>
-<p>Le tableau reçoit trois colonnes : <code>temperature_c</code>, <code>ocr_raw_text</code> (le texte lu sur le bandeau, pour vérification) et <code>ocr_flag</code>, qui signale les lectures à vérifier :</p>
+<p>Le tableau reçoit <code>temperature_c</code>, <code>ocr_raw_text</code> (texte lu) et <code>ocr_flag</code> (à vérifier) :</p>
 <div class="table-wrap"><table>
   <thead><tr><th>ocr_flag</th><th>Signification</th></tr></thead>
   <tbody>
-    <tr><td><code>no_temperature</code></td><td>Aucune température trouvée dans le texte lu.</td></tr>
-    <tr><td><code>c_f_mismatch</code></td><td>°C et °F sont imprimés mais diffèrent de plus de 1 °C ; la valeur en °C est conservée.</td></tr>
-    <tr><td><code>out_of_range</code></td><td>En dehors de −10 °C à 60 °C.</td></tr>
-    <tr><td><code>jump</code></td><td>Plus de 15 °C d’écart avec l’image précédente de la même caméra.</td></tr>
-    <tr><td><code>no_strip</code></td><td>Le bandeau d’information est introuvable.</td></tr>
-    <tr><td><code>unreadable</code></td><td>L’image n’a pas pu être lue.</td></tr>
+    <tr><td><code>no_temperature</code></td><td>Aucune température dans le texte lu.</td></tr>
+    <tr><td><code>c_f_mismatch</code></td><td>°C et °F diffèrent de plus de 1 °C ; °C est gardé.</td></tr>
+    <tr><td><code>out_of_range</code></td><td>Hors de −10 à 60 °C.</td></tr>
+    <tr><td><code>digit_misread</code></td><td>Une lettre touche le nombre : un chiffre peut être faux.</td></tr>
+    <tr><td><code>jump</code></td><td>Plus de 15 °C d’écart avec l’image précédente de la caméra prise dans l’heure.</td></tr>
+    <tr><td><code>no_strip</code>, <code>unreadable</code></td><td>Bande non trouvée, ou image illisible.</td></tr>
   </tbody>
 </table></div>
-<p>Le signalement disparaît quand vous corrigez la température à la main.</p>
+<p>Corriger une valeur efface son signalement.</p>
 </section>
 
 <section>
 <h2 id="split">17. Séparer les images vides</h2>
-<p>Les pièges photographiques produisent beaucoup d’images vides (vent, herbes, soleil). Après avoir exécuté un modèle, cliquez sur <img class="ui-icon" src="../assets/img/icons/split.png" alt=""> <span class="ui">Séparer les médias avec / sans cible</span>. Dans chaque dossier traité, Declas crée :</p>
-<ul>
-  <li><code>has_target/</code> : les copies des images avec au moins une détection,</li>
-  <li><code>no_target/</code> : les copies des images où rien n’a été trouvé.</li>
-</ul>
-<figure class="shot"><img src="../assets/img/screens/fr/after-split.webp" width="1560" height="805" loading="lazy" alt="L’arborescence montrant les dossiers detections, has_target et no_target"><figcaption>Après la séparation : <code>has_target</code> et <code>no_target</code> apparaissent à côté de <code>detections</code>.</figcaption></figure>
-<p>Les images sont <strong>copiées</strong>, pas déplacées : les originaux restent à leur place. Cela double l’espace disque occupé par ces images.</p>
+<p>Après un traitement, <img class="ui-icon" src="../assets/img/icons/split.png" alt=""> <span class="ui">Séparer les médias avec / sans cible</span> copie les images dans <code>has_target/</code> (détection) et <code>no_target/</code> (rien trouvé) dans chaque dossier. Les originaux restent en place ; les copies prennent de la place sur le disque.</p>
 </section>
 
 <section>
-<h2 id="table">18. Construire le tableau (export CSV)</h2>
+<h2 id="validate">18. Valider l’IA sur vos images</h2>
+<p>La précision publiée d’un modèle vient des images d’autres personnes. Le menu <span class="ui">Valider</span> la mesure sur <em>les vôtres</em>, avec des intervalles de confiance à 95 % publiables.</p>
+<h3 id="validate-steps">Mesurer la précision</h3>
 <ol class="step-list">
-  <li>Sélectionnez le dossier (mode A) ou le projet (mode B) traité.</li>
-  <li>Cliquez sur <img class="ui-icon" src="../assets/img/icons/table.png" alt=""> <span class="ui">Construire le tableau</span>.</li>
-  <li>Un message indique où le fichier a été enregistré : <code>&lt;tâche&gt;_AAAAMMJJ_HHMMSS.csv</code> (par exemple <code>classification_20261011_211359.csv</code>) dans le dossier sélectionné. Les tableaux précédents ne sont jamais écrasés.</li>
+  <li>Traitez d’abord le dossier, idéalement avec un seuil bas (0,1), pour pouvoir comparer tous les seuils ensuite.</li>
+  <li><span class="ui">Valider › Nouvel échantillon de validation</span> : choisissez la taille de l’échantillon (la taille proposée donne ±5 %).</li>
+  <li>Étiquetez chaque image (étiquette et nombre, ou <span class="ui">Vide</span>). La réponse de l’IA est masquée par défaut, pour ne pas vous influencer.</li>
+  <li>Arrêtez quand vous voulez : <span class="ui">Continuer la vérification</span> reprend. Les résultats s’ouvrent à la fin ; <span class="ui">Valider › Résultats</span> les rouvre.</li>
 </ol>
-<p>Voici les premières lignes d’un vrai tableau construit à partir de la station SD30 (chemins raccourcis, coordonnées masquées, certaines colonnes omises) :</p>
-<div class="table-wrap"><table>
-  <thead><tr><th>media</th><th>media_type</th><th>species</th><th>count</th><th>latitude</th><th>longitude</th><th>altitude</th><th>make</th><th>date</th><th>time</th><th>time_radian</th><th>temperature_c</th><th>distance_m</th><th>distance_method</th></tr></thead>
-  <tbody>
-    <tr><td>10220130</td><td>image</td><td>SylvicapraGrimmia</td><td>1</td><td>•••</td><td>•••</td><td>184.0</td><td>BUSHNEL</td><td>2020:10:22</td><td>07:27:17</td><td>1.952</td><td>23.0</td><td></td><td></td></tr>
-    <tr><td>10260398</td><td>image</td><td>HippopotamusAmphibious</td><td>1</td><td>•••</td><td>•••</td><td>0.0</td><td>BUSHNEL</td><td>2020:10:26</td><td>02:37:32</td><td>0.687</td><td>23.0</td><td></td><td></td></tr>
-    <tr><td>10270578</td><td>image</td><td>Empty</td><td>0</td><td>•••</td><td>•••</td><td>209.0</td><td>BUSHNEL</td><td>2020:10:27</td><td>12:45:15</td><td>3.339</td><td>36.0</td><td></td><td></td></tr>
-    <tr><td>10280600</td><td>image</td><td>KobusEllipsiprymnus</td><td>3</td><td>•••</td><td>•••</td><td>205.0</td><td>BUSHNEL</td><td>2020:10:28</td><td>10:56:20</td><td>2.864</td><td>32.0</td><td></td><td></td></tr>
-  </tbody>
-</table></div>
+<h3 id="validate-results">Lire les résultats</h3>
+<ul>
+  <li>Pour chaque étiquette, la précision (quand l’IA donne cette étiquette, combien de fois elle a raison) et rappel (parmi les images qui la montrent, combien l’IA en a trouvé), avec le F1.</li>
+  <li>Les étiquettes que l’IA confond, la justesse des nombres et la courbe des seuils (le seuil recommandé a le meilleur F1).</li>
+  <li><span class="ui">Comparer un autre modèle</span> teste un autre modèle installé sur les mêmes images.</li>
+</ul>
+<p>Les réponses sont enregistrées dans <code>validation.json</code> ; <code>detections.json</code> n’est pas modifié.</p>
+</section>
+
+<section>
+<h2 id="table">19. Construire le tableau (export CSV)</h2>
+<p>Sélectionnez le dossier ou le projet traité, puis <img class="ui-icon" src="../assets/img/icons/table.png" alt=""> <span class="ui">Construire le tableau</span>. Le fichier <code>&lt;tâche&gt;_AAAAMMJJ_HHMMSS.csv</code> est enregistré dans ce dossier ; les anciens tableaux sont conservés. Il s’ouvre dans Excel, LibreOffice, R ou Python.</p>
 
 <h3 id="csv-columns">Description des colonnes</h3>
-<p>Les noms de colonnes restent en anglais, quelle que soit la langue de l’interface, pour que vos scripts d’analyse fonctionnent partout.</p>
 <div class="table-wrap"><table>
   <thead><tr><th>Colonne</th><th>Contenu</th></tr></thead>
   <tbody>
-    <tr><td><code>media_path</code></td><td>Chemin complet de l’image (ou de l’image extraite d’une vidéo).</td></tr>
-    <tr><td><code>media</code></td><td>Nom du fichier sans extension.</td></tr>
-    <tr><td><code>media_type</code></td><td><em>image</em> ou <em>video</em>.</td></tr>
-    <tr><td><code>category</code></td><td>Classe renvoyée par le modèle (ou <em>Empty</em>).</td></tr>
-    <tr><td><code>species</code></td><td>Nom de l’espèce. En mode projet (B), le nom du dossier d’espèce.</td></tr>
-    <tr><td><code>station</code></td><td>Mode projet (B) uniquement : le nom du dossier de station.</td></tr>
-    <tr><td><code>count</code></td><td>Nombre d’individus de cette espèce sur l’image (1 par ligne lorsque des distances sont présentes).</td></tr>
-    <tr><td><code>latitude</code>, <code>longitude</code>, <code>altitude</code></td><td>Position GPS du fichier, si disponible.</td></tr>
-    <tr><td><code>make</code>, <code>model</code></td><td>Marque et modèle de l’appareil, d’après le fichier.</td></tr>
-    <tr><td><code>date</code>, <code>time</code></td><td>Date et heure de la prise de vue (<code>AAAA:MM:JJ</code>, <code>HH:MM:SS</code>).</td></tr>
-    <tr><td><code>time_radian</code></td><td>Heure de la journée sous forme d’angle de 0 à 2π (00:00 = 0, 12:00 = π).</td></tr>
-    <tr><td><code>distance_method</code></td><td>Comment la distance a été obtenue : <em>calibrated</em>, <em>extrapolated</em>, <em>below_d_min</em>, <em>no_reference_points</em> ou <em>calibration_failed</em> (voir <a href="#how-distance">Comment la distance est calculée</a>).</td></tr>
-    <tr><td><code>temperature_c</code></td><td>Température au déclenchement, en °C (EXIF ou lue sur le bandeau d’information).</td></tr>
-    <tr><td><code>ocr_raw_text</code></td><td>Texte lu sur le bandeau d’information.</td></tr>
-    <tr><td><code>ocr_flag</code></td><td>Lecture de température à vérifier (voir <a href="#temperature">Extraction de la température</a>).</td></tr>
-    <tr><td><code>distance_m</code></td><td>Distance estimée entre l’objectif de la caméra et l’animal, en mètres (vide si elle n’a pas été calculée).</td></tr>
-    <tr><td><code>d_min_m</code></td><td>Distance jusqu’au sol visible le plus proche dans l’image de référence de la station, en mètres.</td></tr>
-    <tr><td><code>angle_deg</code></td><td>Angle horizontal entre l’axe de la caméra et l’animal, en degrés : négatif à gauche, 0 droit devant, positif à droite. Nécessite le champ de vision.</td></tr>
-    <tr><td><code>x_m</code>, <code>y_m</code></td><td>Position de l’animal vue de dessus, en mètres : <code>x_m</code> sur le côté (négatif à gauche), <code>y_m</code> vers l’avant, le long de l’axe de la caméra. Nécessite le champ de vision.</td></tr>
-    <tr><td><em>vos étiquettes</em></td><td>Une colonne par étiquette, ou une colonne 0/1 par valeur prédéfinie (<code>sex_male</code>, <code>sex_female</code>…).</td></tr>
+    <tr><td><code>media_path</code>, <code>media</code>, <code>media_type</code></td><td>Chemin, nom du fichier, et <em>image</em> ou <em>video</em>.</td></tr>
+    <tr><td><code>category</code>, <code>species</code></td><td>Classe du modèle et nom de l’espèce (dossier d’espèce en mode B).</td></tr>
+    <tr><td><code>station</code></td><td>Dossier de la station (mode B).</td></tr>
+    <tr><td><code>count</code></td><td>Nombre d’individus (1 par ligne quand chaque animal a sa ligne).</td></tr>
+    <tr><td><code>latitude</code>, <code>longitude</code>, <code>altitude</code>, <code>make</code>, <code>model</code></td><td>Depuis le fichier, si présents.</td></tr>
+    <tr><td><code>date</code>, <code>time</code>, <code>time_radian</code></td><td>Moment de la prise de vue ; heure du jour en angle (0 à 2π).</td></tr>
+    <tr><td><code>temperature_c</code>, <code>ocr_raw_text</code>, <code>ocr_flag</code></td><td>Température. <a href="#temperature">Voir</a></td></tr>
+    <tr><td><code>distance_m</code>, <code>distance_method</code>, <code>d_min_m</code></td><td>Distance de l’objectif à l’animal (m), façon de l’obtenir, sol visible le plus proche. <a href="#how-distance">Voir</a></td></tr>
+    <tr><td><code>angle_deg</code>, <code>x_m</code>, <code>y_m</code></td><td>Angle (négatif à gauche) et position vue de dessus (m).</td></tr>
+    <tr><td><code>sequence_id</code>, <code>individual</code>, <code>path_m</code>, <code>duration_s</code>, <code>speed_m_s</code></td><td>Séquence, animal, trajet, durée et vitesse (m/s). <a href="#speed">Voir</a></td></tr>
+    <tr><td><em>vos étiquettes</em></td><td>Une colonne par étiquette, ou une colonne 0/1 par valeur.</td></tr>
   </tbody>
 </table></div>
-<p>Le CSV s’ouvre directement dans Excel (accents et signe ℃ compris), LibreOffice, R (<code>read.csv()</code>) ou Python (<code>pandas.read_csv()</code>).</p>
 </section>
 
 <section>
-<h2 id="outputs">19. Fichiers créés par Declas</h2>
-<p>Declas ne modifie jamais vos médias originaux. Tout ce qu’il produit se trouve à côté :</p>
+<h2 id="outputs">20. Fichiers créés par Declas</h2>
+<p>Vos originaux ne sont jamais modifiés. Declas écrit à côté :</p>
 <pre class="tree">SD30/
-├── 10280600.JPG                     <span class="c">← votre image originale, intacte</span>
-├── detections.json                  <span class="c">← résultats de tous les fichiers du dossier</span>
-├── detections/
-│   ├── 10280600.JPG                 <span class="c">← copie annotée avec les boîtes</span>
-│   └── custom_tags.json             <span class="c">← vos valeurs d’étiquettes</span>
-├── frames/                          <span class="c">← images extraites des vidéos (si le dossier en contient)</span>
-│   └── detections/
-├── has_target/, no_target/         <span class="c">← uniquement après une séparation</span>
-└── classification_20261011_211359.csv   <span class="c">← uniquement après Construire le tableau</span></pre>
+├── 10280600.JPG                     <span class="c">← votre image, intacte</span>
+├── detections.json                  <span class="c">← résultats du dossier</span>
+├── detections_progress.jsonl        <span class="c">← seulement pendant un traitement inachevé</span>
+├── detections/                      <span class="c">← copies annotées, valeurs des étiquettes</span>
+├── frames/                          <span class="c">← images des vidéos</span>
+├── validation.json                  <span class="c">← réponses de validation</span>
+├── has_target/, no_target/          <span class="c">← après une séparation</span>
+└── classification_20261011_211359.csv   <span class="c">← après Construire le tableau</span></pre>
 
 <h3 id="json-format">Le format de detections.json</h3>
-<p>Chaque entrée a pour clé <code>&lt;nom du fichier&gt;_&lt;espèce&gt;</code> et conserve les boîtes individuelles, ce qui permet de réutiliser les résultats dans d’autres outils :</p>
+<p>Une entrée par fichier et par espèce, avec ses boîtes (<code>bbox</code> = <code>[x1, y1, x2, y2]</code> en pixels depuis le coin haut gauche) :</p>
 <pre><code class="language-json">"10280600_KobusEllipsiprymnus": {
   "media": "10280600",
-  "media_type": "image",
   "species": "KobusEllipsiprymnus",
   "count": 3,
   "date": "2020:10:28",
   "time": "10:56:20",
-  "time_radian": 2.864,
   "detections": [
     { "species": "KobusEllipsiprymnus", "confidence": 0.76,
       "bbox": [632.9, 804.7, 888.4, 997.3] },
     …
   ]
 }</code></pre>
-<p><code>bbox</code> vaut <code>[x1, y1, x2, y2]</code> en pixels, depuis le coin supérieur gauche de l’image.</p>
 <h3 id="clear-reports">Repartir de zéro</h3>
-<p><img class="ui-icon" src="../assets/img/icons/remove.png" alt=""> <span class="ui">Effacer tous les rapports de détection/classification</span> supprime tous les fichiers <code>detections.json</code> et <strong>tous les fichiers .csv</strong> du dossier courant, après confirmation. Cette action est irréversible : déplacez d’abord hors du dossier tout CSV que vous voulez garder (y compris vos propres fichiers).</p>
+<p><img class="ui-icon" src="../assets/img/icons/remove.png" alt=""> <span class="ui">Effacer tous les rapports</span> supprime tous les <code>detections.json</code> et tous les fichiers .csv du dossier, après confirmation. C’est irréversible : déplacez d’abord les CSV à garder.</p>
 </section>
 
 <section>
-<h2 id="import">20. Importer un résultat existant</h2>
-<p>Utilisez <span class="ui">Fichier › Importer</span> pour sélectionner un fichier <code>detections.json</code>, par exemple produit sur un autre ordinateur. Declas confirme <em>Fichier importé ✅</em> ; cliquez ensuite sur <img class="ui-icon" src="../assets/img/icons/table.png" alt=""> <span class="ui">Construire le tableau</span> pour créer le CSV à côté de ce fichier.</p>
+<h2 id="import">21. Importer un résultat existant</h2>
+<p><span class="ui">Fichier › Importer</span> charge un <code>detections.json</code> (par exemple d’un autre ordinateur) ; <img class="ui-icon" src="../assets/img/icons/table.png" alt=""> <span class="ui">Construire le tableau</span> crée ensuite le CSV à côté.</p>
 </section>
 
 <section>
-<h2 id="settings">21. Réglages</h2>
+<h2 id="settings">22. Réglages</h2>
 <figure class="shot narrow" style="max-width:420px"><img src="../assets/img/screens/fr/general-settings.webp" width="550" height="510" loading="lazy" alt="Boîte de dialogue des paramètres généraux avec le son de notification, la langue et le thème"><figcaption>Paramètres › Général</figcaption></figure>
 <ul>
-  <li><strong>Notification</strong> : cochez <span class="ui">Jouer un son à la fin d’un traitement</span> et choisissez un son pour être prévenu à la fin d’un long traitement. Sélectionner un son en joue un aperçu.</li>
-  <li><strong>Langue</strong> : English ou Français. La nouvelle langue s’applique au prochain démarrage de Declas.</li>
-  <li><strong>Thème</strong> : Clair, Sombre ou Système (suit votre système d’exploitation). Également disponible dans <span class="ui">Paramètres › Apparence</span>.</li>
-  <li><strong>Mise à l’échelle</strong> : l’interface suit le réglage d’affichage de Windows (125 %, 150 %…), pour que textes et icônes gardent leur taille.</li>
+  <li>Un son de notification à la fin d’un long traitement.</li>
+  <li>Interface en anglais ou en français, appliquée au prochain démarrage.</li>
+  <li>Thème clair, sombre ou système.</li>
 </ul>
-<figure class="shot"><img src="../assets/img/screens/fr/dark-mode.webp" width="1560" height="805" loading="lazy" alt="Declas en thème sombre"><figcaption>Thème sombre</figcaption></figure>
 </section>
 
 <section>
-<h2 id="publish">22. Publier votre propre modèle</h2>
-<p>Tout le monde peut ajouter un modèle de détection ou de classification à Declas. <span class="ui">Modèles › Publier</span> affiche ces consignes dans l’application.</p>
+<h2 id="publish">23. Publier votre propre modèle</h2>
+<p>Tout le monde peut ajouter un modèle à Declas (<span class="ui">Modèles › Publier</span> rappelle ces étapes dans l’application).</p>
 <h3 id="publish-layout">1. Créer le dossier de l’extension</h3>
 <pre class="tree">model_extensions/
 └── my_model_v1/
-    ├── manifest.json   <span class="c">← métadonnées (obligatoire)</span>
-    ├── adapter.py      <span class="c">← code d’inférence (obligatoire)</span>
-    └── README.md       <span class="c">← facultatif mais apprécié</span></pre>
+    ├── manifest.json   <span class="c">← métadonnées</span>
+    └── adapter.py      <span class="c">← code d’inférence</span></pre>
 <h3 id="publish-manifest">2. Le décrire dans manifest.json</h3>
 <pre data-file="manifest.json"><code class="language-json">{
   "name": "my_model_v1",
   "display_name": "My Model v1",
   "version": "1.0",
   "author": "Votre nom ou organisation",
-  "description": "Une phrase décrivant ce que fait le modèle.",
+  "description": "Une phrase qui décrit ce que fait le modèle.",
   "license": "CC-BY-4.0",
   "license_url": "https://…",
   "citation_url": "https://doi.org/…",
   "info_url": "https://github.com/…",
-  "region": "West Africa",
+  "region": "Afrique de l’Ouest",
   "task": "classification",
   "framework": "ultralytics",
   "model_arch": "yolov8",
@@ -667,38 +549,35 @@ SD30,48</code></pre>
 class MyModelAdapter(ModelAdapter):
 
     def load(self, model_path: str, device: str) -&gt; None:
-        # Appelée une fois. model_path est le fichier de poids téléchargé.
+        # Appelé une fois. model_path est le fichier de poids téléchargé.
         ...
 
     def predict_single(self, image_path: str, conf_thres: float) -&gt; list:
-        # Un dictionnaire par détection :
+        # Un dict par détection :
         #   species (str), confidence (0–1), bbox [x1, y1, x2, y2] en pixels, ou []
         return [{"species": "lion", "confidence": 0.92, "bbox": [10, 20, 300, 400]}]</code></pre>
 <h3 id="publish-submit">4. Héberger les poids et soumettre</h3>
 <ul>
-  <li>Hébergez les poids sur Zenodo (gratuit, avec un DOI), le Hugging Face Hub ou les GitHub Releases (fichiers de moins de 2 Go). <code>download_url</code> doit être un lien de téléchargement direct.</li>
-  <li>Faites un fork du <a href="https://github.com/stangandaho/declas" target="_blank" rel="noopener">dépôt Declas</a>, ajoutez votre dossier dans <code>model_extensions/</code> et une entrée dans <code>model_extensions/registry.json</code>.</li>
-  <li>Ouvrez une pull request avec une courte description. Les mainteneurs relisent le code, testent le téléchargement puis l’intègrent : votre modèle apparaît alors dans l’onglet <span class="ui">Disponibles</span> de chaque utilisateur. Aucune nouvelle version de Declas n’est nécessaire : lors de l’installation, Declas (1.4.1 ou plus récent) télécharge votre <code>adapter.py</code> avec les poids.</li>
-  <li>Votre adaptateur ne peut importer que des paquets déjà inclus dans Declas (PyTorch, torchvision, Ultralytics, PytorchWildlife, timm, Transformers, ONNX Runtime, OpenCV, Pillow, NumPy). S’il en nécessite un autre, signalez-le dans la pull request.</li>
+  <li>Hébergez les poids avec un lien de téléchargement direct (Zenodo, Hugging Face ou GitHub Releases).</li>
+  <li>Faites un fork du <a href="https://github.com/stangandaho/declas" target="_blank" rel="noopener">dépôt Declas</a>, ajoutez votre dossier sous <code>model_extensions/</code> et une entrée dans <code>model_extensions/registry.json</code>, puis ouvrez une pull request.</li>
+  <li>Une fois acceptée, le modèle apparaît dans l’onglet <span class="ui">Disponibles</span> de tous les utilisateurs, sans nouvelle version de Declas.</li>
+  <li>Utilisez seulement les paquets inclus dans Declas (PyTorch, torchvision, Ultralytics, PytorchWildlife, timm, Transformers, ONNX Runtime, OpenCV, Pillow, NumPy), ou signalez celui qu’il vous faut.</li>
 </ul>
 </section>
 
 <section>
-<h2 id="faq">23. Dépannage et FAQ</h2>
+<h2 id="faq">24. Dépannage et FAQ</h2>
 <div class="faq">
-  <details><summary>Declas affiche « Aucun modèle installé. Ajoutez-en un ! »</summary><div><p>Installez un modèle dans <span class="ui">Modèles › Extensions › Disponibles</span>, puis sélectionnez-le dans <span class="ui">Paramètres › Paramètres d’inférence</span> et cliquez sur Enregistrer.</p></div></details>
-  <details><summary>« Les poids de l’extension « … » ne sont pas téléchargés. »</summary><div><p>Le modèle est listé mais son fichier de poids manque, généralement parce qu’un téléchargement a été interrompu. Supprimez-le dans l’onglet Installés puis téléchargez-le à nouveau.</p></div></details>
-  <details><summary>« Aucun sous-dossier valide trouvé » lors du traitement d’un dossier</summary><div><p>Vous êtes en mode projet (Exécuter sur le dossier principal décoché) mais avez sélectionné un dossier qui contient des images. Cochez <span class="ui">Exécuter sur le dossier principal</span>, ou sélectionnez le dossier parent qui contient les dossiers des stations. Voir <a href="#organise">Organiser vos données</a>.</p></div></details>
-  <details><summary>Les vidéos sont ignorées</summary><div><p>Cochez <span class="ui">Traiter les vidéos</span> dans les paramètres d’inférence. Quand l’option est désactivée, la barre d’état indique « Le traitement des vidéos est désactivé ».</p></div></details>
-  <details><summary>Trop d’animaux manqués, ou trop de fausses détections</summary><div><p>Ajustez le <span class="ui">Seuil de confiance</span> : baissez-le pour détecter plus d’animaux, augmentez-le pour réduire les faux positifs. Vous pouvez aussi corriger des images une à une avec les <a href="#boxes">outils de boîtes</a>.</p></div></details>
-  <details><summary>Le traitement est lent</summary><div><p>Utilisez une carte graphique CUDA si vous en avez une (<span class="ui">Périphérique : cuda</span>), augmentez l’<span class="ui">Intervalle d’images</span> pour les vidéos, décochez <span class="ui">Traiter les vidéos</span> si vous n’en avez pas besoin, ou choisissez un modèle plus léger (MegaDetector 6b pèse 50 Mo contre 281 Mo pour la 5a).</p></div></details>
-  <details><summary>Le bouton « Afficher » n’affiche rien</summary><div><p>Lancez d’abord la détection ou la classification sur cette image. Afficher montre la copie annotée du dossier <code>detections</code>.</p></div></details>
-  <details><summary>« Aucune information GPS trouvée » avec Afficher sur la carte</summary><div><p>L’image ne contient pas de coordonnées GPS. Beaucoup de pièges photographiques ne les enregistrent pas ; vous pourrez joindre les coordonnées des stations au CSV lors de l’analyse.</p></div></details>
-  <details><summary>Declas a-t-il besoin d’internet ?</summary><div><p>Seulement pour télécharger les modèles (et le modèle de profondeur la première fois que l’estimation de distance est utilisée). Le traitement lui-même se fait entièrement hors ligne.</p></div></details>
-  <details><summary>La colonne de distance est vide</summary><div><p>Regardez la colonne <code>distance_method</code>. <em>no_reference_points</em> signifie que la station n’a pas de points de référence ; <em>calibration_failed</em> signifie que moins de 2 d’entre eux étaient visibles sur cette image, par exemple cachés par des animaux. Voir <a href="#distance">Estimation de distance</a>.</p></div></details>
-  <details><summary>La température est vide ou signalée</summary><div><p>Regardez <code>ocr_raw_text</code> et <code>ocr_flag</code>. Si le bandeau d’information est introuvable, relancez et tracez son rectangle quand Declas le demande. Vous pouvez toujours corriger une valeur dans l’onglet Inférence. Voir <a href="#temperature">Extraction de la température</a>.</p></div></details>
-  <details><summary>Des boutons de la barre d’outils manquent</summary><div><p>Quand la fenêtre est étroite, les boutons masqués sont accessibles avec le bouton <span class="ui">»</span> au bout de la barre.</p></div></details>
-  <details><summary>Où trouver plus d’aide ?</summary><div><p>Cherchez ou ouvrez un ticket sur <a href="https://github.com/stangandaho/declas/issues" target="_blank" rel="noopener">GitHub</a>, ou utilisez le <a href="contact.html">formulaire de contact</a>. Indiquer votre version de Declas, votre système d’exploitation et le fichier journal aide beaucoup. Sous Windows, le journal se trouve dans <code>%TEMP%\declas_running_verbose.log</code> ; sous macOS et Linux, c’est <code>declas_running_verbose.log</code> dans votre dossier temporaire.</p></div></details>
+  <details><summary>« Aucun modèle installé. Ajoutez-en un ! »</summary><div><p>Téléchargez un modèle dans <span class="ui">Modèles › Extensions</span>, choisissez-le dans <span class="ui">Paramètres d’inférence</span> et cliquez sur Enregistrer.</p></div></details>
+  <details><summary>« Les poids de l’extension '…' ne sont pas téléchargés. »</summary><div><p>Un téléchargement a été interrompu. Supprimez le modèle dans l’onglet Installés et téléchargez-le à nouveau.</p></div></details>
+  <details><summary>« Aucun sous-dossier valide trouvé »</summary><div><p>Cochez <span class="ui">Exécuter sur le dossier principal</span>, ou sélectionnez le dossier qui contient les dossiers des stations. <a href="#organise">Voir</a></p></div></details>
+  <details><summary>Les vidéos sont ignorées</summary><div><p>Cochez <span class="ui">Traiter les vidéos</span> dans les paramètres d’inférence.</p></div></details>
+  <details><summary>Animaux manqués ou fausses détections</summary><div><p>Baissez ou montez le <span class="ui">Seuil de confiance</span> ; corrigez les images une à une avec les <a href="#boxes">outils de boîtes</a>.</p></div></details>
+  <details><summary>Le traitement est lent</summary><div><p>Choisissez <span class="ui">Périphérique : cuda</span> s’il apparaît, cochez <span class="ui">Détection rapide</span> avec un modèle d’espèces, et augmentez l’<span class="ui">Intervalle d’images</span> pour les vidéos.</p></div></details>
+  <details><summary>La colonne de distance est vide</summary><div><p>Lisez <code>distance_method</code> : <em>no_reference_points</em> (pas de points pour la station), <em>calibration_failed</em> (moins de 2 points visibles ou mauvais ajustement ; vérifiez les points), <em>reference_image_differs</em> (placez les points sur la vidéo). <a href="#reference-points">Voir</a></p></div></details>
+  <details><summary>La température est vide ou signalée</summary><div><p>Regardez <code>ocr_raw_text</code> et <code>ocr_flag</code>, et corrigez la valeur dans l’onglet Inférence. <a href="#temperature">Voir</a></p></div></details>
+  <details><summary>Declas a-t-il besoin d’internet ?</summary><div><p>Seulement pour télécharger les modèles. Le traitement se fait hors ligne.</p></div></details>
+  <details><summary>Où trouver plus d’aide ?</summary><div><p>Ouvrez un ticket sur <a href="https://github.com/stangandaho/declas/issues" target="_blank" rel="noopener">GitHub</a> ou utilisez le <a href="contact.html">formulaire de contact</a>, avec votre version de Declas, votre système et le fichier journal (<code>%TEMP%\declas_running_verbose.log</code> sous Windows).</p></div></details>
 </div>
 </section>
 

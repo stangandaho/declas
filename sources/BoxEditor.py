@@ -1,6 +1,48 @@
 from PyQt5.QtCore import Qt, QEvent, QRect, QRectF, pyqtSignal
 from PyQt5.QtGui import QPainter, QPen, QColor
-from PyQt5.QtWidgets import QWidget
+from PyQt5.QtWidgets import QComboBox, QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+
+from i18n import tr
+
+
+class NewBoxDialog(QDialog):
+    """Species of a hand-drawn box. With distance estimation on, it can also measure the box."""
+
+    def __init__(self, choices, current, offer_distance, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("New bounding box"))
+        self.estimate = False
+        self.species_combo = QComboBox()
+        self.species_combo.setEditable(True)
+        self.species_combo.addItems(choices)
+        self.species_combo.setCurrentIndex(current)
+        # One right-aligned row: [Estimate distance] [OK] [Cancel]; the filled button is the main action
+        row = QHBoxLayout()
+        row.addStretch(1)
+        ok, cancel = QPushButton(tr("OK")), QPushButton(tr("Cancel"))
+        buttons = [ok, cancel]
+        if offer_distance:
+            estimate = QPushButton(tr("Estimate distance"))
+            estimate.setToolTip(tr("Add the box, then estimate its distance with the station's reference points"))
+            estimate.clicked.connect(self.accept_and_estimate)
+            buttons.insert(0, estimate)
+        for button in buttons:
+            button.setAutoDefault(False)
+            row.addWidget(button)
+        buttons[0].setDefault(True)
+        ok.clicked.connect(self.accept)
+        cancel.clicked.connect(self.reject)
+        layout = QVBoxLayout(self)
+        layout.addWidget(QLabel(tr("Species:")))
+        layout.addWidget(self.species_combo)
+        layout.addLayout(row)
+
+    def accept_and_estimate(self):
+        self.estimate = True
+        self.accept()
+
+    def species(self):
+        return self.species_combo.currentText().strip()
 
 DRAW_COLOR = QColor(0, 200, 50)
 DELETE_COLOR = QColor(220, 30, 30)
