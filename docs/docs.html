@@ -362,14 +362,74 @@ chmod +x Declas
 </ul>
 
 <h3 id="how-distance">How the distance is computed</h3>
-<p>The depth model gives relative depth only; the reference points convert it to metres, on each image. The image is \(W\) pixels wide, \(\varphi\) is the field of view, and a pixel lies at \(u = x - W/2\), \(v = y - H/2\) from the centre.</p>
-<p>The focal length \(f\) turns the depth \(Z\) into the distance \(d\) from the lens:</p>
-\[ f = \frac{W/2}{\tan(\varphi/2)}, \qquad d = Z \, k, \qquad k = \sqrt{1 + \frac{u^2 + v^2}{f^2}} \]
-<p>The model's disparity \(D\) relates to depth \(Z\) by an unknown scale \(s\) and shift \(t\), which change from image to image. They are fitted on the reference points \(i\) visible in the image (least squares):</p>
-\[ \frac{1}{Z} = s \, D + t, \qquad (\hat{s}, \hat{t}) = \operatorname*{arg\,min}_{s,\,t} \sum_i \left( s \, D_i + t - \frac{k_i}{d_i} \right)^2 \]
-<p>In the box, the animal is separated from the background (Otsu threshold); \(Z_a\) is the median depth of its pixels, centred at \((u_a, v_a)\):</p>
-\[ d_a = Z_a \, k(u_a, v_a), \qquad \theta = \arctan\frac{u_a}{f}, \qquad x = Z_a \frac{u_a}{f}, \qquad y = Z_a \]
-<p>\(d_a\) is <code>distance_m</code>; \(\theta\) is <code>angle_deg</code> (negative to the left, as Camtrap DP <code>individualPositionAngle</code>); \(x, y\) are <code>x_m</code>, <code>y_m</code>. The angle needs only the field of view, so it is given even without a distance.</p>
+<p>The depth model tells which parts of an image are nearer or farther, but not in metres. Declas converts its output into metres with the station's reference points, image by image. The steps below define every symbol.</p>
+
+<h4>1. Where a point is in the image</h4>
+<p>An image is \(W\) pixels wide and \(H\) pixels high. A point \(P\) of the image is at column \(x\) and row \(y\), counted in pixels from the top-left corner. Declas measures it from the centre of the image instead, with the horizontal offset \(u\) (negative on the left, positive on the right) and the vertical offset \(v\) (negative above the centre, positive below).</p>
+\[ u = x - \frac{W}{2}, \qquad v = y - \frac{H}{2} \]
+<figure class="narrow"><svg viewBox="0 0 520 300" role="img" aria-label="An image with its centre, a point P, and its offsets u and v from the centre" style="width:100%;height:auto"><style>.dg-l{stroke:var(--text);fill:none;stroke-width:2}.dg-d{stroke:var(--muted);fill:none;stroke-width:1.5;stroke-dasharray:5 4}.dg-a{stroke:var(--accent);fill:none;stroke-width:2.5}.dg-t{fill:var(--text);font:15px Montserrat,system-ui,sans-serif}.dg-m{fill:var(--muted);font:13px Montserrat,system-ui,sans-serif}.dg-c{fill:var(--accent);font:italic 600 15px Georgia,serif}.dg-dot{fill:var(--accent)}.dg-k{fill:var(--text)}</style>
+  <defs><marker id="dg-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-k"/></marker></defs>
+  <rect x="40" y="40" width="440" height="230" class="dg-l"/>
+  <line x1="40" y1="25" x2="150" y2="25" class="dg-l" marker-end="url(#dg-ar)"/><text x="156" y="30" class="dg-c">x</text>
+  <line x1="25" y1="40" x2="25" y2="130" class="dg-l" marker-end="url(#dg-ar)"/><text x="18" y="148" class="dg-c">y</text>
+  <line x1="250" y1="155" x2="270" y2="155" class="dg-l"/><line x1="260" y1="145" x2="260" y2="165" class="dg-l"/>
+  <text x="196" y="182" class="dg-m">centre</text>
+  <line x1="260" y1="155" x2="390" y2="155" class="dg-a"/><text x="318" y="175" class="dg-c">u</text>
+  <line x1="390" y1="155" x2="390" y2="95" class="dg-a"/><text x="398" y="130" class="dg-c">v</text>
+  <circle cx="390" cy="95" r="6" class="dg-dot"/><text x="402" y="90" class="dg-t">P</text>
+  <text x="250" y="292" class="dg-m">W</text><text x="490" y="160" class="dg-m">H</text>
+</svg><figcaption>Figure 1. A point P of the image, measured from the top-left corner (x, y) and from the centre (u, v).</figcaption></figure>
+
+<h4>2. Focal length</h4>
+<p>The horizontal field of view \(\varphi\) is the angle the camera sees from the left edge to the right edge of the image (in the camera's manual). The focal length \(f\), in pixels, follows from it, since half the image width covers half the field of view.</p>
+\[ f = \frac{W/2}{\tan(\varphi/2)} \]
+<p>An image 1920 pixels wide with a 56° field of view gives \(f = 960 / \tan 28^\circ \approx 1805\) pixels.</p>
+
+<h4>3. Depth, distance and angle</h4>
+<p>The depth \(Z\) of a point is its distance measured along the camera's centre line. The distance \(d\) is the straight line from the lens to the point, and is longer than \(Z\) when the point lies away from the centre of the image. The factor \(k\) says how much longer, and equals 1 at the centre.</p>
+\[ k = \sqrt{1 + \frac{u^2 + v^2}{f^2}}, \qquad d = k \, Z \]
+<p>The same geometry gives the horizontal angle \(\theta\) between the centre line and the point, and the point's position seen from above, \(x\) sideways and \(y\) forward.</p>
+\[ \theta = \arctan\frac{u}{f}, \qquad x = Z\,\frac{u}{f}, \qquad y = Z \]
+<p>With \(f = 1805\), a point 600 pixels right of the centre is at \(\theta = \arctan(600/1805) \approx 18^\circ\).</p>
+<figure class="narrow"><svg viewBox="0 0 560 410" role="img" aria-label="Top view of the camera, its field of view and an animal" style="width:100%;height:auto"><style>.dg-l{stroke:var(--text);fill:none;stroke-width:2}.dg-d{stroke:var(--muted);fill:none;stroke-width:1.5;stroke-dasharray:5 4}.dg-a{stroke:var(--accent);fill:none;stroke-width:2.5}.dg-t{fill:var(--text);font:15px Montserrat,system-ui,sans-serif}.dg-m{fill:var(--muted);font:13px Montserrat,system-ui,sans-serif}.dg-c{fill:var(--accent);font:italic 600 15px Georgia,serif}.dg-dot{fill:var(--accent)}.dg-k{fill:var(--text)}</style>
+  <line x1="280" y1="370" x2="80" y2="30" class="dg-d"/><line x1="280" y1="370" x2="480" y2="30" class="dg-d"/>
+  <line x1="280" y1="370" x2="280" y2="20" class="dg-d"/><text x="288" y="32" class="dg-m">centre line</text>
+  <path d="M257 331 A45 45 0 0 1 303 331" class="dg-l"/><text x="273" y="322" class="dg-c">φ</text>
+  <line x1="209" y1="250" x2="351" y2="250" class="dg-l"/><text x="360" y="255" class="dg-m">image</text>
+  <line x1="196" y1="370" x2="196" y2="250" class="dg-l"/><line x1="190" y1="370" x2="202" y2="370" class="dg-l"/>
+  <line x1="190" y1="250" x2="202" y2="250" class="dg-l"/><text x="178" y="316" class="dg-c">f</text>
+  <line x1="280" y1="250" x2="345" y2="250" class="dg-a"/><text x="306" y="243" class="dg-c">u</text>
+  <line x1="280" y1="370" x2="420" y2="110" class="dg-a"/><text x="364" y="232" class="dg-c">d</text>
+  <path d="M280 280 A90 90 0 0 1 323 291" class="dg-l"/><text x="293" y="272" class="dg-c">θ</text>
+  <line x1="420" y1="110" x2="280" y2="110" class="dg-d"/><text x="346" y="102" class="dg-c">x</text>
+  <text x="226" y="190" class="dg-c">Z = y</text>
+  <circle cx="420" cy="110" r="7" class="dg-dot"/><text x="432" y="106" class="dg-t">animal</text>
+  <path d="M268 386 L292 386 L280 368 z" class="dg-k"/><text x="254" y="404" class="dg-m">camera</text>
+</svg><figcaption>Figure 2. Seen from above: the camera's field of view φ, the focal length f, and the animal's depth Z, distance d, angle θ and position (x, y).</figcaption></figure>
+
+<h4>4. From the model's output to metres</h4>
+<p>For every pixel, the depth model gives a value \(D\) that grows as the point gets nearer, in a unit of its own that changes from image to image. On a given image, \(1/Z\) is a straight-line function of \(D\), with a scale \(s\) and a shift \(t\) that are unknown.</p>
+\[ \frac{1}{Z} = s\,D + t \]
+<p>Each reference point \(i\) visible in the image gives one equation. Declas reads its value \(D_i\) at the clicked spot, and its measured distance \(d_i\) gives its true \(1/Z_i = k_i / d_i\) through step 3. Two points are enough to find \(s\) and \(t\). With more, Declas takes the values that fit all points best, by least squares.</p>
+\[ (\hat{s}, \hat{t}) = \operatorname*{arg\,min}_{s,\,t} \sum_i \left( s\,D_i + t - \frac{k_i}{d_i} \right)^2 \]
+<p>Every pixel of the image then has a depth in metres, \(Z = 1 / (\hat{s}\,D + \hat{t})\).</p>
+<figure class="narrow"><svg viewBox="0 0 520 300" role="img" aria-label="Reference points on a chart of 1/Z against the model output D, with the fitted line" style="width:100%;height:auto"><style>.dg-l{stroke:var(--text);fill:none;stroke-width:2}.dg-d{stroke:var(--muted);fill:none;stroke-width:1.5;stroke-dasharray:5 4}.dg-a{stroke:var(--accent);fill:none;stroke-width:2.5}.dg-t{fill:var(--text);font:15px Montserrat,system-ui,sans-serif}.dg-m{fill:var(--muted);font:13px Montserrat,system-ui,sans-serif}.dg-c{fill:var(--accent);font:italic 600 15px Georgia,serif}.dg-dot{fill:var(--accent)}.dg-k{fill:var(--text)}</style>
+  <defs><marker id="dg-ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-k"/></marker></defs>
+  <line x1="60" y1="250" x2="480" y2="250" class="dg-l" marker-end="url(#dg-ar2)"/>
+  <line x1="60" y1="250" x2="60" y2="30" class="dg-l" marker-end="url(#dg-ar2)"/>
+  <text x="330" y="280" class="dg-m">model output D</text>
+  <text x="22" y="220" class="dg-m" transform="rotate(-90 22 220)">1 / Z (1/m)</text>
+  <line x1="90" y1="236" x2="455" y2="62" class="dg-a"/>
+  <circle cx="130" cy="214" r="6" class="dg-dot"/><circle cx="205" cy="183" r="6" class="dg-dot"/>
+  <circle cx="300" cy="131" r="6" class="dg-dot"/><circle cx="400" cy="92" r="6" class="dg-dot"/>
+  <text x="300" y="70" class="dg-c">1/Z = s·D + t</text>
+  <text x="140" y="120" class="dg-m">reference points</text>
+</svg><figcaption>Figure 3. Each reference point gives its model output D and its true 1/Z. The fitted line converts every other pixel.</figcaption></figure>
+
+<h4>5. The animal</h4>
+<p>Inside the detection box, Declas keeps the animal's pixels and leaves out the background behind it, the animal being the nearer part (Otsu's threshold). The animal's depth \(Z_a\) is the median depth of those pixels, and \((u_a, v_a)\) is the offset of their centre. Step 3 then gives its distance and angle.</p>
+\[ d_a = k(u_a, v_a)\,Z_a, \qquad \theta_a = \arctan\frac{u_a}{f} \]
+<p>\(d_a\) is reported in <code>distance_m</code>, \(\theta_a\) in <code>angle_deg</code> (negative to the left), and the position in <code>x_m</code> and <code>y_m</code>. The angle needs only the field of view, so it is given even when the distance is not.</p>
 <div class="table-wrap"><table>
   <thead><tr><th>distance_method</th><th>Meaning</th></tr></thead>
   <tbody>
@@ -389,10 +449,10 @@ chmod +x Declas
 <p>It needs positions on at least two images taken in different seconds. Photo times are whole seconds, so longer sequences give better speeds.</p>
 
 <h3 id="speed-video">Use video for speed</h3>
-<p>Video is better for speed: frame times are known to a fraction of a second, and one passage gives many positions.</p>
+<p>Video gives better speeds than photos, because each frame's time is known to a fraction of a second and one passage gives many positions.</p>
 <ul>
-  <li>Set <span class="ui">Frame stride</span> to half the frame rate (15 at 30 fps): two positions per second.</li>
-  <li>Set the reference points on one of the station's videos, not on a photo: the framing differs.</li>
+  <li>Set <span class="ui">Frame stride</span> to half the frame rate (15 at 30 fps) to get two positions per second.</li>
+  <li>Set the reference points on one of the station's videos rather than on a photo, because the framing differs.</li>
   <li>The field of view in video mode can differ from photo mode.</li>
 </ul>
 </section>
