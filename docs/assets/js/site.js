@@ -893,10 +893,34 @@
 
   // Registry regions are written in English; French pages show them translated when known
   var REGIONS_FR = {
-    'Global': 'Mondial', 'Europe': 'Europe', 'Namibia': 'Namibie', 'New Zealand': 'Nouvelle-Zélande',
-    'Colombia (Amazon)': 'Colombie (Amazonie)', 'Peru (Amazon)': 'Pérou (Amazonie)', 'Iran': 'Iran',
-    'Southwest USA': 'Sud-ouest des États-Unis', 'Amazon': 'Amazonie', 'Serengeti (Tanzania)': 'Serengeti (Tanzanie)',
+    'Global': 'Mondial',
+    'Europe': 'Europe',
+    'Namibia': 'Namibie',
+    'New Zealand': 'Nouvelle-Zélande',
+    'Colombia (Amazon)': 'Colombie (Amazonie)',
+    'Peru (Andes)': 'Pérou (Andes)',
+    'Iran': 'Iran',
+    'Southwest USA': 'Sud-ouest des États-Unis',
+    'Serengeti (Tanzania)': 'Serengeti (Tanzanie)',
     'Sub-Saharan Africa': 'Afrique subsaharienne',
+    'Australia': 'Australie',
+    'Australia (Northern Territory)': 'Australie (Territoire du Nord)',
+    'Australia (Queensland)': 'Australie (Queensland)',
+    'Australia (Tasmania)': 'Australie (Tasmanie)',
+    'Australia (Victoria)': 'Australie (Victoria)',
+    'California, USA': 'Californie, États-Unis',
+    'Canada (Subarctic)': 'Canada (subarctique)',
+    'Central & West Africa (tropical forests)': 'Afrique centrale et de l’Ouest (forêts tropicales)',
+    'Central India': 'Inde centrale',
+    'Hawaiʻi, USA': 'Hawaï, États-Unis',
+    'Japan (Gifu)': 'Japon (Gifu)',
+    'Kyrgyzstan': 'Kirghizistan',
+    'Midwest USA': 'Midwest des États-Unis',
+    'North America': 'Amérique du Nord',
+    'North-eastern North America': 'Nord-est de l’Amérique du Nord',
+    'Turkmenistan': 'Turkménistan',
+    'United Kingdom': 'Royaume-Uni',
+    'Western USA': 'Ouest des États-Unis',
   };
   function region(name) { return (LANG === 'fr' && REGIONS_FR[name]) || name; }
 

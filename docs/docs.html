@@ -31,10 +31,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script>try{if(!localStorage.getItem('declas-lang')&&/^fr\b/i.test((navigator.languages&&navigator.languages[0])||navigator.language||''))location.replace('fr/'+(location.pathname.split('/').pop()||'index.html')+location.hash)}catch(e){}</script>
   <script>try{var t=localStorage.getItem('declas-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-  <link rel="stylesheet" href="assets/css/site.css?v=20261213">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261214">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
   <style>.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}.katex{font-size:1.08em}</style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Declas documentation: Camera trap AI, step by step","description":"Step-by-step guide to Declas: install it, add AI models like MegaDetector, detect and classify wildlife in camera trap images and videos, and export a CSV.","url":"https://stangandaho.github.io/declas/docs.html","image":"https://stangandaho.github.io/declas/assets/img/og-image.jpg","inLanguage":"en","dateModified":"2026-12-06","author":{"@type":"Person","name":"Stanislas Gandaho","url":"https://github.com/stangandaho"},"about":{"@id":"https://stangandaho.github.io/declas/#software"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Declas documentation: Camera trap AI, step by step","description":"Step-by-step guide to Declas: install it, add AI models like MegaDetector, detect and classify wildlife in camera trap images and videos, and export a CSV.","url":"https://stangandaho.github.io/declas/docs.html","image":"https://stangandaho.github.io/declas/assets/img/og-image.jpg","inLanguage":"en","dateModified":"2026-12-14","author":{"@type":"Person","name":"Stanislas Gandaho","url":"https://github.com/stangandaho"},"about":{"@id":"https://stangandaho.github.io/declas/#software"}}</script>
   <script type="application/ld+json" data-faq>{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Declas says \"No model installed. Add one!\"","acceptedAnswer":{"@type":"Answer","text":"Install a model in Models › Extensions › Available, then select it in Setting › Inference parameters and click Save."}},{"@type":"Question","name":"\"Extension '…' weights not downloaded.\"","acceptedAnswer":{"@type":"Answer","text":"The model is listed but its weights file is missing, usually because a download was interrupted. Delete it in the Installed tab and download it again."}},{"@type":"Question","name":"\"No valid subdirectories found\" when running a folder","acceptedAnswer":{"@type":"Answer","text":"You are in project mode (Run on main directory unticked) but selected a folder that contains images. Tick Run on main directory, or select the parent folder that holds the station folders. See Organise your data."}},{"@type":"Question","name":"Videos are ignored","acceptedAnswer":{"@type":"Answer","text":"Tick Process video in Inference parameters. The status bar says \"Video processing is disabled\" when it is off."}},{"@type":"Question","name":"Too many missed animals, or too many false detections","acceptedAnswer":{"@type":"Answer","text":"Adjust the Confidence threshold: lower it to catch more animals, raise it to reduce false positives. You can also fix individual images with the box tools."}},{"@type":"Question","name":"Processing is slow","acceptedAnswer":{"@type":"Answer","text":"Use a CUDA graphics card if you have one (Device: cuda), increase the Frame stride for videos, untick Process video if you do not need it, pick a smaller model (MegaDetector 6b is 50 MB versus 281 MB for 5a), or, with a species model, tick Fast detection."}},{"@type":"Question","name":"The \"View\" button shows nothing","acceptedAnswer":{"@type":"Answer","text":"Run detection or classification on that image first. View shows the annotated copy from the detections folder."}},{"@type":"Question","name":"\"No GPS info found\" when using Show on map","acceptedAnswer":{"@type":"Answer","text":"The image does not contain GPS coordinates. Many camera traps do not record them; you can join station coordinates to the CSV later in your analysis."}},{"@type":"Question","name":"Does Declas need internet?","acceptedAnswer":{"@type":"Answer","text":"Only to download models (and the depth model the first time distance estimation is used). Processing itself is fully offline."}},{"@type":"Question","name":"The distance column is empty","acceptedAnswer":{"@type":"Answer","text":"Check the distance_method column. no_reference_points means the station has no reference points; calibration_failed means fewer than 2 of them were visible on that image, for example hidden by animals. See Distance estimation."}},{"@type":"Question","name":"The temperature is empty or flagged","acceptedAnswer":{"@type":"Answer","text":"Look at ocr_raw_text and ocr_flag. If the info strip was not found, run again and draw its rectangle when Declas asks. You can always correct a value in the Inference tab. See Temperature extraction."}},{"@type":"Question","name":"Some toolbar buttons are missing","acceptedAnswer":{"@type":"Answer","text":"When the window is narrow, hidden buttons are under the » button at the end of the toolbar."}},{"@type":"Question","name":"Where can I get more help?","acceptedAnswer":{"@type":"Answer","text":"Search or open an issue on GitHub, or use the contact form. Including your Declas version, operating system and the log file helps a lot. On Windows the log is at %TEMP%\\declas_running_verbose.log; on macOS and Linux it is declas_running_verbose.log in your temporary folder."}}]}</script>
 </head>
 <body>
@@ -94,7 +94,7 @@
   <li>Check and correct the results.</li>
   <li>Build a table: one CSV with species, counts, date, time and, if enabled, temperature, distance and speed.</li>
 </ol>
-<figure class="shot"><img src="assets/img/screens/results-inference.webp" width="1560" height="805" loading="lazy" alt="Declas main window with an image of three waterbuck and the Inference panel listing KobusEllipsiprymnus with count 3"><figcaption>The main window after processing a station folder: thumbnails on the left, the image in the centre, results on the right.</figcaption></figure>
+<figure class="shot"><img src="assets/img/screens/results-inference.webp" width="1560" height="855" loading="lazy" alt="Declas main window with an image of three waterbuck and the Inference tab listing waterbuck with count 3"><figcaption>The main window after processing a station folder: thumbnails on the left, the image in the centre, results on the right.</figcaption></figure>
 <p>Declas reads .jpg, .jpeg and .png images, and .mp4, .avi, .mov and .mkv videos.</p>
 </section>
 
@@ -117,10 +117,10 @@
 <div class="table-wrap"><table>
   <thead><tr><th>System</th><th>File</th></tr></thead>
   <tbody>
-    <tr><td>Windows (64-bit)</td><td><code>Declas_<span data-latest-version>1.4.0</span>.exe</code></td></tr>
-    <tr><td>macOS, Apple Silicon (M1 and later)</td><td><code>Declas-macOS-arm64_<span data-latest-version>1.4.0</span>.dmg</code></td></tr>
-    <tr><td>macOS, Intel</td><td><code>Declas-macOS-Intel_<span data-latest-version>1.4.0</span>.dmg</code></td></tr>
-    <tr><td>Linux (x86-64)</td><td><code>Declas-Linux_<span data-latest-version>1.4.0</span>.tar.gz</code></td></tr>
+    <tr><td>Windows (64-bit)</td><td><code>Declas_<span data-latest-version>1.6.0</span>.exe</code></td></tr>
+    <tr><td>macOS, Apple Silicon (M1 and later)</td><td><code>Declas-macOS-arm64_<span data-latest-version>1.6.0</span>.dmg</code></td></tr>
+    <tr><td>macOS, Intel</td><td><code>Declas-macOS-Intel_<span data-latest-version>1.6.0</span>.dmg</code></td></tr>
+    <tr><td>Linux (x86-64)</td><td><code>Declas-Linux_<span data-latest-version>1.6.0</span>.tar.gz</code></td></tr>
   </tbody>
 </table></div>
 <p>Any recent 64-bit computer works. An NVIDIA graphics card (CUDA) is faster but not required.</p>
@@ -133,7 +133,7 @@
 <pre><code class="language-bash">xattr -cr /Applications/Declas.app</code></pre>
 
 <h3 id="install-linux">Linux</h3>
-<pre><code class="language-bash">tar -xzf Declas-Linux_<span data-latest-version>1.4.0</span>.tar.gz
+<pre><code class="language-bash">tar -xzf Declas-Linux_<span data-latest-version>1.6.0</span>.tar.gz
 cd Declas
 chmod +x Declas
 ./Declas</code></pre>
@@ -145,7 +145,7 @@ chmod +x Declas
 
 <section>
 <h2 id="interface">4. A tour of the interface</h2>
-<figure class="shot"><img src="assets/img/screens/view-annotated.webp" width="1560" height="805" loading="lazy" alt="The Declas window with the folder tree, thumbnails, image viewer, result tabs and log"><figcaption>The main window: a processed station folder is open.</figcaption></figure>
+<figure class="shot"><img src="assets/img/screens/view-annotated.webp" width="1560" height="855" loading="lazy" alt="The Declas window with the folder tree, thumbnails, image viewer, result tabs and log"><figcaption>The main window: a processed station folder is open.</figcaption></figure>
 <ul>
   <li>On the left, the folder tree and thumbnails. Click one to open it.</li>
   <li>In the centre, the image or video, with Previous, Play/Pause and Next.</li>
@@ -168,6 +168,8 @@ chmod +x Declas
     <tr><td><img class="ui-icon" src="assets/img/icons/zoom.png" alt=""></td><td>Zoom lens</td><td>Magnifier under the mouse.</td></tr>
     <tr><td><img class="ui-icon" src="assets/img/icons/draw_box.png" alt=""></td><td>Draw bounding box</td><td>Add a box around a missed animal.</td></tr>
     <tr><td><img class="ui-icon" src="assets/img/icons/erase_box.png" alt=""></td><td>Delete bounding box</td><td>Click a box to remove it.</td></tr>
+    <tr><td><img class="ui-icon" src="assets/img/icons/undo.png" alt=""></td><td>Undo</td><td>Undo the last edit (Ctrl+Z).</td></tr>
+    <tr><td><img class="ui-icon" src="assets/img/icons/redo.png" alt=""></td><td>Redo</td><td>Redo what was undone (Ctrl+Y).</td></tr>
   </tbody>
 </table></div>
 <p>When the window is narrow, hidden buttons are under <span class="ui">»</span>.</p>
@@ -221,21 +223,16 @@ chmod +x Declas
 <div class="table-wrap"><table id="model-table">
   <thead><tr><th>Model</th><th>Task</th><th>Region</th><th>Classes</th><th>Size</th><th>Licence</th></tr></thead>
   <tbody>
-    <tr><td>MegaDetector 6b</td><td>Detection</td><td>Global</td><td>animal, person, vehicle</td><td>50 MB</td><td>MIT</td></tr>
-    <tr><td>MegaDetector 5a</td><td>Detection</td><td>Global</td><td>animal, person, vehicle</td><td>281 MB</td><td>MIT</td></tr>
-    <tr><td>MegaDetector 5b</td><td>Detection</td><td>Global</td><td>animal, person, vehicle</td><td>281 MB</td><td>MIT</td></tr>
-    <tr><td>DeepFaune Detection v1.1</td><td>Detection</td><td>Europe</td><td>animal, person, vehicle</td><td>22 MB</td><td>CC BY-NC-SA 4.0</td></tr>
-    <tr><td>Sub-Saharan Africa Wildlife Detector v1</td><td>Classification</td><td>Sub-Saharan Africa</td><td>36</td><td>101 MB</td><td>CC BY-NC 4.0</td></tr>
-    <tr><td>DeepFaune Classification v1.1</td><td>Classification</td><td>Europe</td><td>26</td><td>1,220 MB</td><td>CC BY-NC-SA 4.0</td></tr>
-    <tr><td>Namib Desert v1</td><td>Classification</td><td>Namibia</td><td>30</td><td>107 MB</td><td>CC BY-NC-SA 4.0</td></tr>
-    <tr><td>AI4G Snapshot Serengeti</td><td>Classification</td><td>Serengeti (Tanzania)</td><td>10</td><td>89 MB</td><td>MIT</td></tr>
-    <tr><td>AI4G Amazon Classification</td><td>Classification</td><td>Amazon</td><td>36</td><td>192 MB</td><td>MIT</td></tr>
-    <tr><td>Colombian Amazon (pywildlife)</td><td>Classification</td><td>Colombia (Amazon)</td><td>36</td><td>197 MB</td><td>MIT</td></tr>
-    <tr><td>Peruvian Amazon v1</td><td>Classification</td><td>Peru (Amazon)</td><td>42</td><td>247 MB</td><td>MIT</td></tr>
-    <tr><td>Southwest USA v3</td><td>Classification</td><td>Southwest USA</td><td>27</td><td>431 MB</td><td>MIT</td></tr>
-    <tr><td>New Zealand Invasives v1</td><td>Classification</td><td>New Zealand</td><td>17</td><td>32 MB</td><td>CC BY-NC-SA 4.0</td></tr>
-    <tr><td>Iran Wildlife v1</td><td>Classification</td><td>Iran</td><td>13</td><td>32 MB</td><td>CC BY-NC-SA 4.0</td></tr>
-    <tr><td>Depth Anything V2</td><td>Depth</td><td>Global</td><td>distance in metres, with reference points</td><td>100 MB</td><td>Apache-2.0</td></tr>
+    <tr><td>MegaDetector 6b</td><td>Detection</td><td>Global</td><td>animal, person, vehicle</td><td style="white-space:nowrap">50 MB</td><td style="white-space:nowrap">MIT</td></tr>
+    <tr><td>MegaDetector 5a</td><td>Detection</td><td>Global</td><td>animal, person, vehicle</td><td style="white-space:nowrap">281 MB</td><td style="white-space:nowrap">MIT</td></tr>
+    <tr><td>MegaDetector 5b</td><td>Detection</td><td>Global</td><td>animal, person, vehicle</td><td style="white-space:nowrap">281 MB</td><td style="white-space:nowrap">MIT</td></tr>
+    <tr><td>DeepFaune Detection v1.1 (Europe)</td><td>Detection</td><td>Europe</td><td>animal, person, vehicle</td><td style="white-space:nowrap">22 MB</td><td style="white-space:nowrap">CC BY-NC-SA 4.0</td></tr>
+    <tr><td>DeepFaune Classification v1.1 (Europe)</td><td>Classification</td><td>Europe</td><td>26</td><td style="white-space:nowrap">1,220 MB</td><td style="white-space:nowrap">CC BY-NC-SA 4.0</td></tr>
+    <tr><td>Iran Wildlife v1</td><td>Classification</td><td>Iran</td><td>13</td><td style="white-space:nowrap">32 MB</td><td style="white-space:nowrap">CC BY-NC-SA 4.0</td></tr>
+    <tr><td>Southwest USA v3</td><td>Classification</td><td>Southwest USA</td><td>27</td><td style="white-space:nowrap">431 MB</td><td style="white-space:nowrap">MIT</td></tr>
+    <tr><td>AI4G Snapshot Serengeti</td><td>Classification</td><td>Serengeti (Tanzania)</td><td>10</td><td style="white-space:nowrap">89 MB</td><td style="white-space:nowrap">MIT</td></tr>
+    <tr><td>Sub-Saharan Africa Wildlife Detector v1</td><td>Classification</td><td>Sub-Saharan Africa</td><td>36</td><td style="white-space:nowrap">101 MB</td><td style="white-space:nowrap">CC BY-NC 4.0</td></tr>
+    <tr><td>DeepForestVision v2 (African tropical forests)</td><td>Classification</td><td>Central &amp; West Africa (tropical forests)</td><td>63</td><td style="white-space:nowrap">982 MB</td><td style="white-space:nowrap">CC BY-NC-ND 4.0</td></tr>
   </tbody>
 </table></div>
 <nav class="pager" id="model-pager" aria-label="Model list pages" hidden></nav>
@@ -245,7 +242,7 @@ chmod +x Declas
 <section>
 <h2 id="parameters">7. Inference parameters</h2>
 <p><span class="ui">Setting › Inference parameters</span>, then <span class="ui">Save</span>. Settings are remembered.</p>
-<figure class="shot narrow"><img src="assets/img/screens/inference-parameters.webp" width="703" height="890" loading="lazy" alt="The Inference parameters dialog"><figcaption>Setting › Inference parameters</figcaption></figure>
+<figure class="shot narrow"><img src="assets/img/screens/inference-parameters.webp" width="675" height="890" loading="lazy" alt="The Inference parameters dialog"><figcaption>Setting › Inference parameters</figcaption></figure>
 <div class="table-wrap"><table>
   <thead><tr><th>Setting</th><th>Use</th></tr></thead>
   <tbody>
@@ -283,13 +280,16 @@ chmod +x Declas
 
 <h3 id="inference-tab">The Inference tab</h3>
 <p>Click a thumbnail: the <span class="ui">Inference</span> tab shows one card per species, with its count, and the temperature if read. Images with nothing found are recorded as <em>Empty</em>.</p>
-<figure class="shot"><img src="assets/img/screens/multi-species.webp" width="1560" height="805" loading="lazy" alt="Inference tab showing two species cards: KobusEllipsiprymnus count 3 and SylvicapraGrimmia count 1"><figcaption>Two species in one image: each has its own card.</figcaption></figure>
+<figure class="shot"><img src="assets/img/screens/inference-tab.webp" width="1560" height="855" loading="lazy" alt="Inference tab of a night image showing one card, spotted hyena with a count of 3, and the temperature 26 °C"><figcaption>One card per species, with its count and the temperature read from the image.</figcaption></figure>
 
 <h3 id="view-annotated">See the boxes</h3>
 <p><span class="ui">View</span> shows the image with its boxes and scores. These copies are in the <code>detections</code> folder; your originals are never changed. <img class="ui-icon" src="assets/img/icons/zoom.png" alt=""> <span class="ui">Zoom lens</span> magnifies small animals.</p>
 
 <h3 id="edit-results">Correct species and counts</h3>
 <p>Edit the <span class="ui">Species</span> or <span class="ui">Count</span>, add a card with <span class="ui">Add species</span>, or remove one with its delete button. Changes are saved at once. Undo and Redo are in the toolbar (Ctrl+Z, Ctrl+Y).</p>
+<p>To give several images the same correction, open the image you corrected, then Ctrl+click or Shift+click the other thumbnails. Click <span class="ui">Batch change</span> under the species cards and tick what to copy, among the species and counts, the custom tags, the boxes drawn by hand and the temperature. A batch change can be undone like any other edit.</p>
+<figure class="shot"><img src="assets/img/screens/batch-select.webp" width="1560" height="855" loading="lazy" alt="Three thumbnails selected besides the open image, and a Batch change (3) button under the species card"><figcaption>With three other images selected, the Batch change button shows how many.</figcaption></figure>
+<figure class="shot narrow" style="max-width:420px"><img src="assets/img/screens/batch-change.webp" width="380" height="275" loading="lazy" alt="Batch change dialog with Species and counts ticked, Custom tags, Hand-drawn boxes and Temperature"><figcaption>Choose what to copy to the selected images.</figcaption></figure>
 </section>
 
 <section>
@@ -338,7 +338,7 @@ chmod +x Declas
   <li>Click <span class="ui">Set points</span>, <span class="ui">Choose image</span> (an image or a video of that station), then click each reference object and type its distance in metres.</li>
   <li>Click <span class="ui">OK</span>, <span class="ui">Save</span>, and run the folder. If the folder already has results, Declas goes straight to the distances.</li>
 </ol>
-<figure class="shot narrow"><img src="assets/img/screens/fov-dialog.webp" width="975" height="625" loading="lazy" alt="Stations dialog with three stations, their field of view and a Set points button for each"><figcaption>Field of view and reference points: one row per station.</figcaption></figure>
+<figure class="shot narrow"><img src="assets/img/screens/fov-dialog.webp" width="975" height="625" loading="lazy" alt="Stations dialog with three stations, their field of view, their country and a Set points button for each"><figcaption>Field of view and reference points: one row per station.</figcaption></figure>
 <figure class="shot"><img src="assets/img/screens/reference-points.webp" width="1125" height="800" loading="lazy" alt="Reference points window showing an image of station SD30, ready for points to be clicked"><figcaption>Reference points for station SD30: click a measured object, then enter its distance. At least 3 points are needed.</figcaption></figure>
 
 <h3 id="fov">Stations and field of view</h3>
@@ -494,6 +494,8 @@ chmod +x Declas
   <li>Label each image (label and count, or <span class="ui">Empty</span>). The AI's answer is hidden by default, so it cannot influence you.</li>
   <li>Stop whenever you want: <span class="ui">Continue reviewing</span> resumes. The results open at the end; <span class="ui">Validate › Results</span> reopens them.</li>
 </ol>
+<figure class="shot narrow" style="max-width:640px"><img src="assets/img/screens/validate-new-set.webp" width="700" height="320" loading="lazy" alt="New validation set dialog with a random sample of 22 images giving plus or minus 5 percent, and the option to hide the AI's answer"><figcaption>Validate › New validation set</figcaption></figure>
+<figure class="shot"><img src="assets/img/screens/validate-review.webp" width="1560" height="968" loading="lazy" alt="Review window showing image 1 of 12 with an empty label field, and Empty, Unsure, Skip and Save and next buttons"><figcaption>In a blind review, the AI's answer stays hidden until the results.</figcaption></figure>
 <h3 id="validate-results">Read the results</h3>
 <ul>
   <li>For each label, the precision (when the AI says this label, how often it is right) and recall (of the images showing it, how many the AI found), with F1.</li>
@@ -652,8 +654,8 @@ class MyModelAdapter(ModelAdapter):
 
   <div id="site-footer"></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
-  <script src="assets/js/config.js?v=20261213"></script>
-  <script src="assets/js/site.js?v=20261213"></script>
+  <script src="assets/js/config.js?v=20261214"></script>
+  <script src="assets/js/site.js?v=20261214"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" defer onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
 </body>

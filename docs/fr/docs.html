@@ -30,10 +30,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script>try{var t=localStorage.getItem('declas-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-  <link rel="stylesheet" href="../assets/css/site.css?v=20261213">
+  <link rel="stylesheet" href="../assets/css/site.css?v=20261214">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
   <style>.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}.katex{font-size:1.08em}</style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Documentation Declas : L’IA pour pièges photographiques, pas à pas","description":"Guide pas à pas de Declas : installation, modèles d’IA comme MegaDetector, détection et identification de la faune sur images et vidéos, export CSV.","url":"https://stangandaho.github.io/declas/fr/docs.html","image":"https://stangandaho.github.io/declas/assets/img/og-image-fr.jpg","inLanguage":"fr","dateModified":"2026-12-06","author":{"@type":"Person","name":"Stanislas Gandaho","url":"https://github.com/stangandaho"},"about":{"@id":"https://stangandaho.github.io/declas/#software"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Documentation Declas : L’IA pour pièges photographiques, pas à pas","description":"Guide pas à pas de Declas : installation, modèles d’IA comme MegaDetector, détection et identification de la faune sur images et vidéos, export CSV.","url":"https://stangandaho.github.io/declas/fr/docs.html","image":"https://stangandaho.github.io/declas/assets/img/og-image-fr.jpg","inLanguage":"fr","dateModified":"2026-12-14","author":{"@type":"Person","name":"Stanislas Gandaho","url":"https://github.com/stangandaho"},"about":{"@id":"https://stangandaho.github.io/declas/#software"}}</script>
   <script type="application/ld+json" data-faq>{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Declas affiche « Aucun modèle installé. Ajoutez-en un ! »","acceptedAnswer":{"@type":"Answer","text":"Installez un modèle dans Modèles › Extensions › Disponibles, puis sélectionnez-le dans Paramètres › Paramètres d’inférence et cliquez sur Enregistrer."}},{"@type":"Question","name":"« Les poids de l’extension « … » ne sont pas téléchargés. »","acceptedAnswer":{"@type":"Answer","text":"Le modèle est listé mais son fichier de poids manque, généralement parce qu’un téléchargement a été interrompu. Supprimez-le dans l’onglet Installés puis téléchargez-le à nouveau."}},{"@type":"Question","name":"« Aucun sous-dossier valide trouvé » lors du traitement d’un dossier","acceptedAnswer":{"@type":"Answer","text":"Vous êtes en mode projet (Exécuter sur le dossier principal décoché) mais avez sélectionné un dossier qui contient des images. Cochez Exécuter sur le dossier principal, ou sélectionnez le dossier parent qui contient les dossiers des stations. Voir Organiser vos données."}},{"@type":"Question","name":"Les vidéos sont ignorées","acceptedAnswer":{"@type":"Answer","text":"Cochez Traiter les vidéos dans les paramètres d’inférence. Quand l’option est désactivée, la barre d’état indique « Le traitement des vidéos est désactivé »."}},{"@type":"Question","name":"Trop d’animaux manqués, ou trop de fausses détections","acceptedAnswer":{"@type":"Answer","text":"Ajustez le Seuil de confiance : baissez-le pour détecter plus d’animaux, augmentez-le pour réduire les faux positifs. Vous pouvez aussi corriger des images une à une avec les outils de boîtes."}},{"@type":"Question","name":"Le traitement est lent","acceptedAnswer":{"@type":"Answer","text":"Utilisez une carte graphique CUDA si vous en avez une (Périphérique : cuda), augmentez l’Intervalle d’images pour les vidéos, décochez Traiter les vidéos si vous n’en avez pas besoin, choisissez un modèle plus léger (MegaDetector 6b pèse 50 Mo contre 281 Mo pour la 5a) ou, avec un modèle d’espèces, cochez Détection rapide."}},{"@type":"Question","name":"Le bouton « Afficher » n’affiche rien","acceptedAnswer":{"@type":"Answer","text":"Lancez d’abord la détection ou la classification sur cette image. Afficher montre la copie annotée du dossier detections."}},{"@type":"Question","name":"« Aucune information GPS trouvée » avec Afficher sur la carte","acceptedAnswer":{"@type":"Answer","text":"L’image ne contient pas de coordonnées GPS. Beaucoup de pièges photographiques ne les enregistrent pas ; vous pourrez joindre les coordonnées des stations au CSV lors de l’analyse."}},{"@type":"Question","name":"Declas a-t-il besoin d’internet ?","acceptedAnswer":{"@type":"Answer","text":"Seulement pour télécharger les modèles (et le modèle de profondeur la première fois que l’estimation de distance est utilisée). Le traitement lui-même se fait entièrement hors ligne."}},{"@type":"Question","name":"La colonne de distance est vide","acceptedAnswer":{"@type":"Answer","text":"Regardez la colonne distance_method. no_reference_points signifie que la station n’a pas de points de référence ; calibration_failed signifie que moins de 2 d’entre eux étaient visibles sur cette image, par exemple cachés par des animaux. Voir Estimation de distance."}},{"@type":"Question","name":"La température est vide ou signalée","acceptedAnswer":{"@type":"Answer","text":"Regardez ocr_raw_text et ocr_flag. Si le bandeau d’information est introuvable, relancez et tracez son rectangle quand Declas le demande. Vous pouvez toujours corriger une valeur dans l’onglet Inférence. Voir Extraction de la température."}},{"@type":"Question","name":"Des boutons de la barre d’outils manquent","acceptedAnswer":{"@type":"Answer","text":"Quand la fenêtre est étroite, les boutons masqués sont accessibles avec le bouton » au bout de la barre."}},{"@type":"Question","name":"Où trouver plus d’aide ?","acceptedAnswer":{"@type":"Answer","text":"Cherchez ou ouvrez un ticket sur GitHub, ou utilisez le formulaire de contact. Indiquer votre version de Declas, votre système d’exploitation et le fichier journal aide beaucoup. Sous Windows, le journal se trouve dans %TEMP%\\declas_running_verbose.log ; sous macOS et Linux, c’est declas_running_verbose.log dans votre dossier temporaire."}}]}</script>
 </head>
 <body>
@@ -116,10 +116,10 @@
 <div class="table-wrap"><table>
   <thead><tr><th>Système</th><th>Fichier</th></tr></thead>
   <tbody>
-    <tr><td>Windows (64 bits)</td><td><code>Declas_<span data-latest-version>1.4.0</span>.exe</code></td></tr>
-    <tr><td>macOS, Apple Silicon (M1 et plus)</td><td><code>Declas-macOS-arm64_<span data-latest-version>1.4.0</span>.dmg</code></td></tr>
-    <tr><td>macOS, Intel</td><td><code>Declas-macOS-Intel_<span data-latest-version>1.4.0</span>.dmg</code></td></tr>
-    <tr><td>Linux (x86-64)</td><td><code>Declas-Linux_<span data-latest-version>1.4.0</span>.tar.gz</code></td></tr>
+    <tr><td>Windows (64 bits)</td><td><code>Declas_<span data-latest-version>1.6.0</span>.exe</code></td></tr>
+    <tr><td>macOS, Apple Silicon (M1 et plus)</td><td><code>Declas-macOS-arm64_<span data-latest-version>1.6.0</span>.dmg</code></td></tr>
+    <tr><td>macOS, Intel</td><td><code>Declas-macOS-Intel_<span data-latest-version>1.6.0</span>.dmg</code></td></tr>
+    <tr><td>Linux (x86-64)</td><td><code>Declas-Linux_<span data-latest-version>1.6.0</span>.tar.gz</code></td></tr>
   </tbody>
 </table></div>
 <p>Tout ordinateur 64 bits récent convient. Une carte graphique NVIDIA (CUDA) accélère le traitement, sans être nécessaire.</p>
@@ -132,7 +132,7 @@
 <pre><code class="language-bash">xattr -cr /Applications/Declas.app</code></pre>
 
 <h3 id="install-linux">Linux</h3>
-<pre><code class="language-bash">tar -xzf Declas-Linux_<span data-latest-version>1.4.0</span>.tar.gz
+<pre><code class="language-bash">tar -xzf Declas-Linux_<span data-latest-version>1.6.0</span>.tar.gz
 cd Declas
 chmod +x Declas
 ./Declas</code></pre>
@@ -167,6 +167,8 @@ chmod +x Declas
     <tr><td><img class="ui-icon" src="../assets/img/icons/zoom.png" alt=""></td><td>Loupe</td><td>Loupe sous la souris.</td></tr>
     <tr><td><img class="ui-icon" src="../assets/img/icons/draw_box.png" alt=""></td><td>Dessiner une boîte englobante</td><td>Encadrer un animal manqué.</td></tr>
     <tr><td><img class="ui-icon" src="../assets/img/icons/erase_box.png" alt=""></td><td>Supprimer une boîte englobante</td><td>Cliquer sur une boîte pour la supprimer.</td></tr>
+    <tr><td><img class="ui-icon" src="../assets/img/icons/undo.png" alt=""></td><td>Annuler</td><td>Annuler la dernière modification (Ctrl+Z).</td></tr>
+    <tr><td><img class="ui-icon" src="../assets/img/icons/redo.png" alt=""></td><td>Rétablir</td><td>Refaire ce qui a été annulé (Ctrl+Y).</td></tr>
   </tbody>
 </table></div>
 <p>Quand la fenêtre est étroite, les boutons masqués sont sous <span class="ui">»</span>.</p>
@@ -220,21 +222,16 @@ chmod +x Declas
 <div class="table-wrap"><table id="model-table">
   <thead><tr><th>Modèle</th><th>Tâche</th><th>Région</th><th>Classes</th><th>Taille</th><th>Licence</th></tr></thead>
   <tbody>
-    <tr><td>MegaDetector 6b</td><td>Détection</td><td>Mondial</td><td>animal, person, vehicle</td><td>50 Mo</td><td>MIT</td></tr>
-    <tr><td>MegaDetector 5a</td><td>Détection</td><td>Mondial</td><td>animal, person, vehicle</td><td>281 Mo</td><td>MIT</td></tr>
-    <tr><td>MegaDetector 5b</td><td>Détection</td><td>Mondial</td><td>animal, person, vehicle</td><td>281 Mo</td><td>MIT</td></tr>
-    <tr><td>DeepFaune Detection v1.1</td><td>Détection</td><td>Europe</td><td>animal, person, vehicle</td><td>22 Mo</td><td>CC BY-NC-SA 4.0</td></tr>
-    <tr><td>Sub-Saharan Africa Wildlife Detector v1</td><td>Classification</td><td>Afrique subsaharienne</td><td>36</td><td>101 Mo</td><td>CC BY-NC 4.0</td></tr>
-    <tr><td>DeepFaune Classification v1.1</td><td>Classification</td><td>Europe</td><td>26</td><td>1 220 Mo</td><td>CC BY-NC-SA 4.0</td></tr>
-    <tr><td>Namib Desert v1</td><td>Classification</td><td>Namibie</td><td>30</td><td>107 Mo</td><td>CC BY-NC-SA 4.0</td></tr>
-    <tr><td>AI4G Snapshot Serengeti</td><td>Classification</td><td>Serengeti (Tanzanie)</td><td>10</td><td>89 Mo</td><td>MIT</td></tr>
-    <tr><td>AI4G Amazon Classification</td><td>Classification</td><td>Amazonie</td><td>36</td><td>192 Mo</td><td>MIT</td></tr>
-    <tr><td>Colombian Amazon (pywildlife)</td><td>Classification</td><td>Colombie (Amazonie)</td><td>36</td><td>197 Mo</td><td>MIT</td></tr>
-    <tr><td>Peruvian Amazon v1</td><td>Classification</td><td>Pérou (Amazonie)</td><td>42</td><td>247 Mo</td><td>MIT</td></tr>
-    <tr><td>Southwest USA v3</td><td>Classification</td><td>Sud-ouest des États-Unis</td><td>27</td><td>431 Mo</td><td>MIT</td></tr>
-    <tr><td>New Zealand Invasives v1</td><td>Classification</td><td>Nouvelle-Zélande</td><td>17</td><td>32 Mo</td><td>CC BY-NC-SA 4.0</td></tr>
-    <tr><td>Iran Wildlife v1</td><td>Classification</td><td>Iran</td><td>13</td><td>32 Mo</td><td>CC BY-NC-SA 4.0</td></tr>
-    <tr><td>Depth Anything V2</td><td>Profondeur</td><td>Mondial</td><td>distance en mètres, avec points de référence</td><td>100 Mo</td><td>Apache-2.0</td></tr>
+    <tr><td>MegaDetector 6b</td><td>Détection</td><td>Mondial</td><td>animal, person, vehicle</td><td style="white-space:nowrap">50 Mo</td><td style="white-space:nowrap">MIT</td></tr>
+    <tr><td>MegaDetector 5a</td><td>Détection</td><td>Mondial</td><td>animal, person, vehicle</td><td style="white-space:nowrap">281 Mo</td><td style="white-space:nowrap">MIT</td></tr>
+    <tr><td>MegaDetector 5b</td><td>Détection</td><td>Mondial</td><td>animal, person, vehicle</td><td style="white-space:nowrap">281 Mo</td><td style="white-space:nowrap">MIT</td></tr>
+    <tr><td>DeepFaune Detection v1.1 (Europe)</td><td>Détection</td><td>Europe</td><td>animal, person, vehicle</td><td style="white-space:nowrap">22 Mo</td><td style="white-space:nowrap">CC BY-NC-SA 4.0</td></tr>
+    <tr><td>DeepFaune Classification v1.1 (Europe)</td><td>Classification</td><td>Europe</td><td>26</td><td style="white-space:nowrap">1 220 Mo</td><td style="white-space:nowrap">CC BY-NC-SA 4.0</td></tr>
+    <tr><td>Iran Wildlife v1</td><td>Classification</td><td>Iran</td><td>13</td><td style="white-space:nowrap">32 Mo</td><td style="white-space:nowrap">CC BY-NC-SA 4.0</td></tr>
+    <tr><td>Southwest USA v3</td><td>Classification</td><td>Sud-ouest des États-Unis</td><td>27</td><td style="white-space:nowrap">431 Mo</td><td style="white-space:nowrap">MIT</td></tr>
+    <tr><td>AI4G Snapshot Serengeti</td><td>Classification</td><td>Serengeti (Tanzanie)</td><td>10</td><td style="white-space:nowrap">89 Mo</td><td style="white-space:nowrap">MIT</td></tr>
+    <tr><td>Sub-Saharan Africa Wildlife Detector v1</td><td>Classification</td><td>Afrique subsaharienne</td><td>36</td><td style="white-space:nowrap">101 Mo</td><td style="white-space:nowrap">CC BY-NC 4.0</td></tr>
+    <tr><td>DeepForestVision v2 (African tropical forests)</td><td>Classification</td><td>Afrique centrale et de l’Ouest (forêts tropicales)</td><td>63</td><td style="white-space:nowrap">982 Mo</td><td style="white-space:nowrap">CC BY-NC-ND 4.0</td></tr>
   </tbody>
 </table></div>
 <nav class="pager" id="model-pager" aria-label="Pages de la liste des modèles" hidden></nav>
@@ -244,7 +241,7 @@ chmod +x Declas
 <section>
 <h2 id="parameters">7. Paramètres d’inférence</h2>
 <p><span class="ui">Paramètres › Paramètres d’inférence</span>, puis <span class="ui">Enregistrer</span>. Les réglages sont conservés.</p>
-<figure class="shot narrow"><img src="../assets/img/screens/fr/inference-parameters.webp" width="780" height="890" loading="lazy" alt="La boîte de dialogue des paramètres d’inférence"><figcaption>Paramètres › Paramètres d’inférence</figcaption></figure>
+<figure class="shot narrow"><img src="../assets/img/screens/fr/inference-parameters.webp" width="706" height="890" loading="lazy" alt="La boîte de dialogue des paramètres d’inférence"><figcaption>Paramètres › Paramètres d’inférence</figcaption></figure>
 <div class="table-wrap"><table>
   <thead><tr><th>Réglage</th><th>Usage</th></tr></thead>
   <tbody>
@@ -282,13 +279,16 @@ chmod +x Declas
 
 <h3 id="inference-tab">L’onglet Inférence</h3>
 <p>Cliquez sur une miniature : l’onglet <span class="ui">Inférence</span> affiche une fiche par espèce, avec son nombre, et la température si elle a été lue. Les images sans détection sont notées <em>Empty</em>.</p>
-<figure class="shot"><img src="../assets/img/screens/fr/multi-species.webp" width="1560" height="805" loading="lazy" alt="Onglet Inférence avec deux fiches : KobusEllipsiprymnus nombre 3 et SylvicapraGrimmia nombre 1"><figcaption>Deux espèces sur une même image : chacune a sa propre fiche.</figcaption></figure>
+<figure class="shot"><img src="../assets/img/screens/fr/inference-tab.webp" width="1560" height="855" loading="lazy" alt="Onglet Inférence d’une image de nuit avec une fiche, hyène tachetée, un nombre de 3 et la température 26 °C"><figcaption>Une fiche par espèce, avec son nombre et la température lue sur l’image.</figcaption></figure>
 
 <h3 id="view-annotated">Voir les boîtes</h3>
 <p><span class="ui">Afficher</span> montre l’image avec ses boîtes et leurs scores. Ces copies sont dans le dossier <code>detections</code> ; vos originaux ne sont jamais modifiés. <img class="ui-icon" src="../assets/img/icons/zoom.png" alt=""> <span class="ui">Loupe</span> agrandit les petits animaux.</p>
 
 <h3 id="edit-results">Corriger les espèces et les nombres</h3>
 <p>Modifiez l’<span class="ui">Espèce</span> ou le <span class="ui">Nombre</span>, ajoutez une fiche avec <span class="ui">Ajouter une espèce</span>, ou supprimez-en une avec son bouton de suppression. Les modifications sont enregistrées aussitôt. Annuler et Rétablir sont dans la barre d’outils (Ctrl+Z, Ctrl+Y).</p>
+<p>Pour appliquer la même correction à plusieurs images, ouvrez l’image corrigée, puis faites Ctrl+clic ou Maj+clic sur les autres miniatures. Cliquez sur <span class="ui">Modification groupée</span> sous les fiches d’espèces et cochez ce qu’il faut copier parmi les espèces et effectifs, les étiquettes personnalisées, les cadres dessinés à la main et la température. Une modification groupée s’annule comme toute autre modification.</p>
+<figure class="shot"><img src="../assets/img/screens/fr/batch-select.webp" width="1560" height="855" loading="lazy" alt="Trois miniatures sélectionnées en plus de l’image ouverte, et un bouton Modification groupée (3) sous la fiche d’espèce"><figcaption>Avec trois autres images sélectionnées, le bouton Modification groupée indique leur nombre.</figcaption></figure>
+<figure class="shot narrow" style="max-width:420px"><img src="../assets/img/screens/fr/batch-change.webp" width="395" height="275" loading="lazy" alt="Fenêtre Modification groupée avec Espèces et effectifs cochée, Étiquettes personnalisées, Cadres dessinés à la main et Température"><figcaption>Choisissez ce qu’il faut copier sur les images sélectionnées.</figcaption></figure>
 </section>
 
 <section>
@@ -493,6 +493,8 @@ chmod +x Declas
   <li>Étiquetez chaque image (étiquette et nombre, ou <span class="ui">Vide</span>). La réponse de l’IA est masquée par défaut, pour ne pas vous influencer.</li>
   <li>Arrêtez quand vous voulez : <span class="ui">Continuer la vérification</span> reprend. Les résultats s’ouvrent à la fin ; <span class="ui">Valider › Résultats</span> les rouvre.</li>
 </ol>
+<figure class="shot narrow" style="max-width:640px"><img src="../assets/img/screens/fr/validate-new-set.webp" width="909" height="320" loading="lazy" alt="Fenêtre de nouvel échantillon de validation avec un échantillon aléatoire de 22 images donnant plus ou moins 5 %, et l’option de masquer la réponse de l’IA"><figcaption>Valider › Nouvel échantillon de validation</figcaption></figure>
+<figure class="shot"><img src="../assets/img/screens/fr/validate-review.webp" width="1560" height="968" loading="lazy" alt="Fenêtre de vérification montrant l’image 1 sur 12 avec un champ d’étiquette vide, et les boutons Vide, Incertain, Passer et Enregistrer et suivante"><figcaption>Pendant la vérification à l’aveugle, la réponse de l’IA reste masquée jusqu’aux résultats.</figcaption></figure>
 <h3 id="validate-results">Lire les résultats</h3>
 <ul>
   <li>Pour chaque étiquette, la précision (quand l’IA donne cette étiquette, combien de fois elle a raison) et rappel (parmi les images qui la montrent, combien l’IA en a trouvé), avec le F1.</li>
@@ -651,8 +653,8 @@ class MyModelAdapter(ModelAdapter):
 
   <div id="site-footer"></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
-  <script src="../assets/js/config.js?v=20261213"></script>
-  <script src="../assets/js/site.js?v=20261213"></script>
+  <script src="../assets/js/config.js?v=20261214"></script>
+  <script src="../assets/js/site.js?v=20261214"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" defer onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
 </body>
