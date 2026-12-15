@@ -288,7 +288,7 @@
       return fetch('https://api.github.com/repos/' + CFG.repo + '/releases?per_page=100')
         .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
         .then(function (releases) {
-          var total = CFG.zenodoDownloads || 0;
+          var total = (CFG.zenodoDownloads || 0) + (CFG.deletedReleaseDownloads || 0);
           releases.forEach(function (rel) {
             (rel.assets || []).forEach(function (a) { total += a.download_count; });
           });

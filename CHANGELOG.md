@@ -1,10 +1,10 @@
 # Changelog
 
-## v1.6.1
+## v1.6.2
 
 ### Bug Fixes
+- Extract temperature failed on Windows ("DLL load failed while importing onnxruntime_pybind11_state"); the Windows build now ships a recent Visual C++ runtime, which also fixes SpeciesNet for good
 - installing a new version over an old one could leave the old version in place; the installer now closes Declas and removes the previous version first, keeping downloaded models and settings
-- SpeciesNet and the other models converted from ONNX failed to load on some Windows computers ("DLL load failed while importing onnx_cpp2py_export")
 - Build table during a run gave a table without the distances and temperatures not yet written; Declas now asks to wait until the run has finished
 
 ## v1.6.0

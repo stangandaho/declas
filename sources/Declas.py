@@ -42,6 +42,7 @@ from Thumbnails import ThumbnailList
 from EditHistory import EditHistory
 import BatchEdit
 import HelpMenu
+from version import VERSION
 import Speed
 import Validation
 from ValidationUI import NewSetDialog, ReviewWindow, ResultsWindow
@@ -267,7 +268,7 @@ class Declas(QMainWindow):
         self.icon_file = os.path.normpath( os.path.join(os.path.dirname(__file__), 'icons', 'logo.png') )
         icon_file = self.icon_file.replace("sources", "")
         self.setWindowIcon(QIcon(icon_file))
-        self.setWindowTitle("Declas 1.6.0")
+        self.setWindowTitle(f"Declas {VERSION}")
 
         # Load a custom font
         font_path = str(Path(DECLAS_ROOT, "sources/styles/Montserrat-Regular.ttf"))

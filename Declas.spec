@@ -1,7 +1,13 @@
 # -*- mode: python ; coding: utf-8 -*-
 
+import os
+import re
 import sys
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
+
+# Written from the release tag by the build workflow. Read as text: adding sources/ to
+# sys.path here would make PyInstaller bundle those modules the wrong way.
+VERSION = re.search(r'^VERSION = "(.+)"', open('sources/version.py').read(), re.M).group(1)
 
 # Collect ultralytics data files (including cfg/default.yaml) automatically,
 # wherever the package is installed. Works locally and on CI runners.
@@ -35,6 +41,22 @@ a = Analysis(
     noarchive=False,
     optimize=0,
 )
+# PyQt5 ships an old Visual C++ runtime (14.26). Loaded first, it makes onnx and
+# onnxruntime (SpeciesNet, temperature reading) fail with "DLL load failed". Ship the
+# build machine's newer runtime in its place; it also runs Qt.
+if sys.platform == 'win32':
+    system32 = os.path.join(os.environ.get('SystemRoot', r'C:\Windows'), 'System32')
+    vc_runtime = {'msvcp140.dll', 'msvcp140_1.dll', 'msvcp140_2.dll', 'concrt140.dll',
+                  'vcruntime140.dll', 'vcruntime140_1.dll'}
+    binaries = []
+    for dest, src, kind in a.binaries:
+        name = os.path.basename(dest).lower()
+        newer = os.path.join(system32, name)
+        if name in vc_runtime and os.path.exists(newer):
+            src = newer
+        binaries.append((dest, src, kind))
+    a.binaries = binaries
+
 pyz = PYZ(a.pure)
 
 exe = EXE(
@@ -73,6 +95,6 @@ if sys.platform == 'darwin':
         bundle_identifier='com.declas.app',
         info_plist={
             'NSHighResolutionCapable': True,
-            'CFBundleShortVersionString': '1.3.0',
+            'CFBundleShortVersionString': VERSION,
         }
     )
