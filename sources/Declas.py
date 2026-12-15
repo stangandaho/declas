@@ -2398,7 +2398,16 @@ class Declas(QMainWindow):
                 pass
         self.statusbar.showMessage(tr("Cleared {count} report file(s) ✅").format(count=count), MESSAGE_DELAY)
 
+    def run_in_progress(self):
+        return any(w is not None and w.isRunning() for w in (getattr(self, name, None) for name in
+                   ("worker", "dist_worker", "temperature_worker", "box_dist_worker")))
+
     def build_table(self):
+        if self.run_in_progress():
+            # The table would miss what the run has not written yet (distances, temperatures)
+            self.statusbar.showMessage(tr("A run is in progress. Build the table when it has finished."),
+                                       MESSAGE_DELAY)
+            return
         image_or_dir = self.image_or_dir
         content_data = []
         inference_param = load_json()

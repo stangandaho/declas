@@ -446,6 +446,8 @@ FRENCH = {
         "<p>Publié sous licence MIT.</p>"
         "<p><a href='{site}'>Site web</a> &nbsp;|&nbsp; <a href='{docs}'>Documentation</a>"
         " &nbsp;|&nbsp; <a href='{cite}'>Comment citer</a></p>",
+    'A run is in progress. Build the table when it has finished.':
+        'Un traitement est en cours. Construisez le tableau quand il sera terminé.',
     'Fast detection':
         'Détection rapide',
     'A run is in progress. Stop it and close Declas? The next run continues where it stopped.':

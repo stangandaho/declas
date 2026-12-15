@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.6.1
+
+### Bug Fixes
+- SpeciesNet and the other models converted from ONNX failed to load on some Windows computers ("DLL load failed while importing onnx_cpp2py_export")
+- Build table during a run gave a table without the distances and temperatures not yet written; Declas now asks to wait until the run has finished
+
 ## v1.6.0
 
 ### New Features

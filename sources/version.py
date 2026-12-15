@@ -4,4 +4,4 @@ The release workflow writes the tag here (v1.6.0 -> "1.6.0") before building, so
 release always knows its own version. Keep it on the next release when running from source.
 """
 
-VERSION = "1.6.0"
+VERSION = "1.6.1"

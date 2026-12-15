@@ -175,3 +175,5 @@ cython_debug/
 # Local only: research data and papers, assistant settings
 articles/
 .claude/
+
+tutorial/
